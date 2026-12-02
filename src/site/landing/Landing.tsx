@@ -1,11 +1,11 @@
 'use client'
 
 import Link from 'next/link'
-import { ArrowUpRight, BookOpen, Github } from 'lucide-react'
+import { ArrowUpRight, BookOpen, Github, Mail } from 'lucide-react'
 import { LandingHero } from '@/components/dashboard/LandingHero'
 import { SiteHeader, XLogo } from '../SiteHeader'
 import { SiteFooter } from '../SiteFooter'
-import { APP_URL, DOCS_URL, GITHUB_URL, X_URL } from '../links'
+import { APP_URL, DOCS_URL, GITHUB_URL, MAIL_URL, X_URL } from '../links'
 import { ProductPreview } from './ProductPreview'
 import { Features, HowItWorks, Integrations } from './Sections'
 import { Architecture, FinalCta, Roadmap, Security } from './Trust'
@@ -47,6 +47,7 @@ function Hero() {
           <Link href={DOCS_URL} className="site-btn-ghost site-focus"><BookOpen size={16} aria-hidden /> Documentation</Link>
           <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="site-btn-ghost site-focus"><Github size={16} aria-hidden /> GitHub</a>
           <a href={X_URL} target="_blank" rel="noopener noreferrer" className="site-btn-ghost site-focus"><XLogo size={14} /> Follow on X</a>
+          {MAIL_URL && <a href={MAIL_URL} className="site-btn-ghost site-focus"><Mail size={16} aria-hidden /> Contact</a>}
         </div>
         <p className="site-subtle mt-5 text-xs">Arc Mainnet moves real USDC. Start with a small amount.</p>
       </div>

@@ -2,9 +2,9 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import { ArrowUpRight, Github, Menu, X } from 'lucide-react'
+import { ArrowUpRight, Github, Mail, Menu, X } from 'lucide-react'
 import { ThemeToggle } from './theme'
-import { APP_URL, DOCS_URL, GITHUB_URL, X_URL } from './links'
+import { APP_URL, DOCS_URL, GITHUB_URL, MAIL_URL, X_URL } from './links'
 
 /** The X logo (lucide has no brand icons). */
 export function XLogo({ size = 16 }: { size?: number }) {
@@ -84,6 +84,15 @@ export function SiteHeader({ onMenu }: { onMenu?: () => void }) {
           >
             <XLogo size={16} />
           </a>
+          {MAIL_URL && (
+            <a
+              href={MAIL_URL} aria-label="Email SocialPay"
+              className="site-focus hidden h-11 w-11 items-center justify-center rounded-full site-ink hover:bg-[var(--surface)] lg:inline-flex"
+              style={{ border: '1px solid var(--border)' }}
+            >
+              <Mail size={18} aria-hidden />
+            </a>
+          )}
           <ThemeToggle />
           <Link href={APP_URL} className="site-btn site-btn-sm site-focus">
             <span className="sm:hidden">Launch</span><span className="hidden sm:inline">Launch App</span>
@@ -119,6 +128,13 @@ export function SiteHeader({ onMenu }: { onMenu?: () => void }) {
                 X (Twitter)
               </a>
             </li>
+            {MAIL_URL && (
+              <li>
+                <a href={MAIL_URL} className="site-focus site-ink flex min-h-[44px] items-center rounded-xl px-3 text-base font-medium hover:bg-[var(--surface)]">
+                  Email us
+                </a>
+              </li>
+            )}
           </ul>
           <Link href={APP_URL} onClick={() => setOpen(false)} className="site-btn site-focus mt-3 w-full">
             Launch App <ArrowUpRight size={16} aria-hidden />

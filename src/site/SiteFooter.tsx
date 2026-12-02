@@ -17,7 +17,7 @@ export function SiteFooter() {
               {FOOTER_LINKS.map((l) => (
                 <li key={l.label}>
                   {l.external ? (
-                    <a href={l.href} target="_blank" rel="noopener noreferrer" className="site-focus site-muted inline-flex min-h-[44px] items-center text-sm font-medium hover:text-[color:var(--ink)]">
+                    <a href={l.href} target={l.href.startsWith('mailto:') ? undefined : '_blank'} rel="noopener noreferrer" className="site-focus site-muted inline-flex min-h-[44px] items-center text-sm font-medium hover:text-[color:var(--ink)]">
                       {l.label}
                     </a>
                   ) : (
