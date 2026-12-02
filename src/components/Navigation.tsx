@@ -6,7 +6,7 @@ import {
 import type { LucideIcon } from 'lucide-react'
 import { ConnectKitButton } from 'connectkit'
 import { useArcAccount } from '../hooks/useArcWallet'
-import { useTheme, useAppStore, appStore } from '../store/appStore'
+import { useTheme, useStoreSelector, appStore } from '../store/appStore'
 import { useSettings } from '../hooks/useSettings'
 import { Avatar } from './ui/Avatar'
 import { NetworkBadge } from './ui/NetworkBadge'
@@ -36,7 +36,7 @@ const NAV_ITEMS: { id: NavView; label: string; icon: LucideIcon; tone: Tone }[] 
 
 export function DesktopNav({ current, onNavigate }: Props) {
   const { theme, setTheme } = useTheme()
-  const { notifications } = useAppStore()
+  const notifications = useStoreSelector((s) => s.notifications)
   const { filterNotifications } = useSettings()
   const unread = filterNotifications(notifications).filter((n) => !n.read).length
 
@@ -226,7 +226,7 @@ function profileTone(addr: string): Tone {
 export function MobileTopBar({ title, onNavigate }: { title: string; onNavigate: (view: NavView) => void }) {
   const { address, isConnected } = useArcAccount()
   const { theme, setTheme } = useTheme()
-  const { notifications } = useAppStore()
+  const notifications = useStoreSelector((s) => s.notifications)
   const { filterNotifications } = useSettings()
   const unread = filterNotifications(notifications).filter((n) => !n.read).length
 

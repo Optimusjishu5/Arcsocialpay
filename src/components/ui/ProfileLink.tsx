@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { useAppStore } from '../../store/appStore'
+import { useStoreSelector } from '../../store/appStore'
 import { formatAddress } from '../../utils/format'
 
 /** Fired to open someone's profile; App listens and shows it. */
@@ -11,7 +11,7 @@ export function openProfile(address: string): void {
 
 /** Their username when they have one, otherwise the short address. */
 export function AuthorName({ address }: { address: string }) {
-  const { profiles } = useAppStore()
+  const profiles = useStoreSelector((s) => s.profiles)
   const p = profiles[address.toLowerCase()] ?? profiles[address]
   const name = p?.username && !p.username.includes('...') ? p.username : ''
   return <>{name || formatAddress(address)}</>

@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Heart, MessageCircle, Repeat2, Share2, MoreHorizontal, Pencil, Trash2, X, Send, ChevronDown } from 'lucide-react'
 import { ConnectKitButton } from 'connectkit'
 import { useArcAccount } from '../hooks/useArcWallet'
-import { appStore, useAppStore, isSameAddress } from '../store/appStore'
+import { appStore, useStoreSelector, isSameAddress } from '../store/appStore'
 import { Avatar } from './ui/Avatar'
 import { AuthorName, ProfileLink } from './ui/ProfileLink'
 import { Button } from './ui/Button'
@@ -17,7 +17,8 @@ const FEED_PAGE_SIZE = 50
 
 export function SocialFeed() {
   const { address, isConnected } = useArcAccount()
-  const { posts, comments } = useAppStore()
+  const posts = useStoreSelector((s) => s.posts)
+  const comments = useStoreSelector((s) => s.comments)
   const [showComposer, setShowComposer] = useState(false)
   const [editingPost, setEditingPost] = useState<Post | null>(null)
   const [openCommentsId, setOpenCommentsId] = useState<string | null>(null)

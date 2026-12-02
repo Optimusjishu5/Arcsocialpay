@@ -8,6 +8,7 @@ import {
   markConversationRead,
 } from '@/lib/turso'
 import { requireSession } from '@/lib/session'
+import { jsonWithEtag } from '@/lib/etag'
 
 // Every handler works for the wallet that signed in, taken from the session token. An address or
 // conversation id in the request can only narrow what that wallet already has access to.
@@ -30,7 +31,7 @@ export async function GET(req: Request) {
   try {
     await ensureChatSchema()
     const conversations = await listConversationsForAddress(me)
-    return NextResponse.json({ configured: true, conversations }, { headers: { 'cache-control': 'no-store' } })
+    return jsonWithEtag(req, { configured: true, conversations }, { privateData: true })
   } catch {
     return NextResponse.json({ error: 'Failed to list conversations' }, { status: 500 })
   }

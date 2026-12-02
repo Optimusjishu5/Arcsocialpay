@@ -334,10 +334,41 @@ function notify() {
   listeners.forEach((fn) => fn())
 }
 
+/** True when two values hold the same data, even if they are different objects. */
+function sameData(a: unknown, b: unknown): boolean {
+  if (Object.is(a, b)) return true
+  if (typeof a !== 'object' || typeof b !== 'object' || !a || !b) return false
+  const sameItem = (x: unknown, y: unknown) => Object.is(x, y) || JSON.stringify(x) === JSON.stringify(y)
+  if (Array.isArray(a) || Array.isArray(b)) {
+    if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false
+    return a.every((x, i) => sameItem(x, b[i]))
+  }
+  const ra = a as Record<string, unknown>
+  const rb = b as Record<string, unknown>
+  const keys = Object.keys(ra)
+  if (keys.length !== Object.keys(rb).length) return false
+  return keys.every((k) => k in rb && sameItem(ra[k], rb[k]))
+}
+
+/**
+ * Keeps the old object for every part of the state that did not really change, so a poll that brings
+ * back the same data triggers no re-render and no save. Returns `prev` itself when nothing changed.
+ */
+export function stabilise(prev: AppState, next: AppState): AppState {
+  let changed = false
+  const out = { ...next } as Record<string, unknown>
+  for (const k of Object.keys(next) as (keyof AppState)[]) {
+    if (sameData(prev[k], next[k])) out[k] = prev[k]
+    else changed = true
+  }
+  return changed ? (out as unknown as AppState) : prev
+}
+
 function setState(updater: (prev: AppState) => AppState): void {
-  const next = updater(globalState)
   // Bound in-memory growth additively (persist layer also caps before write).
-  globalState = capState(next)
+  const next = stabilise(globalState, capState(updater(globalState)))
+  if (next === globalState) return
+  globalState = next
   scheduleSave(globalState)
   notify()
 }
@@ -1371,6 +1402,18 @@ export function filterNotificationsForAddress(
 }
 
 // ── React hook ─────────────────────────────────────────────────────────────
+
+/**
+ * Reads one part of the store. The screen re-renders only when that part changes, not on every change
+ * anywhere in the app. The selector must return the stored object itself (like `(s) => s.posts`), not a new one.
+ */
+export function useStoreSelector<T>(selector: (state: AppState) => T): T {
+  return useSyncExternalStore(
+    (cb) => { listeners.add(cb); return () => { listeners.delete(cb) } },
+    () => selector(globalState),
+    () => selector(globalState),
+  )
+}
 
 export function useAppStore() {
   const [, forceUpdate] = useState(0)

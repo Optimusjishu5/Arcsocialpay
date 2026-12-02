@@ -6,6 +6,7 @@
 import { useEffect, useState } from 'react'
 import { authedFetch, readSession } from '../lib/chatSession'
 import { FOLLOW_CHANGED_EVENT } from './useFollowSync'
+import { startPoller } from '../lib/poller'
 
 export interface FollowStats { followers: number; following: number; youFollow: boolean }
 
@@ -30,12 +31,12 @@ export function useFollowStats(me: string | undefined, target: string | undefine
       }
     }
     void load()
-    const iv = setInterval(() => void load(), 10_000)
+    const stopPoll = startPoller(load, { baseMs: 10_000, idleFactor: 2 })
     // Right after a follow or unfollow the change is sent first, then the counts are read again.
     let t: ReturnType<typeof setTimeout> | undefined
     const changed = () => { clearTimeout(t); t = setTimeout(() => void load(), 1200) }
     window.addEventListener(FOLLOW_CHANGED_EVENT, changed)
-    return () => { cancelled = true; clearInterval(iv); clearTimeout(t); window.removeEventListener(FOLLOW_CHANGED_EVENT, changed) }
+    return () => { cancelled = true; stopPoll(); clearTimeout(t); window.removeEventListener(FOLLOW_CHANGED_EVENT, changed) }
   }, [me, target, key])
 
   return state && state.key === key ? state.stats : null

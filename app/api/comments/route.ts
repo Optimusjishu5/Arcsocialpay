@@ -5,6 +5,7 @@ import {
   listComments,
   upsertComment,
 } from '@/lib/turso'
+import { jsonWithEtag } from '@/lib/etag'
 
 export async function GET(req: Request) {
   if (!isTursoConfigured()) {
@@ -19,7 +20,7 @@ export async function GET(req: Request) {
     const postId = (url.searchParams.get('postId') ?? '').trim() || undefined
     const limit = Math.min(Math.max(Number(url.searchParams.get('limit')) || 500, 1), 1000)
     const comments = await listComments(limit, postId)
-    return NextResponse.json({ configured: true, comments })
+    return jsonWithEtag(req, { configured: true, comments })
   } catch (e) {
     return NextResponse.json(
       { error: e instanceof Error ? e.message : 'Failed to list comments' },

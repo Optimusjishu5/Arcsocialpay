@@ -8,6 +8,7 @@ import {
 import { isTxHash } from '@/lib/arcExplorers'
 import { verifyTransaction } from '@/server/arcRpc'
 import { rateLimit, tooManyRequests } from '@/server/guard'
+import { jsonWithEtag } from '@/lib/etag'
 
 export async function GET(req: Request) {
   if (!isTursoConfigured()) {
@@ -25,7 +26,7 @@ export async function GET(req: Request) {
     }
     const limit = Math.min(Math.max(Number(url.searchParams.get('limit')) || 200, 1), 2000)
     const records = await listTxRecords(address, limit)
-    return NextResponse.json({ configured: true, records })
+    return jsonWithEtag(req, { configured: true, records })
   } catch (e) {
     return NextResponse.json(
       { error: e instanceof Error ? e.message : 'Failed to list payment history' },

@@ -10,7 +10,7 @@ import { ConnectKitButton } from 'connectkit'
 import { useArcAccount, useUsdcBalance, useSendUsdc, ARC_CHAIN_ID, USDC_ADDRESS } from '../hooks/useArcWallet'
 import { useSocialPay } from '../hooks/useSocialPay'
 import { GradientIcon, toneStyle, toneVars } from './dashboard/ui'
-import { appStore, useAppStore } from '../store/appStore'
+import { appStore, useStoreSelector } from '../store/appStore'
 import { retrySignIn, useChatAuthError, useChatAuthState } from '../lib/chatSession'
 import { deviceAlertsState, enableDeviceAlerts, setViewingConversation, type DeviceAlerts } from '../lib/incomingAlerts'
 import { Avatar } from './ui/Avatar'
@@ -91,7 +91,8 @@ function MessageAlertsChip() {
 
 export function MessagesView({ initialConvId }: Props) {
   const { address, isConnected } = useArcAccount()
-  const { conversations, messages } = useAppStore()
+  const conversations = useStoreSelector((s) => s.conversations)
+  const messages = useStoreSelector((s) => s.messages)
   const [activeConvId, setActiveConvId] = useState<string | null>(initialConvId ?? null)
   const [search, setSearch] = useState('')
   const [showNewChat, setShowNewChat] = useState(false)
@@ -238,7 +239,7 @@ function ConvItem({ conv, myAddress, isActive, onClick }: {
     <button
       onClick={onClick}
       className="flex items-center gap-3 w-full px-4 py-3.5 min-h-[68px] transition-colors text-left active:bg-[var(--surface-muted)]"
-      style={{ background: isActive ? 'var(--surface-muted)' : 'transparent' }}
+      style={{ background: isActive ? 'var(--surface-muted)' : 'transparent', contentVisibility: 'auto', containIntrinsicSize: 'auto 68px' }}
     >
       <Avatar address={other} size={44} showRing={isActive} />
       <div className="flex-1 min-w-0">

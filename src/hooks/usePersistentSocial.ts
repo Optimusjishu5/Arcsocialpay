@@ -19,6 +19,7 @@ import { appStore } from '@/store/appStore'
 import type { Post, Comment, UserProfile } from '@/types/index'
 import { reconcileWithServer } from '@/utils/socialSync'
 import { SOCIAL_SYNCED_EVENT } from './useActivityNotices'
+import { startPoller } from '../lib/poller'
 
 /** A string field from untrusted JSON, or the fallback when it is not a string. */
 const str = (v: unknown, fallback = ''): string => (typeof v === 'string' ? v : fallback)
@@ -237,8 +238,7 @@ export function usePersistentSocial(address: string | undefined) {
       })()
     }
 
-    const iv = setInterval(sync, 2000)
-    return () => clearInterval(iv)
+    return startPoller(sync, { baseMs: 2000, idleFactor: 1, runOnHide: true })
   }, [address])
 
   // 3) Incoming: poll so other users' posts/comments/profiles appear live
@@ -259,7 +259,6 @@ export function usePersistentSocial(address: string | undefined) {
     }
 
     tick()
-    const iv = setInterval(tick, 4000)
-    return () => clearInterval(iv)
+    return startPoller(tick, { baseMs: 4000 })
   }, [address])
 }

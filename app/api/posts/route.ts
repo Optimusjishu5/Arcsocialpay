@@ -6,6 +6,7 @@ import {
   upsertPost,
   deletePostById,
 } from '@/lib/turso'
+import { jsonWithEtag } from '@/lib/etag'
 
 export async function GET(req: Request) {
   if (!isTursoConfigured()) {
@@ -19,7 +20,7 @@ export async function GET(req: Request) {
     const url = new URL(req.url)
     const limit = Math.min(Math.max(Number(url.searchParams.get('limit')) || 200, 1), 500)
     const posts = await listPosts(limit)
-    return NextResponse.json({ configured: true, posts })
+    return jsonWithEtag(req, { configured: true, posts })
   } catch (e) {
     return NextResponse.json(
       { error: e instanceof Error ? e.message : 'Failed to list posts' },

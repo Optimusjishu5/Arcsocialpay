@@ -5,6 +5,7 @@ import {
   listProfiles,
   upsertProfile,
 } from '@/lib/turso'
+import { jsonWithEtag } from '@/lib/etag'
 
 export async function GET(req: Request) {
   if (!isTursoConfigured()) {
@@ -18,7 +19,7 @@ export async function GET(req: Request) {
     const url = new URL(req.url)
     const limit = Math.min(Math.max(Number(url.searchParams.get('limit')) || 500, 1), 1000)
     const profiles = await listProfiles(limit)
-    return NextResponse.json({ configured: true, profiles })
+    return jsonWithEtag(req, { configured: true, profiles })
   } catch (e) {
     return NextResponse.json(
       { error: e instanceof Error ? e.message : 'Failed to list profiles' },

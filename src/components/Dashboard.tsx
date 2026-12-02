@@ -5,7 +5,7 @@ import {
   Heart, MessageCircle, Send, Waypoints,
 } from 'lucide-react'
 import { useArcAccount, useUsdcBalance } from '../hooks/useArcWallet'
-import { appStore, useAppStore, filterConversationsForAddress, isSameAddress } from '../store/appStore'
+import { appStore, useStoreSelector, filterConversationsForAddress, isSameAddress } from '../store/appStore'
 import { useTxReconciliationOnLoad, useUsdcTransferWatcher, useBackfillMissingTxRecords } from '../hooks/useTxHistory'
 import { Avatar } from './ui/Avatar'
 import { BalanceCard } from './dashboard/BalanceCard'
@@ -25,7 +25,8 @@ interface Props {
 export function Dashboard({ onNavigate }: Props) {
   const { address, isConnected, isArcChain, switchToArc, isSwitching } = useArcAccount()
   const { display, isLoading: balanceLoading, known: balanceKnown, stale: balanceStale, refetch } = useUsdcBalance(address)
-  const { conversations, posts } = useAppStore()
+  const conversations = useStoreSelector((s) => s.conversations)
+  const posts = useStoreSelector((s) => s.posts)
   // Same list as the Pay and Activity screens: every transaction plus social activity.
   const { entries } = useWalletActivity(address)
   const [copied, setCopied] = useState(false)

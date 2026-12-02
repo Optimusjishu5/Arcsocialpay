@@ -11,6 +11,7 @@ import {
 import { verifyChatSignature } from '@/lib/chatAuth'
 import { requireSession } from '@/lib/session'
 import { ARC_RPC_URL } from '@/chains'
+import { jsonWithEtag } from '@/lib/etag'
 
 const MAX_CONTENT_CHARS = 4000
 const unauthorized = () => NextResponse.json({ error: 'Sign in with your wallet to use chat' }, { status: 401, headers: { 'cache-control': 'no-store' } })
@@ -49,7 +50,7 @@ export async function GET(req: Request) {
       return NextResponse.json({ error: 'Not found' }, { status: 404 })
     }
     const messages = await listMessages(conversationId, me)
-    return NextResponse.json({ configured: true, messages }, { headers: { 'cache-control': 'no-store' } })
+    return jsonWithEtag(req, { configured: true, messages }, { privateData: true })
   } catch {
     return NextResponse.json({ error: 'Failed to list messages' }, { status: 500 })
   }

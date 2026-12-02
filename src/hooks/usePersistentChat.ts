@@ -25,6 +25,7 @@ import {
 } from '@/lib/chatSession'
 import { announceMessage, isViewing, loadSeen, saveSeen } from '@/lib/incomingAlerts'
 import type { Conversation, Message } from '@/types/index'
+import { startPoller } from '../lib/poller'
 
 async function safeJson(res: Response): Promise<Record<string, unknown>> {
   try {
@@ -303,10 +304,10 @@ export function usePersistentChat(address: string | undefined) {
 
     // Poll-based write-through (appStore is event-based without subscribe API).
     // 2s interval is cheap (only POSTs deltas) and avoids patching every caller.
-    const iv = setInterval(sync, 2000)
+    const stopSync = startPoller(sync, { baseMs: 2000, idleFactor: 1, runOnHide: true })
     return () => {
       if (timer) clearTimeout(timer)
-      clearInterval(iv)
+      stopSync()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [address, session])
@@ -405,7 +406,7 @@ export function usePersistentChat(address: string | undefined) {
     }
 
     tick()
-    const iv = setInterval(tick, 4000)
+    const stop = startPoller(tick, { baseMs: 4000 })
     // Coming back to the app (or the phone waking up) checks for new messages straight away.
     const wake = () => { if (document.visibilityState === 'visible') tick() }
     document.addEventListener('visibilitychange', wake)
@@ -414,7 +415,7 @@ export function usePersistentChat(address: string | undefined) {
     window.addEventListener('online', wake)
     return () => {
       cancelled = true
-      clearInterval(iv)
+      stop()
       document.removeEventListener('visibilitychange', wake)
       window.removeEventListener(POLL_NOW_EVENT, wake)
       window.removeEventListener('online', wake)

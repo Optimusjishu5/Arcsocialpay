@@ -4,7 +4,7 @@ import { OPEN_CHAT_EVENT } from '../lib/incomingAlerts'
 import { motion } from 'framer-motion'
 import { Heart, MessageCircle, Repeat2, UserPlus, DollarSign, AtSign, Check } from 'lucide-react'
 import { useArcAccount } from '../hooks/useArcWallet'
-import { appStore, useAppStore, filterNotificationsForAddress } from '../store/appStore'
+import { appStore, useStoreSelector, filterNotificationsForAddress } from '../store/appStore'
 import { Avatar } from './ui/Avatar'
 import { EmptyState } from './ui/EmptyState'
 import { useSettings } from '../hooks/useSettings'
@@ -24,7 +24,7 @@ const FILTERS: Array<{ id: 'all' | NotifType; label: string }> = [
 
 export function NotificationsView() {
   const { address, isConnected } = useArcAccount()
-  const { notifications } = useAppStore()
+  const notifications = useStoreSelector((s) => s.notifications)
 
   // Scope to current address (case-insensitive); store keeps all-local notifs
   // when no recipient field exists, so this is best-effort filtering.

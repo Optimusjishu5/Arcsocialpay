@@ -7,6 +7,7 @@ import { useEffect } from 'react'
 import { appStore } from '../store/appStore'
 import { authedFetch, readSession } from '../lib/chatSession'
 import { clearFollowers, setFollowers } from '../lib/followers'
+import { startPoller } from '../lib/poller'
 
 const POLL_MS = 6000
 /** Fired after the person follows or unfollows someone. */
@@ -68,10 +69,10 @@ export function useFollowSync(address: string | undefined) {
     }
 
     void tick()
-    const iv = setInterval(() => void tick(), POLL_MS)
+    const stopPoll = startPoller(tick, { baseMs: POLL_MS, runOnHide: true })
     // Following or unfollowing someone sends the change straight away.
     const now = () => void tick()
     window.addEventListener(FOLLOW_CHANGED_EVENT, now)
-    return () => { cancelled = true; clearInterval(iv); window.removeEventListener(FOLLOW_CHANGED_EVENT, now) }
+    return () => { cancelled = true; stopPoll(); window.removeEventListener(FOLLOW_CHANGED_EVENT, now) }
   }, [address])
 }

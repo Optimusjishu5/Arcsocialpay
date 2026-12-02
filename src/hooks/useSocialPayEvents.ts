@@ -6,6 +6,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { SocialPayEventsPage, VerifiedSocialPayEvent } from '../server/socialPayFeed'
+import { startPoller } from '../lib/poller'
 
 const POLL_MS = 8_000
 const PAGE = 15
@@ -108,8 +109,7 @@ export function useSocialPayEvents(address: string | undefined): SocialPayEvents
     })
     void first()
 
-    const poll = setInterval(() => {
-      if (document.visibilityState !== 'visible') return
+    const stopPoll = startPoller(() => {
       if (!head.current) { void first(); return }
       // Away for a while: a fresh read is cheaper than catching up block by block.
       if (Date.now() - lastOk.current > STALE_MS) { void first(); return }
@@ -120,9 +120,9 @@ export function useSocialPayEvents(address: string | undefined): SocialPayEvents
         lastOk.current = Date.now()
         update(wallet, (d) => ({ events: page.events.length ? merge(d.events, page.events) : d.events, error: '' }))
       })
-    }, POLL_MS)
+    }, { baseMs: POLL_MS })
 
-    return () => { cancelled = true; clearInterval(poll) }
+    return () => { cancelled = true; stopPoll() }
   }, [address, update])
 
   const current = data.for === address ? data : EMPTY

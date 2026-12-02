@@ -3,7 +3,7 @@ import { motion } from 'framer-motion'
 import { Plus, Hash, Lock, Globe, Users, Send, ArrowLeft, Settings, Crown } from 'lucide-react'
 import { ConnectKitButton } from 'connectkit'
 import { useArcAccount } from '../hooks/useArcWallet'
-import { appStore, useAppStore, isSameAddress } from '../store/appStore'
+import { appStore, useStoreSelector, isSameAddress } from '../store/appStore'
 import { Avatar } from './ui/Avatar'
 import { Button } from './ui/Button'
 import { Modal } from './ui/Modal'
@@ -14,7 +14,9 @@ import type { Group } from '../types/index'
 export function GroupsView() {
   const { address, isConnected } = useArcAccount()
   // Subscribed (not getState in render): re-renders when groups/conversations/messages change.
-  const { groups, conversations, messages } = useAppStore()
+  const groups = useStoreSelector((s) => s.groups)
+  const conversations = useStoreSelector((s) => s.conversations)
+  const messages = useStoreSelector((s) => s.messages)
   const [activeGroupId, setActiveGroupId] = useState<string | null>(null)
   const [showCreate, setShowCreate] = useState(false)
 

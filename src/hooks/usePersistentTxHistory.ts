@@ -8,6 +8,7 @@
 import { useEffect, useRef } from 'react'
 import { appStore } from '@/store/appStore'
 import type { TxRecord } from '@/types/index'
+import { startPoller } from '../lib/poller'
 
 async function safeJson(res: Response): Promise<Record<string, unknown>> {
   try {
@@ -111,8 +112,7 @@ export function usePersistentTxHistory(address: string | undefined) {
         }
       })()
     }
-    const iv = setInterval(sync, 2000)
-    return () => clearInterval(iv)
+    return startPoller(sync, { baseMs: 2000, idleFactor: 1, runOnHide: true })
   }, [address])
 
   // 3) Incoming: poll so records confirmed on another device converge here
@@ -149,7 +149,6 @@ export function usePersistentTxHistory(address: string | undefined) {
       })()
     }
     tick()
-    const iv = setInterval(tick, 4000)
-    return () => clearInterval(iv)
+    return startPoller(tick, { baseMs: 4000 })
   }, [address])
 }

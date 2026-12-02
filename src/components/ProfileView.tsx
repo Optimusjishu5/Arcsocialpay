@@ -7,7 +7,7 @@ import type { LucideIcon } from 'lucide-react'
 import { ConnectKitButton } from 'connectkit'
 import { motion } from 'framer-motion'
 import { useArcAccount, useUsdcBalance } from '../hooks/useArcWallet'
-import { appStore, useAppStore, filterTxHistoryForAddress, isSameAddress } from '../store/appStore'
+import { appStore, useStoreSelector, filterTxHistoryForAddress, isSameAddress } from '../store/appStore'
 import { Avatar } from './ui/Avatar'
 import { PhotoFrame } from './profile/PhotoFrame'
 import { describeTx } from '../utils/txPresentation'
@@ -44,7 +44,9 @@ export function ProfileView({ viewAddress, onNavigate }: Props) {
   const isOwn = !viewAddress || (!!address && isSameAddress(viewAddress, address))
 
   const { display: balanceDisplay, isLoading: balLoading } = useUsdcBalance(targetAddress as `0x${string}`)
-  const { posts, txHistory, followMap } = useAppStore()
+  const posts = useStoreSelector((s) => s.posts)
+  const txHistory = useStoreSelector((s) => s.txHistory)
+  const followMap = useStoreSelector((s) => s.followMap)
   const profile = targetAddress ? appStore.getProfile(targetAddress) : undefined
 
   const [editOpen, setEditOpen] = useState(false)
