@@ -112,12 +112,9 @@ export const ARC_FACTS = [
   { label: 'CCTP domain', value: '26' },
 ] as const
 
+/** Footer link row. Documentation, GitHub, X and Contact are the four community cards above it. */
 export const FOOTER_LINKS = [
   { label: 'Website', href: '/', external: false },
-  { label: 'Documentation', href: DOCS_URL, external: false },
-  { label: 'GitHub', href: GITHUB_URL, external: true },
-  { label: 'X', href: X_URL, external: true },
-  { label: 'Contact', href: MAIL_URL || GITHUB_ISSUES_URL, external: true },
   { label: 'Arc Explorer', href: EXPLORER_URL, external: true },
   { label: 'Circle Alliance', href: CIRCLE_PARTNER_URL, external: true },
 ] as const

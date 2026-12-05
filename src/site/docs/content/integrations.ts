@@ -6,14 +6,14 @@ export const INTEGRATION_PAGES: DocPage[] = [
     slug: 'swap-integration',
     title: 'Swap Integration',
     group: 'Integrations',
-    summary: 'How swaps work on Arc: three modes, four providers, and the checks made before you sign.',
+    summary: 'How swaps work on Arc: three modes, five providers, and the checks made before you sign.',
     sections: [
       {
         id: 'modes',
         title: 'Three swap modes',
         blocks: [
           { t: 'table', head: ['Mode', 'Providers', 'Good for'], rows: [
-            ['Best price', 'Uniswap v3 (direct pool quotes) and KyberSwap aggregator', 'Comparing two sources for the same pair and taking the better output.'],
+            ['Best price', 'Uniswap v3 (direct pool quotes), the KyberSwap aggregator and AchSwap', 'Comparing three sources for the same pair and taking the better output. AchSwap appears when its service is set up.'],
             ['Any token', 'LI.FI routing', 'Routing a wider set of tokens through the LI.FI aggregator.'],
             ['Circle swap', 'Circle App Kit', 'Swapping between USDC, EURC and cirBTC on Arc.'],
           ] },
@@ -41,7 +41,7 @@ export const INTEGRATION_PAGES: DocPage[] = [
           { t: 'p', text: 'Every transaction a provider returns is checked in your browser before the wallet is asked to sign. The swap is cancelled if:' },
           { t: 'ul', items: [
             'The route attaches native value to the swap.',
-            'A Uniswap swap does not point at the known Uniswap router on Arc, or a KyberSwap swap does not point at its known router.',
+            'A Uniswap swap does not point at the known Uniswap router on Arc, a KyberSwap swap does not point at its known router, or an AchSwap swap or approval does not point at the AchSwap router.',
             'A LI.FI approval target does not match the swap contract.',
             'The route returns no output, or a minimum output of zero.',
           ] },
@@ -149,7 +149,7 @@ export const INTEGRATION_PAGES: DocPage[] = [
         title: 'Circle routing in swaps',
         blocks: [
           { t: 'p', text: 'The Circle swap tab asks App Kit for an estimate and then asks it to execute. On Arc it offers USDC, EURC and cirBTC only. App Kit chooses the route, which can come from a third-party swap service provider, as the in-app notice says. SocialPay does not choose or re-check that route beyond the slippage you set.' },
-          { t: 'p', text: 'The Best price and Any token tabs do not use Circle routing. They use Uniswap, KyberSwap and LI.FI.' },
+          { t: 'p', text: 'The Best price and Any token tabs do not use Circle routing. They use Uniswap, KyberSwap, AchSwap and LI.FI.' },
         ],
       },
       {

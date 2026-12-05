@@ -1,8 +1,8 @@
 import Link from 'next/link'
-import { ArrowUpRight, Check, Circle, Github } from 'lucide-react'
-import { ArchitectureDiagram } from '../diagrams'
+import { ArrowUpRight, Check, ShieldCheck } from 'lucide-react'
+import { ArchitectureShowcase } from './ArchitectureShowcase'
 import { SHIPPED, NEXT } from '../roadmap'
-import { APP_URL, DOCS_URL, GITHUB_CONTRACT_URL, GITHUB_URL, OWN_CONTRACTS, explorerAddress } from '../links'
+import { GITHUB_CONTRACT_URL, OWN_CONTRACTS, explorerAddress } from '../links'
 
 const SECURITY_POINTS = [
   'Your funds stay in your wallet. The contract pulls USDC only for the payment you sign and forwards it in the same call.',
@@ -13,35 +13,42 @@ const SECURITY_POINTS = [
   'Private chat data is tied to a wallet signature, never to an address typed into a request.',
 ]
 
+const CONTRACT_CHIPS = ['Holds no funds', 'No fees', '74 Foundry tests']
+
 export function Security() {
   const contract = OWN_CONTRACTS[0]
   return (
     <section id="security" className="mx-auto max-w-6xl scroll-mt-20 px-4 pb-16 sm:px-6 sm:pb-24">
-      <div className="grid gap-8 lg:grid-cols-2">
+      <div className="grid items-start gap-10 lg:grid-cols-2 lg:gap-12">
         <div>
-          <p className="site-eyebrow">Security and transparency</p>
-          <h2 className="display mt-2 text-3xl font-bold site-ink text-balance sm:text-4xl">Open source, minimal contract, honest limits</h2>
-          <ul className="mt-6 space-y-3">
+          <p className="int-pill"><span className="int-pill-dot" aria-hidden /> Security and transparency</p>
+          <h2 className="display mt-5 text-3xl font-bold text-balance sm:text-4xl lg:text-5xl" style={{ color: 'var(--int-ink)' }}>
+            Open source, minimal
+            <br />
+            <span className="int-grad-text">contract, honest limits</span>
+          </h2>
+          <ul className="mt-8 space-y-3">
             {SECURITY_POINTS.map((p) => (
-              <li key={p} className="flex gap-3">
-                <span className="mt-0.5 inline-flex h-5 w-5 flex-none items-center justify-center rounded-full" style={{ background: 'var(--success-bg)', color: 'var(--success)' }}><Check size={12} aria-hidden /></span>
-                <span className="site-muted text-sm leading-relaxed">{p}</span>
+              <li key={p} className="sec-row">
+                <span className="sec-check" aria-hidden><Check size={15} strokeWidth={2.6} /></span>
+                <span className="int-muted text-base leading-relaxed">{p}</span>
               </li>
             ))}
           </ul>
-          <div className="mt-6 rounded-2xl p-4 text-sm leading-relaxed site-muted" style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}>
-            <strong className="site-ink">No independent audit report is published for SocialPay.</strong> Start with a small amount, read the contract, and check every transaction in your wallet.
-          </div>
         </div>
-        <div className="site-card self-start p-6">
-          <p className="site-eyebrow">Contract on Arc Mainnet</p>
-          <p className="display mt-1 text-lg font-semibold site-ink">{contract.name}</p>
-          <p className="mono mt-3 break-all text-xs site-muted">{contract.address}</p>
-          <div className="mt-5 flex flex-wrap gap-3">
-            <a href={explorerAddress(contract.address)} target="_blank" rel="noopener noreferrer" className="site-btn site-focus">View on Arc Explorer <ArrowUpRight size={16} aria-hidden /></a>
-            <a href={GITHUB_CONTRACT_URL} target="_blank" rel="noopener noreferrer" className="site-btn-ghost site-focus">Read the source</a>
+        <div className="sec-card lg:mt-10">
+          <span className="int-tile sec-shield" aria-hidden><ShieldCheck size={26} strokeWidth={2} /></span>
+          <p className="int-muted mt-5 text-base">Contract on Arc Mainnet</p>
+          <p className="display mt-1 text-3xl font-bold sm:text-4xl" style={{ color: 'var(--int-ink)' }}>{contract.name}</p>
+          <p className="sec-address mono">{contract.address}</p>
+          <ul className="mt-5 flex flex-wrap gap-2">
+            {CONTRACT_CHIPS.map((c) => <li key={c} className="sec-chip">{c}</li>)}
+          </ul>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <a href={explorerAddress(contract.address)} target="_blank" rel="noopener noreferrer" className="int-btn site-focus">View on Arc Explorer <ArrowUpRight size={16} aria-hidden /></a>
+            <a href={GITHUB_CONTRACT_URL} target="_blank" rel="noopener noreferrer" className="sec-ghost site-focus">Read the source</a>
           </div>
-          <Link href="/docs/security" className="site-link mt-5 inline-block text-sm font-medium">Security documentation</Link>
+          <Link href="/docs/security" className="sec-link site-focus mt-6 inline-block text-base font-medium">Security documentation</Link>
         </div>
       </div>
     </section>
@@ -51,12 +58,16 @@ export function Security() {
 export function Architecture() {
   return (
     <section id="architecture" className="mx-auto max-w-6xl scroll-mt-20 px-4 pb-16 sm:px-6 sm:pb-24">
-      <div className="mb-8 max-w-2xl">
-        <p className="site-eyebrow">Architecture</p>
-        <h2 className="display mt-2 text-3xl font-bold site-ink text-balance sm:text-4xl">Wallet-first, with a thin service layer</h2>
-        <p className="site-muted mt-3 text-pretty">Payments go from your wallet to Arc. SocialPay services handle chat, social data and receipt checks, never your funds.</p>
+      <div className="mb-10 max-w-3xl">
+        <p className="int-pill"><span className="int-pill-dot" aria-hidden /> Architecture</p>
+        <h2 className="display mt-5 text-3xl font-bold text-balance sm:text-4xl lg:text-5xl" style={{ color: 'var(--int-ink)' }}>
+          Wallet-first,
+          <br />
+          <span className="int-grad-text">with a thin service layer</span>
+        </h2>
+        <p className="int-muted mt-4 text-pretty text-lg leading-relaxed">Payments go from your wallet to Arc. SocialPay services handle chat, social data and receipt checks, never your funds.</p>
       </div>
-      <ArchitectureDiagram />
+      <ArchitectureShowcase />
     </section>
   )
 }
@@ -64,49 +75,52 @@ export function Architecture() {
 export function Roadmap() {
   return (
     <section id="roadmap" className="mx-auto max-w-6xl scroll-mt-20 px-4 pb-16 sm:px-6 sm:pb-24">
-      <div className="max-w-2xl">
-        <p className="site-eyebrow">Roadmap</p>
-        <h2 className="display mt-2 text-3xl font-bold site-ink text-balance sm:text-4xl">What exists today, and where it can go</h2>
-        <p className="site-muted mt-3 text-pretty">Shipped items are live in the app. The next list holds goals, not dated promises.</p>
+      <div className="max-w-3xl">
+        <p className="int-pill"><span className="int-pill-dot" aria-hidden /> Roadmap</p>
+        <h2 className="display mt-5 text-3xl font-bold text-balance sm:text-4xl lg:text-5xl" style={{ color: 'var(--int-ink)' }}>
+          What exists today,
+          <br />
+          <span className="int-grad-text">and where it can go</span>
+        </h2>
+        <p className="int-muted mt-4 text-pretty text-lg leading-relaxed">Shipped items are live in the app. The next list holds goals, not dated promises.</p>
       </div>
-      <div className="mt-8 grid gap-5 lg:grid-cols-2">
-        <div className="site-card p-6">
-          <p className="display text-lg font-semibold site-ink">Shipped</p>
-          <ul className="mt-4 space-y-4">
+      <div className="mt-10 grid gap-5 lg:grid-cols-2 lg:gap-6">
+        <div className="road-card" data-kind="shipped">
+          <div className="flex items-center gap-3">
+            <h3 className="display text-2xl font-bold sm:text-3xl" style={{ color: 'var(--int-ink)' }}>Shipped</h3>
+            <span className="road-tag">Live</span>
+          </div>
+          <ul className="road-list">
             {SHIPPED.map((i) => (
-              <li key={i.title} className="flex gap-3">
-                <span className="mt-0.5 inline-flex h-5 w-5 flex-none items-center justify-center rounded-full" style={{ background: 'var(--success-bg)', color: 'var(--success)' }}><Check size={12} aria-hidden /></span>
-                <div><p className="text-sm font-semibold site-ink">{i.title}</p><p className="site-muted text-sm leading-relaxed">{i.text}</p></div>
+              <li key={i.title} className="road-item">
+                <span className="sec-check" aria-hidden><Check size={15} strokeWidth={2.6} /></span>
+                <div>
+                  <p className="display text-lg font-bold" style={{ color: 'var(--int-ink)' }}>{i.title}</p>
+                  <p className="int-muted mt-1 leading-relaxed">{i.text}</p>
+                </div>
               </li>
             ))}
           </ul>
         </div>
-        <div className="site-card p-6">
-          <p className="display text-lg font-semibold site-ink">Next</p>
-          <ul className="mt-4 space-y-4">
+        <div className="road-card" data-kind="next">
+          <div className="flex items-center gap-3">
+            <h3 className="display text-2xl font-bold sm:text-3xl" style={{ color: 'var(--int-ink)' }}>Next</h3>
+            <span className="road-tag">Goals</span>
+          </div>
+          <ul className="road-list">
             {NEXT.map((i) => (
-              <li key={i.title} className="flex gap-3">
-                <span className="mt-0.5 inline-flex h-5 w-5 flex-none items-center justify-center site-subtle"><Circle size={14} aria-hidden /></span>
-                <div><p className="text-sm font-semibold site-ink">{i.title}</p><p className="site-muted text-sm leading-relaxed">{i.text}</p></div>
+              <li key={i.title} className="road-item">
+                <span className="road-dot" data-soon={i.upNext ? 'true' : undefined} aria-hidden />
+                <div>
+                  <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <span className="display text-lg font-bold" style={{ color: 'var(--int-ink)' }}>{i.title}</span>
+                    {i.upNext && <span className="road-badge">Up next</span>}
+                  </p>
+                  <p className="int-muted mt-1 leading-relaxed">{i.text}</p>
+                </div>
               </li>
             ))}
           </ul>
-        </div>
-      </div>
-    </section>
-  )
-}
-
-export function FinalCta() {
-  return (
-    <section className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
-      <div className="site-card relative overflow-hidden p-8 text-center sm:p-14">
-        <h2 className="display text-3xl font-bold site-ink text-balance sm:text-4xl">Ready to pay with a conversation?</h2>
-        <p className="site-muted mx-auto mt-3 max-w-xl text-pretty">Open the app, connect a wallet and send your first USDC payment on Arc. Or read how everything works first.</p>
-        <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-          <Link href={APP_URL} className="site-btn site-focus">Launch App <ArrowUpRight size={16} aria-hidden /></Link>
-          <Link href={DOCS_URL} className="site-btn-ghost site-focus">Documentation</Link>
-          <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="site-btn-ghost site-focus"><Github size={16} aria-hidden /> GitHub</a>
         </div>
       </div>
     </section>

@@ -112,7 +112,7 @@ body {
 /* Phones: blurred glass is the most expensive thing to draw while scrolling. Cards keep their
    tint and border, and only lose the blur; desktop keeps the full effect. */
 @media (max-width: 767px) {
-  .tone-scope [data-tc], .site-card, [style*='backdrop-filter'] {
+  .tone-scope [data-tc], .site-card, .int-card, [style*='backdrop-filter'] {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
@@ -287,3 +287,382 @@ html[data-paylink='1'] .landing-root { display: none; }
 /* Rows that scroll sideways without a visible bar (notification type chips). */
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* ── Integrations panel (landing) ───────────────────────────
+   One large glass panel. Dark mode is the deep navy design; light mode keeps the same layout on white glass. */
+:root {
+  --int-bg: linear-gradient(180deg, #ffffff 0%, #f1f5fd 100%);
+  --int-border: rgba(18, 45, 69, 0.12);
+  --int-ink: #0f1b33;
+  --int-muted: #4a5873;
+  --int-glow-a: rgba(56, 189, 248, 0.26);
+  --int-glow-b: rgba(99, 102, 241, 0.2);
+  --int-pill-bg: rgba(15, 27, 51, 0.04);
+  --int-circle-bg: rgba(37, 99, 235, 0.07);
+  --int-circle-border: rgba(37, 99, 235, 0.3);
+  --int-arc-bg: rgba(124, 58, 237, 0.07);
+  --int-arc-border: rgba(124, 58, 237, 0.32);
+  --int-third-bg: rgba(255, 255, 255, 0.7);
+  --int-third-border: rgba(15, 27, 51, 0.28);
+  --int-tag-circle: #1d4ed8;
+  --int-tag-arc: #6d28d9;
+  --int-tag-third: #4a5873;
+  --int-grad-text: linear-gradient(90deg, #0891b2 0%, #2563eb 50%, #7c3aed 100%);
+}
+.dark {
+  --int-bg: #0b1b2e;
+  --int-border: rgba(255, 255, 255, 0.14);
+  --int-ink: #f4f8ff;
+  --int-muted: #a9bbd3;
+  --int-glow-a: rgba(56, 189, 248, 0.2);
+  --int-glow-b: rgba(59, 130, 246, 0.22);
+  --int-pill-bg: rgba(255, 255, 255, 0.06);
+  --int-circle-bg: rgba(59, 130, 246, 0.12);
+  --int-circle-border: rgba(96, 165, 250, 0.42);
+  --int-arc-bg: rgba(139, 92, 246, 0.13);
+  --int-arc-border: rgba(167, 139, 250, 0.44);
+  --int-third-bg: rgba(255, 255, 255, 0.05);
+  --int-third-border: rgba(255, 255, 255, 0.3);
+  --int-tag-circle: #93c5fd;
+  --int-tag-arc: #c4b5fd;
+  --int-tag-third: #c3d0e3;
+  --int-grad-text: linear-gradient(90deg, #22d3ee 0%, #3b82f6 50%, #8b5cf6 100%);
+}
+.int-panel {
+  position: relative; isolation: isolate; overflow: hidden;
+  border-radius: 44px; border: 1px solid var(--int-border); background: var(--int-bg);
+  color: var(--int-ink);
+  box-shadow: 0 40px 90px -50px rgba(11, 27, 46, 0.55);
+}
+.int-panel::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(60% 55% at 12% 0%, var(--int-glow-a) 0%, transparent 70%),
+    radial-gradient(55% 60% at 100% 100%, var(--int-glow-b) 0%, transparent 70%);
+}
+.int-pill {
+  display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.85rem; border-radius: 9999px;
+  font-size: 0.75rem; font-weight: 600; letter-spacing: 0.04em; color: var(--int-ink);
+  background: var(--int-pill-bg); border: 1px solid var(--int-border);
+}
+.int-pill-dot { width: 7px; height: 7px; border-radius: 9999px; background: #22c55e; box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.22); }
+.int-grad-text { background: var(--int-grad-text); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.int-muted { color: var(--int-muted); }
+.int-card {
+  display: flex; flex-direction: column; gap: 1rem; height: 100%; padding: 1.25rem; border-radius: 1.5rem;
+  border: 1px solid var(--int-border); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+.int-card[data-kind='Circle'] { background: var(--int-circle-bg); border-color: var(--int-circle-border); }
+.int-card[data-kind='Arc'] { background: var(--int-arc-bg); border-color: var(--int-arc-border); }
+.int-card[data-kind='Third party'] { background: var(--int-third-bg); border-color: var(--int-third-border); border-style: dashed; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .int-card:hover { transform: translateY(-3px); }
+}
+.int-tile {
+  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 48px; height: 48px;
+  border-radius: 14px; color: #fff; background: linear-gradient(135deg, #22d3ee 0%, #3b82f6 52%, #8b5cf6 100%);
+  box-shadow: 0 12px 24px -10px rgba(59, 130, 246, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.int-chip { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 9999px; background: #fff; }
+.int-tag {
+  display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.3rem 0.65rem; border-radius: 9999px;
+  font-size: 0.72rem; font-weight: 600; white-space: nowrap; border: 1px solid var(--int-border); background: var(--int-pill-bg);
+}
+.int-tag i { width: 6px; height: 6px; border-radius: 9999px; background: currentColor; display: block; }
+.int-card[data-kind='Circle'] .int-tag { color: var(--int-tag-circle); }
+.int-card[data-kind='Arc'] .int-tag { color: var(--int-tag-arc); }
+.int-card[data-kind='Third party'] .int-tag { color: var(--int-tag-third); }
+.int-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 48px; padding: 0 1.5rem;
+  border-radius: 9999px; font-weight: 600; font-size: 0.95rem; color: #fff; white-space: nowrap;
+  background: linear-gradient(90deg, #3b82f6 0%, #8b5cf6 100%);
+  box-shadow: 0 16px 34px -14px rgba(99, 102, 241, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+.int-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+
+/* ── How SocialPay works (landing) ──────────────────────────
+   Numbered gradient circles joined by a gradient line. Four columns on desktop with a horizontal line;
+   on phones the steps stack and the line runs down the left side. Colors come from the .int-* tokens. */
+:root {
+  --how-ring: #ffffff;
+  --how-card: rgba(255, 255, 255, 0.78);
+  --how-card-border: rgba(15, 27, 51, 0.12);
+  --how-card-blue: rgba(37, 99, 235, 0.08);
+  --how-card-blue-border: rgba(37, 99, 235, 0.38);
+  --how-glow-violet: rgba(124, 58, 237, 0.2);
+}
+.dark {
+  --how-ring: #08162a;
+  --how-card: rgba(255, 255, 255, 0.055);
+  --how-card-border: rgba(255, 255, 255, 0.14);
+  --how-card-blue: rgba(59, 130, 246, 0.14);
+  --how-card-blue-border: rgba(96, 165, 250, 0.5);
+  --how-glow-violet: rgba(139, 92, 246, 0.3);
+}
+.int-panel--how::before {
+  background:
+    radial-gradient(60% 55% at 10% 0%, var(--int-glow-b) 0%, transparent 70%),
+    radial-gradient(55% 60% at 100% 100%, var(--how-glow-violet) 0%, transparent 70%);
+}
+.how-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.5rem; }
+.how-step { position: relative; padding-left: 4.75rem; }
+.how-num {
+  position: absolute; z-index: 2; left: 0; top: 1.1rem; width: 56px; height: 56px; border-radius: 9999px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-family: 'Space Grotesk', sans-serif; font-size: 1.4rem; font-weight: 700; color: #fff;
+  background: linear-gradient(135deg, #38bdf8 0%, #3b82f6 45%, #8b5cf6 100%);
+  box-shadow: 0 0 0 8px var(--how-ring), 0 14px 30px -8px rgba(99, 102, 241, 0.6);
+}
+.how-card {
+  height: 100%; padding: 1.5rem; border-radius: 1.75rem; border: 1px solid var(--how-card-border); background: var(--how-card);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+}
+.how-step[data-step='1'] .how-card { background: var(--how-card-blue); border-color: var(--how-card-blue-border); }
+.how-step[data-step='4'] .how-card {
+  background: radial-gradient(90% 70% at 50% 100%, var(--how-glow-violet) 0%, transparent 70%), var(--how-card);
+}
+/* The line: one segment per step, from this circle's centre to the next one. */
+.how-step:not(:last-child)::after {
+  content: ''; position: absolute; z-index: 1; left: calc(28px - 1px); top: calc(1.1rem + 28px); width: 2px; height: calc(100% + 1.5rem);
+}
+.how-step[data-step='1']::after { background: linear-gradient(180deg, #22d3ee, #3b82f6); }
+.how-step[data-step='2']::after { background: linear-gradient(180deg, #3b82f6, #6366f1); }
+.how-step[data-step='3']::after { background: linear-gradient(180deg, #6366f1, #8b5cf6); }
+@media (min-width: 1024px) {
+  .how-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; }
+  .how-step { padding-left: 0; padding-top: 2.6rem; }
+  .how-num { left: 2px; top: 0; }
+  .how-card { padding: 2.6rem 1.5rem 1.75rem; }
+  .how-step:not(:last-child)::after {
+    left: calc(2px + 28px); top: calc(28px - 1px); width: calc(100% + 1.5rem); height: 2px;
+  }
+  .how-step[data-step='1']::after { background: linear-gradient(90deg, #22d3ee, #3b82f6); }
+  .how-step[data-step='2']::after { background: linear-gradient(90deg, #3b82f6, #6366f1); }
+  .how-step[data-step='3']::after { background: linear-gradient(90deg, #6366f1, #8b5cf6); }
+}
+@media (max-width: 767px) {
+  .how-card { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+}
+
+/* ── Architecture (landing) ─────────────────────────────────
+   A large shell holding three tinted lanes, joined by labelled connectors. */
+:root {
+  --arch-shell: rgba(255, 255, 255, 0.55);
+  --arch-node: rgba(255, 255, 255, 0.85);
+  --arch-node-border: rgba(15, 27, 51, 0.12);
+  --arch-node-accent: rgba(37, 99, 235, 0.08);
+  --arch-node-accent-border: rgba(37, 99, 235, 0.5);
+  --arch-device: rgba(79, 70, 229, 0.07);
+  --arch-device-border: rgba(79, 70, 229, 0.28);
+  --arch-services: rgba(124, 58, 237, 0.07);
+  --arch-services-border: rgba(124, 58, 237, 0.28);
+  --arch-arc: rgba(13, 148, 136, 0.08);
+  --arch-arc-border: rgba(13, 148, 136, 0.35);
+  --arch-dot-device: #6366f1;
+  --arch-dot-services: #8b5cf6;
+  --arch-dot-arc: #0891b2;
+  --arch-code: #1d4ed8;
+  --arch-pill-arrow: #4f46e5;
+}
+.dark {
+  --arch-shell: rgba(255, 255, 255, 0.035);
+  --arch-node: rgba(8, 20, 40, 0.6);
+  --arch-node-border: rgba(255, 255, 255, 0.12);
+  --arch-node-accent: rgba(59, 130, 246, 0.16);
+  --arch-node-accent-border: rgba(96, 165, 250, 0.55);
+  --arch-device: rgba(79, 70, 229, 0.14);
+  --arch-device-border: rgba(129, 140, 248, 0.3);
+  --arch-services: rgba(139, 92, 246, 0.14);
+  --arch-services-border: rgba(167, 139, 250, 0.32);
+  --arch-arc: rgba(20, 184, 166, 0.13);
+  --arch-arc-border: rgba(45, 212, 191, 0.38);
+  --arch-dot-device: #818cf8;
+  --arch-dot-services: #a78bfa;
+  --arch-dot-arc: #22d3ee;
+  --arch-code: #7cb4ff;
+  --arch-pill-arrow: #818cf8;
+}
+.arch-shell { border-radius: 44px; border: 1px solid var(--int-border); background: var(--arch-shell); padding: 1rem; }
+@media (min-width: 640px) { .arch-shell { padding: 1.5rem; } }
+.arch-lane { border-radius: 2rem; border: 1px solid; padding: 1.25rem; }
+@media (min-width: 640px) { .arch-lane { padding: 1.5rem; } }
+.arch-lane[data-tone='device'] { background: var(--arch-device); border-color: var(--arch-device-border); }
+.arch-lane[data-tone='services'] { background: var(--arch-services); border-color: var(--arch-services-border); }
+.arch-lane[data-tone='arc'] { background: var(--arch-arc); border-color: var(--arch-arc-border); }
+.arch-label { display: flex; align-items: center; gap: 0.6rem; font-weight: 600; font-size: 0.95rem; color: var(--int-ink); }
+.arch-label i { width: 9px; height: 9px; border-radius: 9999px; display: block; }
+.arch-lane[data-tone='device'] .arch-label i { background: var(--arch-dot-device); box-shadow: 0 0 10px var(--arch-dot-device); }
+.arch-lane[data-tone='services'] .arch-label i { background: var(--arch-dot-services); box-shadow: 0 0 10px var(--arch-dot-services); }
+.arch-lane[data-tone='arc'] .arch-label i { background: var(--arch-dot-arc); box-shadow: 0 0 10px var(--arch-dot-arc); }
+.arch-node {
+  border-radius: 1.5rem; border: 1px solid var(--arch-node-border); background: var(--arch-node); padding: 1.25rem; min-width: 0;
+}
+.arch-node[data-accent='true'] {
+  background: var(--arch-node-accent); border-color: var(--arch-node-accent-border);
+  box-shadow: 0 18px 44px -22px rgba(59, 130, 246, 0.7);
+}
+.arch-tile { width: 42px; height: 42px; border-radius: 12px; }
+.arch-code { font-family: 'JetBrains Mono', Menlo, ui-monospace, monospace; font-size: 0.8rem; line-height: 1.6; color: var(--arch-code); overflow-wrap: anywhere; }
+.arch-connector { display: flex; align-items: center; gap: 1rem; padding: 1rem 0; }
+.arch-rule { height: 1px; flex: 1; background: linear-gradient(90deg, transparent, var(--int-border), transparent); }
+.arch-pill {
+  display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.55rem 1.1rem; border-radius: 9999px; text-align: center;
+  font-size: 0.875rem; color: var(--int-muted); background: var(--arch-node); border: 1px solid var(--arch-node-border);
+}
+.arch-pill svg { color: var(--arch-pill-arrow); flex-shrink: 0; }
+@media (max-width: 639px) { .arch-rule { display: none; } .arch-connector { justify-content: center; } }
+
+/* ── Security and transparency (landing) ────────────────────
+   Checklist rows with green check circles on the left, a glowing contract card on the right. */
+:root {
+  --sec-row: rgba(255, 255, 255, 0.78);
+  --sec-row-border: rgba(15, 27, 51, 0.12);
+  --sec-check: #059669;
+  --sec-check-bg: rgba(5, 150, 105, 0.1);
+  --sec-check-border: rgba(5, 150, 105, 0.45);
+  --sec-card: linear-gradient(160deg, #ffffff 0%, #eef2ff 100%);
+  --sec-card-border: rgba(79, 70, 229, 0.3);
+  --sec-card-glow: 0 30px 70px -30px rgba(79, 70, 229, 0.45);
+  --sec-address: #f1f5f9;
+  --sec-address-border: rgba(15, 27, 51, 0.12);
+  --sec-chip: rgba(15, 27, 51, 0.05);
+  --sec-ring: rgba(79, 70, 229, 0.08);
+}
+.dark {
+  --sec-row: rgba(255, 255, 255, 0.045);
+  --sec-row-border: rgba(255, 255, 255, 0.12);
+  --sec-check: #34d399;
+  --sec-check-bg: rgba(52, 211, 153, 0.12);
+  --sec-check-border: rgba(52, 211, 153, 0.55);
+  --sec-card: linear-gradient(160deg, rgba(48, 70, 160, 0.62) 0%, rgba(20, 32, 78, 0.78) 55%, rgba(14, 24, 52, 0.85) 100%);
+  --sec-card-border: rgba(129, 140, 248, 0.4);
+  --sec-card-glow: 0 0 90px -12px rgba(59, 130, 246, 0.42), 0 30px 70px -30px rgba(79, 70, 229, 0.7);
+  --sec-address: rgba(6, 14, 30, 0.72);
+  --sec-address-border: rgba(255, 255, 255, 0.14);
+  --sec-chip: rgba(255, 255, 255, 0.06);
+  --sec-ring: rgba(129, 140, 248, 0.14);
+}
+.sec-row {
+  display: flex; align-items: flex-start; gap: 1rem; padding: 1.1rem 1.25rem; border-radius: 1.4rem;
+  background: var(--sec-row); border: 1px solid var(--sec-row-border);
+}
+.sec-check {
+  display: inline-flex; align-items: center; justify-content: center; flex: none; width: 32px; height: 32px; margin-top: 0.1rem;
+  border-radius: 9999px; color: var(--sec-check); background: var(--sec-check-bg); border: 1.5px solid var(--sec-check-border);
+}
+.sec-card {
+  position: relative; overflow: hidden; isolation: isolate; padding: 1.75rem; border-radius: 2rem;
+  background: var(--sec-card); border: 1px solid var(--sec-card-border); box-shadow: var(--sec-card-glow);
+}
+@media (min-width: 640px) { .sec-card { padding: 2.25rem; } }
+.sec-card::before {
+  content: ''; position: absolute; z-index: -1; top: -90px; right: -90px; width: 300px; height: 300px; border-radius: 9999px;
+  border: 38px solid var(--sec-ring); pointer-events: none;
+}
+.sec-shield { width: 58px; height: 58px; border-radius: 18px; }
+.sec-address {
+  margin-top: 1.5rem; padding: 1rem 1.1rem; border-radius: 1rem; font-size: 0.85rem; line-height: 1.5; overflow-wrap: anywhere;
+  color: var(--int-ink); background: var(--sec-address); border: 1px solid var(--sec-address-border);
+}
+.sec-chip {
+  padding: 0.4rem 0.95rem; border-radius: 9999px; font-size: 0.85rem; color: var(--int-ink);
+  background: var(--sec-chip); border: 1px solid var(--int-border);
+}
+.sec-ghost {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 1.5rem; border-radius: 9999px;
+  font-weight: 600; font-size: 0.95rem; white-space: nowrap; color: var(--int-ink); background: var(--sec-chip);
+  border: 1px solid var(--sec-address-border); transition: background 0.15s ease, transform 0.15s ease;
+}
+.sec-ghost:hover { transform: translateY(-1px); background: var(--int-pill-bg); }
+.sec-link { color: var(--int-tag-circle); text-decoration: underline; text-decoration-color: currentColor; text-underline-offset: 5px; }
+
+/* ── Roadmap (landing) ──────────────────────────────────────
+   Two glass cards: Shipped (neutral, green checks) and Next (violet tint, "Up next" badges). */
+:root {
+  --road-card: rgba(255, 255, 255, 0.78);
+  --road-card-border: rgba(15, 27, 51, 0.12);
+  --road-next: linear-gradient(160deg, rgba(124, 58, 237, 0.09) 0%, rgba(99, 102, 241, 0.05) 100%);
+  --road-next-border: rgba(124, 58, 237, 0.32);
+  --road-next-glow: rgba(124, 58, 237, 0.18);
+  --road-divider: rgba(15, 27, 51, 0.1);
+  --road-dot: #7c3aed;
+}
+.dark {
+  --road-card: rgba(255, 255, 255, 0.045);
+  --road-card-border: rgba(255, 255, 255, 0.12);
+  --road-next: linear-gradient(160deg, rgba(109, 70, 214, 0.34) 0%, rgba(54, 40, 140, 0.3) 100%);
+  --road-next-border: rgba(167, 139, 250, 0.42);
+  --road-next-glow: rgba(139, 92, 246, 0.34);
+  --road-divider: rgba(255, 255, 255, 0.1);
+  --road-dot: #a78bfa;
+}
+.road-card {
+  position: relative; overflow: hidden; isolation: isolate; border-radius: 2rem; padding: 1.5rem;
+  background: var(--road-card); border: 1px solid var(--road-card-border);
+}
+@media (min-width: 640px) { .road-card { padding: 2.25rem; } }
+.road-card[data-kind='next'] { background: var(--road-next); border-color: var(--road-next-border); }
+.road-card[data-kind='next']::before {
+  content: ''; position: absolute; z-index: -1; right: -20%; bottom: -25%; width: 70%; height: 55%; pointer-events: none;
+  background: radial-gradient(closest-side, var(--road-next-glow), transparent);
+}
+.road-tag {
+  padding: 0.25rem 0.8rem; border-radius: 9999px; font-size: 0.8rem; color: var(--int-muted);
+  background: var(--sec-chip); border: 1px solid var(--int-border);
+}
+.road-list { list-style: none; margin: 1.5rem 0 0; padding: 0; border-top: 1px solid var(--road-divider); }
+.road-item { display: flex; align-items: flex-start; gap: 1rem; padding: 1.25rem 0; border-bottom: 1px solid var(--road-divider); }
+.road-item:last-child { border-bottom: 0; padding-bottom: 0; }
+.road-dot {
+  flex: none; width: 32px; height: 32px; margin-top: 0.1rem; border-radius: 9999px;
+  border: 1.5px dashed var(--road-dot); opacity: 0.85;
+}
+.road-dot[data-soon='true'] { border-style: solid; opacity: 1; box-shadow: 0 0 18px -2px var(--road-dot); }
+.road-badge {
+  padding: 0.18rem 0.65rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; color: #fff; white-space: nowrap;
+  background: linear-gradient(90deg, #6366f1 0%, #8b5cf6 100%);
+}
+@media (max-width: 767px) { .road-card { backdrop-filter: none !important; } }
+
+/* ── Footer with community cards ────────────────────────────
+   One premium footer: four glass link cards, a divider, then logo, remaining links and the notice. */
+:root {
+  --foot-card: rgba(255, 255, 255, 0.8);
+  --foot-card-border: rgba(15, 27, 51, 0.12);
+  --foot-glow: rgba(56, 130, 246, 0.14);
+  --foot-arrow: #64748b;
+}
+.dark {
+  --foot-card: rgba(255, 255, 255, 0.055);
+  --foot-card-border: rgba(255, 255, 255, 0.14);
+  --foot-glow: rgba(59, 100, 220, 0.3);
+  --foot-arrow: #94a3b8;
+}
+.foot-root { position: relative; isolation: isolate; overflow: hidden; padding-top: 3.5rem; }
+.foot-root::before {
+  content: ''; position: absolute; z-index: -1; left: 50%; top: -10%; width: min(900px, 120%); height: 80%; transform: translateX(-50%);
+  background: radial-gradient(closest-side, var(--foot-glow), transparent); pointer-events: none;
+}
+.foot-card {
+  display: flex; align-items: center; gap: 1rem; height: 100%; min-height: 44px; padding: 1.1rem 1.25rem; border-radius: 1.75rem;
+  background: var(--foot-card); border: 1px solid var(--foot-card-border); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .foot-card:hover { transform: translateY(-3px); border-color: var(--int-circle-border); }
+  .foot-card:hover .foot-arrow { transform: translate(2px, -2px); color: var(--int-ink); }
+}
+.foot-tile { width: 52px; height: 52px; border-radius: 16px; }
+.foot-arrow { color: var(--foot-arrow); transition: transform 0.2s ease, color 0.2s ease; }
+.foot-divider { height: 1px; margin: 3rem 0 2rem; background: var(--int-border); }
+.foot-link { display: inline-flex; align-items: center; min-height: 44px; font-size: 1.05rem; color: var(--int-muted); transition: color 0.15s ease; }
+.foot-link:hover { color: var(--int-ink); }
+@media (max-width: 767px) { .foot-card { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; } }
+
+/* Key features cards are links: lift a little on hover. */
+.feat-card { transition: transform 0.2s ease, border-color 0.2s ease; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .feat-card:hover { transform: translateY(-3px); border-color: var(--arch-node-accent-border); }
+}
