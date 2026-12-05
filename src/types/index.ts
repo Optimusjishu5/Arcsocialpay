@@ -55,6 +55,8 @@ export interface Message {
   replyToId?: string
   deletedForMe?: boolean
   paymentTx?: PaymentMessage
+  /** Reactions: emoji to the wallets (lowercase) that chose it. One reaction per wallet. */
+  reactions?: Record<string, string[]>
   /** EIP-712 signature by the sender (see lib/chatAuth). Present on server-synced text messages. */
   signature?: string
 }

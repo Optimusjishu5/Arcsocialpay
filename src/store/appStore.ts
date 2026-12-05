@@ -5,6 +5,7 @@
 // TURSO_DATABASE_URL + TURSO_AUTH_TOKEN are set (see usePersistentChat).
 // All financial transactions go through the real blockchain (Arc Mainnet).
 
+import { applyReaction } from '../../lib/reactions'
 import { useState, useEffect, useCallback, useSyncExternalStore } from 'react'
 import { toast } from 'sonner'
 import { getAddress } from 'viem'
@@ -391,6 +392,9 @@ if (typeof window !== 'undefined' && typeof window.addEventListener === 'functio
 
 // ── Public store API ────────────────────────────────────────────────────────
 
+/** Message ids with a reaction chosen on this device that the server may not have yet (until ms). */
+const reactionHold = new Map<string, number>()
+
 export const appStore = {
   getState: () => globalState,
 
@@ -712,6 +716,27 @@ export const appStore = {
         ),
       },
     }))
+  },
+
+  /**
+   * Set or clear this wallet's reaction on a message. It shows at once; the server copy
+   * catches up, and a refresh that started earlier will not undo it for a few seconds.
+   */
+  reactToMessage(conversationId: string, messageId: string, wallet: string, emoji: string | null) {
+    reactionHold.set(messageId, Date.now() + 8000)
+    setState((s) => ({
+      ...s,
+      messages: {
+        ...s.messages,
+        [conversationId]: (s.messages[conversationId] ?? []).map((m) =>
+          m.id === messageId ? { ...m, reactions: applyReaction(m.reactions, wallet, emoji) } : m,
+        ),
+      },
+    }))
+  },
+
+  releaseReactionHold(messageId: string) {
+    reactionHold.delete(messageId)
   },
 
   markConversationRead(conversationId: string) {
@@ -1132,10 +1157,15 @@ export const appStore = {
     setState((s) => {
       const existing = s.messages[conversationId] ?? []
       const byId = new Map(existing.map((m) => [m.id, m]))
+      const now = Date.now()
       for (const m of list) {
         if (!m || typeof m.id !== 'string') continue
+        // A reaction just chosen on this device wins over a refresh that started before it was saved.
+        const holdUntil = reactionHold.get(m.id)
+        const keepLocal = holdUntil !== undefined && holdUntil > now ? byId.get(m.id)?.reactions : undefined
         byId.set(m.id, {
           ...m,
+          ...(keepLocal ? { reactions: keepLocal } : {}),
           conversationId,
           createdAt: typeof m.createdAt === 'number' ? m.createdAt : Date.now(),
           status: m.status ?? 'sent',

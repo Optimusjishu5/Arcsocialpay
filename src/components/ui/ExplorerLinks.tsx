@@ -12,7 +12,7 @@ import { useVerifiedTx } from '../../hooks/useVerifiedTx'
 import { addressLinks, isArcChain, isTxHash, txLinks, type ExplorerLink } from '../../lib/arcExplorers'
 import { txUrl as chainTxUrl } from '../../utils/txPresentation'
 
-type Variant = 'icon' | 'text'
+type Variant = 'icon' | 'text' | 'label'
 
 interface BaseProps {
   variant?: Variant
@@ -36,6 +36,25 @@ function LinkView({ links, variant = 'text', className }: BaseProps & { links: E
             style={{ color: 'var(--muted)' }}
           >
             <ExternalLink size={15} />
+          </a>
+        ))}
+      </span>
+    )
+  }
+  if (variant === 'label') {
+    // Just the explorer's name, in the chat accent color when the chat screen sets one.
+    return (
+      <span className={`inline-flex flex-wrap items-center gap-x-3 gap-y-1 ${className ?? ''}`}>
+        {links.map((l) => (
+          <a
+            key={l.id}
+            href={l.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-[32px] items-center gap-1 text-[13px] font-medium hover:underline"
+            style={{ color: 'var(--c-link, var(--accent))' }}
+          >
+            {l.label} <ExternalLink size={13} aria-hidden />
           </a>
         ))}
       </span>

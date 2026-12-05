@@ -666,3 +666,32 @@ html[data-paylink='1'] .landing-root { display: none; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .feat-card:hover { transform: translateY(-3px); border-color: var(--arch-node-accent-border); }
 }
+
+/* ── Chat screen: flat, premium, scoped to .chat-ui (light and dark) ───────── */
+.chat-ui {
+  --c-bg: #F8F8FC; --c-surface: #FFFFFF; --c-border: #E2E2EE; --c-ink: #14152B; --c-sub: #6B6C85;
+  --c-accent: #6B46E5; --c-link: #5B3BD0; --c-ok: #0F6E56; --c-ok-bg: #E1F5EE; --c-chip: #EFEFF8;
+  --c-warn: #8A5A00; --c-warn-bg: #FBF1DC; --c-bad: #B42318; --c-bad-bg: #FDE8E6;
+  font-family: Inter, 'DM Sans', system-ui, sans-serif;
+  background: var(--c-bg); color: var(--c-ink);
+}
+.dark .chat-ui {
+  --c-bg: #0D0E18; --c-surface: #151728; --c-border: rgba(255, 255, 255, 0.1); --c-ink: #F1F2FA; --c-sub: #A0A2BE;
+  --c-accent: #6B46E5; --c-link: #A794FF; --c-ok: #34D399; --c-ok-bg: rgba(52, 211, 153, 0.14); --c-chip: rgba(255, 255, 255, 0.07);
+  --c-warn: #F5C451; --c-warn-bg: rgba(245, 196, 81, 0.14); --c-bad: #FF8A80; --c-bad-bg: rgba(255, 138, 128, 0.14);
+}
+.chat-ui .c-card { background: var(--c-surface); border: 0.5px solid var(--c-border); }
+.chat-ui .c-sub { color: var(--c-sub); }
+.chat-ui .c-bubble-in { background: var(--c-surface); border: 0.5px solid var(--c-border); border-radius: 20px 20px 20px 6px; color: var(--c-ink); }
+.chat-ui .c-bubble-out { background: var(--c-accent); border-radius: 20px 20px 6px 20px; color: #fff; }
+.chat-ui .c-day { background: var(--c-chip); color: var(--c-sub); }
+.chat-ui .c-chip { background: var(--c-surface); border: 0.5px solid var(--c-border); color: var(--c-ink); }
+.chat-ui .c-chip:hover { border-color: var(--c-accent); }
+.chat-ui .c-field { background: var(--c-chip); color: var(--c-ink); }
+.chat-ui .c-field::placeholder, .chat-ui textarea::placeholder { color: var(--c-sub); }
+.chat-ui .c-btn { background: var(--c-accent); color: #fff; }
+.chat-ui .c-btn:disabled { opacity: 0.4; }
+.chat-ui .c-ring { box-shadow: 0 0 0 2px var(--c-bg), 0 0 0 4px var(--c-accent); }
+.chat-ui .c-react { background: var(--c-surface); border: 0.5px solid var(--c-border); }
+.chat-ui .c-react[data-mine='true'] { border-color: var(--c-accent); background: var(--c-chip); }
+.chat-ui .c-menu { background: var(--c-surface); border: 0.5px solid var(--c-border); box-shadow: 0 8px 24px -12px rgba(20, 21, 43, 0.35); }

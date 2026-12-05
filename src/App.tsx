@@ -18,6 +18,7 @@ import type { PayMode } from './components/PayView'
 import { DesktopNav, DesktopTopBar, MobileNav, MobileTopBar } from './components/Navigation'
 import { parsePayPrefill } from './utils/payRequests'
 import { OPEN_CHAT_EVENT, OPEN_VIEW_EVENT } from './lib/incomingAlerts'
+import { OPEN_PAY_EVENT } from './lib/chatPayEvent'
 import { useActivityNotices } from './hooks/useActivityNotices'
 import { useFollowSync } from './hooks/useFollowSync'
 import { OPEN_PROFILE_EVENT } from './components/ui/ProfileLink'
@@ -135,6 +136,12 @@ export default function App() {
       if ((e as CustomEvent<{ view?: string }>).detail?.view === 'notifications') { setNav({ view: 'notifications' }); window.scrollTo({ top: 0, behavior: 'auto' }) }
     }
     window.addEventListener(OPEN_VIEW_EVENT, onView)
+    // A request card's Pay button opens the Pay screen with the recipient, amount and note filled in.
+    const onPay = (e: Event) => {
+      const extra = (e as CustomEvent<{ extra?: Record<string, string> }>).detail?.extra
+      if (extra?.recipient) { setNav({ view: 'pay', extra }); window.scrollTo({ top: 0, behavior: 'auto' }) }
+    }
+    window.addEventListener(OPEN_PAY_EVENT, onPay)
     const onProfile = (e: Event) => {
       const who = (e as CustomEvent<{ address?: string }>).detail?.address
       if (!who) return
@@ -148,6 +155,7 @@ export default function App() {
     window.addEventListener(OPEN_CHAT_EVENT, onEvent)
     navigator.serviceWorker?.addEventListener('message', onWorker)
     return () => {
+      window.removeEventListener(OPEN_PAY_EVENT, onPay)
       window.removeEventListener(OPEN_CHAT_EVENT, onEvent)
       window.removeEventListener(OPEN_VIEW_EVENT, onView)
       window.removeEventListener(OPEN_PROFILE_EVENT, onProfile)

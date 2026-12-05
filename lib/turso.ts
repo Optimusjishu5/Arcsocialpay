@@ -65,6 +65,15 @@ export async function ensureChatSchema(): Promise<boolean> {
       FOREIGN KEY (conversation_id) REFERENCES conversations(id) ON DELETE CASCADE
     )`,
     `CREATE INDEX IF NOT EXISTS idx_members_address ON conversation_members(address)`,
+    // One reaction per wallet per message.
+    `CREATE TABLE IF NOT EXISTS message_reactions (
+      message_id TEXT NOT NULL,
+      address TEXT NOT NULL,
+      emoji TEXT NOT NULL,
+      created_at INTEGER NOT NULL,
+      PRIMARY KEY (message_id, address),
+      FOREIGN KEY (message_id) REFERENCES messages(id) ON DELETE CASCADE
+    )`,
   ])
   // Signed messages (EIP-712). Older databases lack the column; adding it twice errors, which is fine.
   await db.execute(`ALTER TABLE messages ADD COLUMN signature TEXT`).catch(() => undefined)
@@ -100,6 +109,8 @@ export interface DbMessage {
   replyToId?: string
   paymentTx?: Record<string, unknown> | null
   signature?: string
+  /** Emoji to the wallets (lowercase) that chose it. Only set when the message has reactions. */
+  reactions?: Record<string, string[]>
 }
 
 function parseJson<T>(raw: unknown, fallback: T): T {
@@ -240,10 +251,28 @@ export async function listMessages(conversationId: string, address: string, limi
           ORDER BY msg.created_at ASC LIMIT ?`,
     args: [conversationId, lower(address), limit],
   })
+  // Reactions of this conversation's messages, in one query.
+  const rr = await db.execute({
+    sql: `SELECT r.message_id, r.address, r.emoji FROM message_reactions r
+          JOIN messages msg ON msg.id = r.message_id
+          WHERE msg.conversation_id = ? ORDER BY r.created_at ASC`,
+    args: [conversationId],
+  })
+  const byMessage = new Map<string, Record<string, string[]>>()
+  for (const r of rr.rows) {
+    const row = r as Row
+    const id = String(row.message_id)
+    const map = byMessage.get(id) ?? {}
+    const emoji = String(row.emoji)
+    map[emoji] = [...(map[emoji] ?? []), String(row.address)]
+    byMessage.set(id, map)
+  }
   return rs.rows.map((r) => {
     const row = r as Row
+    const id = String(row.id)
+    const reactions = byMessage.get(id)
     return {
-      id: String(row.id),
+      id,
       conversationId: String(row.conversation_id),
       senderAddress: String(row.sender_address),
       content: String(row.content ?? ''),
@@ -252,8 +281,36 @@ export async function listMessages(conversationId: string, address: string, limi
       replyToId: row.reply_to_id ? String(row.reply_to_id) : undefined,
       paymentTx: parseJson(row.payment_tx, null),
       signature: row.signature ? String(row.signature) : undefined,
+      ...(reactions ? { reactions } : {}),
     }
   })
+}
+
+/**
+ * Sets or clears one wallet's reaction on a message. Only a member of the message's conversation
+ * may react. Returns false when the message is not found for that wallet.
+ */
+export async function setReaction(messageId: string, address: string, emoji: string | null): Promise<boolean> {
+  const db = getTursoClient()
+  if (!db) return false
+  await ensureChatSchema()
+  const rs = await db.execute({
+    sql: `SELECT 1 FROM messages msg
+          JOIN conversation_members m ON m.conversation_id = msg.conversation_id
+          WHERE msg.id = ? AND m.address = ? LIMIT 1`,
+    args: [messageId, lower(address)],
+  })
+  if (!rs.rows[0]) return false
+  if (emoji === null) {
+    await db.execute({ sql: `DELETE FROM message_reactions WHERE message_id = ? AND address = ?`, args: [messageId, lower(address)] })
+  } else {
+    await db.execute({
+      sql: `INSERT INTO message_reactions (message_id, address, emoji, created_at) VALUES (?, ?, ?, ?)
+            ON CONFLICT(message_id, address) DO UPDATE SET emoji = excluded.emoji, created_at = excluded.created_at`,
+      args: [messageId, lower(address), emoji, Date.now()],
+    })
+  }
+  return true
 }
 
 /** Stores a message. The caller must already have checked the sender is a member. */
