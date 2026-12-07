@@ -260,16 +260,18 @@ export function MobileTopBar({ title, onNavigate }: { title: string; onNavigate:
           </button>
           {isConnected && address ? (
             <>
-              <button onClick={() => onNavigate('profile')} aria-label="Your profile" className="flex h-11 w-11 items-center justify-center transition-transform active:scale-95">
+              <button onClick={() => onNavigate('profile')} aria-label="Your profile" className="flex h-11 w-11 shrink-0 items-center justify-center transition-transform active:scale-95">
+                {/* Equal width and height with a flex layout, so the ring is a true circle: an inline avatar inside a
+                    block box adds line-height space and made it slightly oval. */}
                 <span
-                  className="block rounded-full p-[2px]"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full p-[2px]"
                   style={{
                     background: `linear-gradient(135deg, ${TONES[profileTone(address)][0]}, ${TONES[profileTone(address)][1]})`,
                     boxShadow: `0 6px 14px -6px ${TONES[profileTone(address)][1]}`,
                   }}
                 >
-                  <span className="block rounded-full p-[2px]" style={{ background: 'var(--bg)' }}>
-                    <Avatar address={address} size={28} />
+                  <span className="flex h-full w-full shrink-0 items-center justify-center overflow-hidden rounded-full p-[2px]" style={{ background: 'var(--bg)' }}>
+                    <Avatar address={address} size={28} className="shrink-0" />
                   </span>
                 </span>
               </button>

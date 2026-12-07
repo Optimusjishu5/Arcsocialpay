@@ -31,7 +31,7 @@ export function Avatar({ address, size = 36, className = '', showRing = false }:
     >
       {profile?.avatarUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={profile.avatarUrl} alt="" className="w-full h-full rounded-full object-cover" draggable={false} />
+        <img src={profile.avatarUrl} alt="" className="w-full h-full rounded-full object-cover" style={{ objectPosition: 'center' }} draggable={false} />
       ) : (
         initials
       )}

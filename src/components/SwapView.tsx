@@ -20,16 +20,6 @@ export function SwapView() {
 
   return (
     <div className="tone-scope max-w-lg mx-auto px-4 pt-4 pb-8 space-y-4" style={toneVars('indigo')}>
-      <div className="flex justify-center">
-        <span
-          className="inline-flex items-center gap-2 h-9 px-4 rounded-full text-sm font-semibold"
-          style={{ background: 'var(--surface-strong)', border: '1px solid var(--border)', color: 'var(--tone-text, var(--ink))' }}
-        >
-          <span className="w-2.5 h-2.5 rounded-full" style={{ background: 'var(--success)' }} aria-hidden />
-          Arc Mainnet · real funds, real fees
-        </span>
-      </div>
-
       <div
         role="tablist"
         aria-label="Swap mode"
@@ -65,6 +55,17 @@ export function SwapView() {
       {mode === 'best' && <BestPriceView key="best" />}
       {mode === 'any' && <AnyTokenView key="any" />}
       {mode === 'circle' && <CircleSwap key="circle" />}
+
+      {/* Network notice, kept below the card and its notes. */}
+      <div className="flex justify-center pt-2">
+        <span
+          className="inline-flex items-center gap-2 h-9 px-4 rounded-full text-sm font-semibold"
+          style={{ background: 'var(--surface-strong)', border: '1px solid var(--border)', color: 'var(--tone-text, var(--ink))' }}
+        >
+          <span className="w-2.5 h-2.5 rounded-full" style={{ background: 'var(--success)' }} aria-hidden />
+          Arc Mainnet · real funds, real fees
+        </span>
+      </div>
     </div>
   )
 }
