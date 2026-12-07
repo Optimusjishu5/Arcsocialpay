@@ -2,7 +2,7 @@
 
 import { useId, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowDown, ChevronDown } from 'lucide-react'
+import { ArrowDown, ArrowUpDown, ChevronDown } from 'lucide-react'
 import { TokenLogo } from './TokenLogo'
 
 // Shared pieces of the swap screens: big amount cards, token pills, a flip
@@ -91,11 +91,13 @@ interface AmountCardProps {
   invalid?: boolean
   /** Small line under the number, such as its dollar value. */
   subText?: string
+  /** Replaces the token pill, for example with a network picker on the Bridge screen. */
+  pill?: ReactNode
 }
 
 export function AmountCard({
   label, value, symbol, tokens, onToken, token, onOpenPicker, onChange, decimals = 6, balanceText, onPct, pcts = [25, 50, 100],
-  loading, dim, invalid, subText,
+  loading, dim, invalid, subText, pill,
 }: AmountCardProps) {
   const id = useId()
   const inputRef = useRef<HTMLInputElement>(null)
@@ -132,7 +134,7 @@ export function AmountCard({
       </div>
 
       <div className="flex items-center gap-3">
-        <TokenPill value={symbol} tokens={tokens} onChange={onToken} token={token} onOpenPicker={onOpenPicker} />
+        {pill ?? <TokenPill value={symbol} tokens={tokens} onChange={onToken} token={token} onOpenPicker={onOpenPicker} />}
         <div className="flex-1 min-w-0 h-14 flex flex-col items-end justify-center">
           {editable ? (
             <input
@@ -172,15 +174,16 @@ export function AmountCard({
 }
 
 /** Small round button between the two cards. Turns half a turn every time it is pressed. */
-export function FlipButton({ onFlip }: { onFlip: () => void }) {
+export function FlipButton({ onFlip, updown = false, disabled = false }: { onFlip: () => void; updown?: boolean; disabled?: boolean }) {
   const [turns, setTurns] = useState(0)
   return (
     <div className="relative z-10 flex justify-center -my-4">
       <motion.button
         type="button"
         aria-label="Swap direction"
+        disabled={disabled}
         onClick={() => { setTurns((n) => n + 1); onFlip() }}
-        animate={{ rotate: turns * 180 }}
+        animate={{ rotate: updown ? 0 : turns * 180 }}
         transition={{ type: 'spring', stiffness: 260, damping: 18 }}
         whileHover={{ scale: 1.08 }}
         whileTap={{ scale: 0.9 }}
@@ -192,7 +195,7 @@ export function FlipButton({ onFlip }: { onFlip: () => void }) {
           boxShadow: '0 8px 18px -10px var(--tone-glow)',
         }}
       >
-        <ArrowDown size={16} strokeWidth={2.6} />
+        {updown ? <ArrowUpDown size={17} strokeWidth={2.4} /> : <ArrowDown size={16} strokeWidth={2.6} />}
       </motion.button>
     </div>
   )

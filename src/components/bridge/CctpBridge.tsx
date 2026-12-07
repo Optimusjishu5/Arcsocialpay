@@ -1,11 +1,12 @@
 'use client'
 
+import { fetchCached } from '../../lib/dataCache'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPublicClient, erc20Abi, formatUnits, http, isAddress, parseUnits } from 'viem'
 import { useAccount } from 'wagmi'
 import { appStore } from '../../store/appStore'
 import { ConnectKitButton } from 'connectkit'
-import { AlertCircle, ArrowUpDown, Check, ExternalLink, Loader2 } from 'lucide-react'
+import { AlertCircle, Check, ExternalLink, Loader2 } from 'lucide-react'
 import type { AppKit } from '@circle-fin/app-kit'
 import { Button } from '../ui/Button'
 import {
@@ -13,8 +14,10 @@ import {
   type EvmChainDef,
 } from '../../lib/circleKit'
 import { ARC_CHAIN_ID } from '../../chains'
-import { fieldClass, fieldLabel, fieldStyle } from '../pay/ShareLinkBox'
-import { KitChainPicker } from './KitChainPicker'
+import { formatTokenAmount } from '../../lib/arcTokens'
+import { KitChainSelect } from './KitChainPicker'
+import { RecipientRow } from './BridgeParts'
+import { AmountCard, FlipButton } from '../swap/SwapPanel'
 import { parseUsdc } from '@/onchain-money'
 import { TxReceipt } from '../ui/TxReceipt'
 
@@ -62,6 +65,7 @@ export function CctpBridge() {
   const [amount, setAmount] = useState('')
   const [customRecipient, setCustomRecipient] = useState('')
   const [balance, setBalance] = useState<bigint | null>(null)
+  const [toBalance, setToBalance] = useState<bigint | null>(null)
   const [quote, setQuote] = useState<Quote | null>(null)
   const [reviewedKey, setReviewedKey] = useState('')
   const [busy, setBusy] = useState<'quote' | 'bridge' | 'retry' | null>(null)
@@ -87,15 +91,15 @@ export function CctpBridge() {
   // Picking the network that is already on the other side flips the two instead of erroring.
   function pickFrom(v: string) {
     if (v === to) setTo(from)
-    setFrom(v); setQuote(null); setBalance(null)
+    setFrom(v); setQuote(null); setBalance(null); setToBalance(null)
   }
   function pickTo(v: string) {
     if (v === from) setFrom(to)
-    setTo(v); setQuote(null)
+    setTo(v); setQuote(null); setToBalance(null)
     if (v === from) setBalance(null)
   }
   function flip() {
-    setFrom(to); setTo(from); setQuote(null); setBalance(null)
+    setFrom(to); setTo(from); setQuote(null); setBalance(null); setToBalance(null)
   }
 
   const fromDef = chains.find((c) => String(c.chain) === from)
@@ -109,12 +113,25 @@ export function CctpBridge() {
     if (!fromDef || !address || !fromDef.usdcAddress) return
     let cancelled = false
     const client = createPublicClient({ chain: toViemChain(fromDef), transport: http() })
-    client
-      .readContract({ address: fromDef.usdcAddress as `0x${string}`, abi: erc20Abi, functionName: 'balanceOf', args: [address] })
+    // Read through the shared cache: the saved balance is reused for a few seconds and identical reads share one call.
+    fetchCached(`bal:${fromDef.chain}:${fromDef.usdcAddress}:${address}`.toLowerCase(), () =>
+      client.readContract({ address: fromDef.usdcAddress as `0x${string}`, abi: erc20Abi, functionName: 'balanceOf', args: [address] }), { ttl: 6_000, retries: 1, force: result !== null })
       .then((b) => { if (!cancelled) setBalance(b) })
       .catch(() => { if (!cancelled) setBalance(null) })
     return () => { cancelled = true }
   }, [fromDef, address, result])
+
+  // The same USDC on the destination network, so the To card can show what you hold there.
+  useEffect(() => {
+    if (!toDef || !address || !toDef.usdcAddress) return
+    let cancelled = false
+    const client = createPublicClient({ chain: toViemChain(toDef), transport: http() })
+    fetchCached(`bal:${toDef.chain}:${toDef.usdcAddress}:${address}`.toLowerCase(), () =>
+      client.readContract({ address: toDef.usdcAddress as `0x${string}`, abi: erc20Abi, functionName: 'balanceOf', args: [address] }), { ttl: 6_000, retries: 1, force: result !== null })
+      .then((b) => { if (!cancelled) setToBalance(b) })
+      .catch(() => { if (!cancelled) setToBalance(null) })
+    return () => { cancelled = true }
+  }, [toDef, address, result])
 
   const amountRaw = useMemo(() => {
     if (!/^\d+(\.\d{1,6})?$/.test(amount.trim())) return null
@@ -225,65 +242,77 @@ export function CctpBridge() {
   const succeeded = result?.state === 'success'
   const failed = result?.state === 'error'
 
+  const receiveRaw = quoteFresh && quote && quote.feeRaw !== null && amountRaw !== null ? amountRaw - quote.feeRaw : null
+  const fmtBal = (b: bigint) => `${formatTokenAmount(b, 6, 4)} USDC`
+  const overBalance = amountRaw !== null && balance !== null && amountRaw > balance
+  const mainLabel =
+    failed ? 'Resume transfer'
+    : succeeded ? 'Bridge again'
+    : busy === 'bridge' ? 'Confirm in your wallet...'
+    : busy === 'quote' ? 'Checking fees...'
+    : amountRaw === null ? 'Enter an amount'
+    : from === to ? 'Pick two different networks'
+    : overBalance ? 'Insufficient balance'
+    : quoteFresh ? `Bridge ${amount.trim()} USDC to ${to}`
+    : 'Review transfer'
+  const mainDisabled = failed || succeeded ? false : busy !== null || !canReview
+  const onMain = () => {
+    if (failed) { void run('retry'); return }
+    if (succeeded) { setResult(null); setDone(new Set()); setQuote(null); setAmount(''); return }
+    if (quoteFresh) { void run('bridge'); return }
+    void review()
+  }
+
   return (
-    <div className="space-y-4">
-      <div className="flex gap-2 p-3 rounded-xl text-xs" style={{ background: 'var(--surface-muted)', color: 'var(--ink-2)' }}>
-        <AlertCircle size={14} className="flex-shrink-0 mt-0.5" />
-        <span>Mainnet bridging moves real funds and cannot be undone. Start with a small amount. Circle's transfer service completes the mint on the destination chain for a fee shown before you confirm.</span>
-      </div>
-
-      <div className="rounded-2xl p-4 space-y-4" data-tc="">
-        <KitChainPicker label="From" value={from} chains={chains} onChange={pickFrom} disabled={busy !== null} />
-        <div className="flex justify-center -my-1">
-          <button
-            type="button" onClick={flip} disabled={busy !== null || chains.length === 0} aria-label="Swap From and To networks" title="Swap networks"
-            className="flex h-11 w-11 items-center justify-center rounded-full transition-transform active:scale-90 hover:rotate-180 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)]"
-            style={{ background: 'var(--surface-strong)', border: '1px solid var(--border-strong)', color: 'var(--tone-text, var(--ink))', transitionDuration: '250ms' }}
-          >
-            <ArrowUpDown size={18} aria-hidden />
-          </button>
-        </div>
-        <KitChainPicker label="To" value={to} chains={chains} onChange={pickTo} disabled={busy !== null} />
-
+    <div className="space-y-3">
+      <div className="rounded-[32px] p-3 space-y-3" data-tc="" style={{ boxShadow: '0 30px 60px -36px var(--tone-glow)' }}>
         <div>
-          <div className="flex items-center justify-between mb-1.5">
-            <label className={fieldLabel.replace(' mb-1.5', '')} style={{ color: 'var(--muted)' }}>Amount</label>
-            {balance !== null && (
-              <button className="text-xs" style={{ color: 'var(--muted)' }} onClick={() => setAmount(formatUnits(balance, 6))}>
-                Balance: <span className="tabnum font-medium">{formatUnits(balance, 6)}</span> USDC · Max
-              </button>
-            )}
-          </div>
-          <div className="relative">
-            <input value={amount} onChange={(e) => { setAmount(e.target.value); setQuote(null) }} inputMode="decimal" placeholder="0.00"
-              disabled={busy !== null} className={`${fieldClass} h-14 pr-16 text-xl font-semibold tabnum`} style={fieldStyle} />
-            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm font-medium" style={{ color: 'var(--muted)' }}>USDC</span>
-          </div>
+          <AmountCard
+            label="From"
+            value={amount}
+            symbol="USDC"
+            tokens={[]}
+            onToken={() => undefined}
+            pill={<KitChainSelect label="From" value={from} chains={chains} onChange={pickFrom} disabled={busy !== null} />}
+            decimals={6}
+            invalid={!!problem && amount.trim() !== ''}
+            onChange={(v) => { setAmount(v); setQuote(null) }}
+            balanceText={balance !== null ? fmtBal(balance) : undefined}
+            onPct={balance !== null ? () => { setAmount(formatUnits(balance, 6)); setQuote(null) } : undefined}
+            pcts={[100]}
+          />
+          <FlipButton onFlip={flip} updown disabled={busy !== null || chains.length === 0} />
+          <AmountCard
+            label="To"
+            value={receiveRaw !== null && receiveRaw > 0n ? formatTokenAmount(receiveRaw, 6, 6) : ''}
+            symbol="USDC"
+            tokens={[]}
+            onToken={() => undefined}
+            pill={<KitChainSelect label="To" value={to} chains={chains} onChange={pickTo} disabled={busy !== null} />}
+            loading={busy === 'quote'}
+            balanceText={toBalance !== null ? fmtBal(toBalance) : undefined}
+          />
         </div>
 
-        <details>
-          <summary className="text-xs cursor-pointer" style={{ color: 'var(--muted)' }}>Send to a different address</summary>
-          <input value={customRecipient} onChange={(e) => { setCustomRecipient(e.target.value.trim()); setQuote(null) }} placeholder="0x... (defaults to your wallet)"
-            className={`${fieldClass} mono mt-2`} style={fieldStyle} />
-        </details>
+        <RecipientRow value={customRecipient} onChange={(v) => { setCustomRecipient(v); setQuote(null) }} />
 
-        {problem && <p className="text-xs" style={{ color: 'var(--danger)' }}>{problem}</p>}
+        {problem && amount.trim() !== '' && <p className="px-2 text-xs" style={{ color: 'var(--danger)' }}>{problem}</p>}
         {amountRaw !== null && amountRaw > WARN_ABOVE_RAW && (
-          <p className="text-xs" style={{ color: 'var(--danger)' }}>This is more than 100 USDC. Double-check the route before you confirm.</p>
+          <p className="px-2 text-xs" style={{ color: 'var(--danger)' }}>This is more than 100 USDC. Double-check the route before you confirm.</p>
         )}
 
         {quoteFresh && quote && (
-          <div className="rounded-xl p-3 space-y-1.5 text-xs" data-tp="">
+          <div className="rounded-2xl p-3 space-y-1.5 text-xs" data-tp="">
             <p className="font-semibold uppercase tracking-wider" style={{ color: 'var(--muted)' }}>Estimated costs</p>
             {[...quote.fees, ...quote.gas].map((r, i) => (
               <div key={i} className="flex justify-between gap-3">
                 <span style={{ color: 'var(--ink-2)' }}>{r.label}</span><span className="tabnum" style={{ color: 'var(--ink)' }}>{r.value}</span>
               </div>
             ))}
-            {quote.feeRaw !== null && amountRaw !== null && (
+            {receiveRaw !== null && (
               <div className="flex justify-between gap-3 pt-1.5 font-semibold" style={{ borderTop: '1px solid var(--border)' }}>
                 <span style={{ color: 'var(--ink)' }}>You receive on {to}</span>
-                <span className="tabnum" style={{ color: 'var(--ink)' }}>{formatUnits(amountRaw - quote.feeRaw, 6)} USDC</span>
+                <span className="tabnum" style={{ color: 'var(--ink)' }}>{formatUnits(receiveRaw, 6)} USDC</span>
               </div>
             )}
             <p style={{ color: 'var(--subtle)' }}>Fast transfer, usually done in under a minute. Estimates can change before the transfer runs.</p>
@@ -296,21 +325,25 @@ export function CctpBridge() {
           </div>
         )}
 
-        {failed ? (
-          <Button className="w-full" size="lg" loading={busy === 'retry'} onClick={() => void run('retry')}>Resume transfer</Button>
-        ) : succeeded ? (
-          <Button className="w-full" size="lg" variant="secondary" onClick={() => { setResult(null); setDone(new Set()); setQuote(null); setAmount('') }}>Bridge again</Button>
-        ) : quoteFresh ? (
-          <Button className="w-full" size="lg" loading={busy === 'bridge'} onClick={() => void run('bridge')}>
-            Bridge {amount.trim()} USDC to {to}
-          </Button>
-        ) : (
-          <Button className="w-full" size="lg" loading={busy === 'quote'} disabled={!canReview} onClick={() => void review()}>Review transfer</Button>
-        )}
+        <Button
+          className="w-full !h-14 !rounded-full"
+          size="lg"
+          variant={succeeded ? 'secondary' : 'primary'}
+          loading={busy === 'quote' || busy === 'bridge' || busy === 'retry'}
+          disabled={mainDisabled}
+          onClick={onMain}
+        >
+          {mainLabel}
+        </Button>
         {fromDef && fromDef.chainId !== ARC_CHAIN_ID && toDef?.chainId !== ARC_CHAIN_ID && (
-          <p className="text-xs" style={{ color: 'var(--subtle)' }}>Tip: SocialPay payments run on Arc. Bridge to Arc to use your USDC here.</p>
+          <p className="px-2 text-xs" style={{ color: 'var(--subtle)' }}>Tip: SocialPay payments run on Arc. Bridge to Arc to use your USDC here.</p>
         )}
       </div>
+
+      <p className="flex items-start justify-center gap-2 px-2 text-center text-xs" style={{ color: 'var(--muted)' }}>
+        <AlertCircle size={13} className="mt-0.5 flex-shrink-0" aria-hidden />
+        <span>Mainnet bridging moves real funds and cannot be undone. Start with a small amount. Circle's transfer service completes the mint on the destination chain for a fee shown before you confirm.</span>
+      </p>
 
       {(busy === 'bridge' || busy === 'retry' || result) && (
         <div className="rounded-2xl p-4 space-y-3" data-tc="">

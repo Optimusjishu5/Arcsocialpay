@@ -3,6 +3,7 @@ import { isAddress } from 'viem'
 import { isTursoConfigured } from '@/lib/turso'
 import { challengeIsValid, mintSession, type Challenge } from '@/lib/session'
 import { verifyLoginSignature } from '@/lib/chatAuth'
+import { recordConnect } from '@/lib/analytics'
 
 /** Step 2 of wallet sign-in: checks the signature and returns a session tied to that one address. */
 export async function POST(req: Request) {
@@ -22,6 +23,8 @@ export async function POST(req: Request) {
     if (!ok) return NextResponse.json({ error: 'That signature does not match this wallet' }, { status: 401 })
     const session = mintSession(c.address)
     if (!session) return NextResponse.json({ error: 'Sign-in is not available on this server' }, { status: 503 })
+    // Counted for the Analytics page. It never fails the sign-in.
+    await recordConnect(c.address)
     return NextResponse.json({ token: session.token, expiresAt: session.expiresAt, address: c.address.toLowerCase() }, { headers: { 'cache-control': 'no-store' } })
   } catch {
     return NextResponse.json({ error: 'Sign-in failed' }, { status: 500 })

@@ -1,7 +1,8 @@
+import { prefetchView } from './lazyViews'
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
-  LayoutDashboard, MessageSquare, DollarSign, Compass, Bell, User, Moon, Sun, Activity, Settings, ArrowLeftRight, Waypoints, Ellipsis,
+  LayoutDashboard, MessageSquare, DollarSign, Compass, Bell, User, Moon, Sun, Activity, Settings, ArrowLeftRight, Waypoints, Ellipsis, BarChart3,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { ConnectKitButton } from 'connectkit'
@@ -29,6 +30,7 @@ const NAV_ITEMS: { id: NavView; label: string; icon: LucideIcon; tone: Tone }[] 
   { id: 'activity', label: 'Activity', icon: Activity, tone: 'teal' },
   { id: 'notifications', label: 'Alerts', icon: Bell, tone: 'pink' },
   { id: 'profile', label: 'Profile', icon: User, tone: 'blue' },
+  { id: 'analytics', label: 'Analytics', icon: BarChart3, tone: 'indigo' },
   { id: 'settings', label: 'Settings', icon: Settings, tone: 'indigo' },
 ]
 
@@ -62,7 +64,7 @@ export function DesktopNav({ current, onNavigate }: Props) {
           return (
             <button
               key={id}
-              onClick={() => onNavigate(id)}
+              onClick={() => onNavigate(id)} onPointerEnter={() => prefetchView(id)} onPointerDown={() => prefetchView(id)}
               className="flex items-center gap-3 w-full h-11 px-3 rounded-xl transition-all relative"
               style={{
                 background: isActive ? 'var(--surface-muted)' : 'transparent',
@@ -125,7 +127,7 @@ export function DesktopTopBar() {
 
 // Five tabs stay in the bar; Messages, Explore and the rest open from "More".
 const MOBILE_TABS: NavView[] = ['home', 'pay', 'swap', 'bridge', 'activity']
-const MORE_ITEMS: NavView[] = ['messages', 'explore', 'notifications', 'profile', 'settings']
+const MORE_ITEMS: NavView[] = ['messages', 'explore', 'notifications', 'profile', 'analytics', 'settings']
 
 export function MobileNav({ current, onNavigate }: Props) {
   const { theme } = useTheme()
@@ -167,7 +169,7 @@ export function MobileNav({ current, onNavigate }: Props) {
                 {moreItems.map(({ id, label, icon, tone }) => (
                   <button
                     key={id}
-                    onClick={() => go(id)}
+                    onClick={() => go(id)} onPointerEnter={() => prefetchView(id)} onPointerDown={() => prefetchView(id)}
                     className="flex flex-col items-center gap-1.5 py-3 rounded-2xl transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)]"
                     style={{ background: current === id ? 'var(--surface-muted)' : 'transparent', border: '1px solid var(--border)', color: current === id ? 'var(--accent)' : 'var(--ink)' }}
                   >
@@ -193,7 +195,7 @@ export function MobileNav({ current, onNavigate }: Props) {
           {tabs.map(({ id, label, icon: Icon, tone }) => {
             const isActive = current === id && !moreOpen
             return (
-              <button key={id} onClick={() => go(id)} aria-current={isActive ? 'page' : undefined} className={tabClass}
+              <button key={id} onClick={() => go(id)} onPointerEnter={() => prefetchView(id)} onPointerDown={() => prefetchView(id)} aria-current={isActive ? 'page' : undefined} className={tabClass}
                 style={{ color: isActive ? 'var(--accent)' : 'var(--muted)' }}>
                 {isActive
                   ? <GradientIcon icon={Icon} tone={tone} size={32} />

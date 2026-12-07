@@ -3,10 +3,12 @@
 // Amount.parse / parseAmount (exact), display via Amount.toFixed + string
 // grouping. Never Number(raw)/10**dec or parseFloat for validation/balances.
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { useAccount, useReadContract, useWriteContract, useWaitForTransactionReceipt, useSwitchChain } from 'wagmi'
 import { erc20Abi, isAddress } from 'viem'
 import { readBalance, saveBalance } from '@/lib/balanceCache'
+import { isLive, onChainEvent } from '@/lib/arcLive'
+import { applyOptimistic, ledgerVersion, pendingTotal, reconcileWithLive, subscribeLedger } from '@/lib/pendingLedger'
 import { ARC_CHAIN_ID } from '@/chains'
 import { getUsdc, buildTxExplorerUrl } from '@/onchain-facts'
 import { Amount, usdcDecimalsFor, parseAmount } from '@/onchain-money'
@@ -56,7 +58,8 @@ export function useUsdcBalance(address?: `0x${string}`) {
     chainId: ARC_CHAIN_ID,
     query: {
       enabled: !!address,
-      refetchInterval: 8_000,
+      // While the live Arc connection is up, events refresh the balance at once and this is only a safety check.
+      refetchInterval: () => (isLive() ? 30_000 : 8_000),
       staleTime: 3_000,
       retry: 4,
       retryDelay: (attempt) => Math.min(400 * 2 ** attempt, 3_000),
@@ -65,14 +68,28 @@ export function useUsdcBalance(address?: `0x${string}`) {
     },
   })
 
+  useEffect(() => {
+    if (!address) return
+    return onChainEvent(() => { void refetch() })
+  }, [address, refetch])
+
   const live = typeof data === 'bigint' ? data : undefined
   useEffect(() => {
-    if (address && live !== undefined) saveBalance(address, live)
+    if (address && live !== undefined) {
+      saveBalance(address, live)
+      // A real read that already shows the lower balance replaces the optimistic one.
+      reconcileWithLive(address, live)
+    }
   }, [address, live])
+
+  // Sent but not yet confirmed amounts are taken off at once, and put back if the transaction fails.
+  useSyncExternalStore(subscribeLedger, ledgerVersion, ledgerVersion)
+  const pendingOut = pendingTotal(address)
 
   const cached = live === undefined ? readBalance(address) : undefined
   const known = live !== undefined || cached !== undefined
-  const raw: bigint = live ?? cached ?? 0n
+  const baseRaw: bigint = live ?? cached ?? 0n
+  const raw: bigint = known ? applyOptimistic(baseRaw, address) : 0n
   const decimals = usdcDecimalsFor(ARC_CHAIN_ID)
   const amount = Amount.fromRaw(raw, decimals)
   // Exact 2-dec display via Amount.toFixed (string slicing, no float).
@@ -85,6 +102,8 @@ export function useUsdcBalance(address?: `0x${string}`) {
     amount,
     formatted,
     display,
+    /** An amount you sent is still waiting for confirmation, so the balance shown is lower than the last confirmed one. */
+    pending: pendingOut > 0n,
     /** True only while there is nothing to show yet. */
     isLoading: !known && (isLoading || isFetching),
     /** A balance has been read at some point (now or on an earlier visit). */

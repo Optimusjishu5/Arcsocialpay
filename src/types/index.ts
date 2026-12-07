@@ -1,7 +1,7 @@
 // ── Core application types ─────────────────────────────────────────────────
 
 export type NavView =
-  | 'home' | 'messages' | 'pay' | 'swap' | 'bridge' | 'explore' | 'activity' | 'notifications' | 'profile' | 'settings'
+  | 'home' | 'messages' | 'pay' | 'swap' | 'bridge' | 'explore' | 'activity' | 'notifications' | 'profile' | 'settings' | 'analytics'
 
 // ── User / Profile ─────────────────────────────────────────────────────────
 

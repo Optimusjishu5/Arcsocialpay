@@ -862,3 +862,11 @@ export async function listFollowing(address: string, limit = 500): Promise<strin
   const res = await db.execute({ sql: 'SELECT followee FROM follows WHERE follower = ? ORDER BY created_at DESC LIMIT ?', args: [address.toLowerCase(), limit] })
   return res.rows.map((r) => String(r.followee))
 }
+
+/** Tests only: forget the open connection and the "tables exist" flags, so the next call uses the current database settings. */
+export function resetTursoForTests(): void {
+  cached = null
+  schemaEnsured = false
+  socialSchemaEnsured = false
+  txSchemaEnsured = false
+}

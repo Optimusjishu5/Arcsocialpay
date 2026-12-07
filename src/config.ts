@@ -27,6 +27,8 @@ const BACKUP_RPCS = [
 registerChain(ARC_CHAIN_ID, arcRpc)
 
 export const config = createConfig({
+  // Reads made within the same moment (balances, allowances) are grouped into one multicall request.
+  batch: { multicall: { wait: 16 } },
   // Arc Mainnet only — all app transactions are on Arc (Chain ID 5042).
   chains: [arcMainnet],
   // MetaMask and Rabby connect through the injected provider; Coinbase Wallet needs no setup;

@@ -1,5 +1,3 @@
-'use client'
-
 import { LandingHero } from '@/components/dashboard/LandingHero'
 import { SiteHeader } from '../SiteHeader'
 import { SiteFooter } from '../SiteFooter'

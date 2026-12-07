@@ -19,11 +19,14 @@ import { discoverScanTokens, knownScanTokens } from '../lib/scanTokens'
 import type { ScanToken } from '../lib/onchainActivity'
 import { makeFetcher, streamExplorerHistory, type SourceStatus } from '../lib/explorerHistory'
 import { isSocialPayConfigured, SOCIAL_PAY_ADDRESS } from '../contracts/arcSocialPay'
+import { isLive, onChainEvent } from '../lib/arcLive'
 
 /** Each step of the scan covers this many days. */
 const CHUNK_DAYS = 2
 /** New blocks are checked this often, so a new transaction appears within a few seconds. */
 const LIVE_MS = 2_000
+/** While the live Arc connection is healthy, the timer only fires every this many ticks (about 10 s). */
+const LIVE_SAFETY_EVERY = 5
 /** Records from the explorer are applied together at most this often (ms). */
 const FLUSH_MS = 250
 /** How often the explorer is asked for anything new (ms). */
@@ -374,6 +377,7 @@ export function useOnchainActivity(address: string | undefined): void {
     let unsubscribe: (() => void) | undefined
     let iv: ReturnType<typeof setInterval> | undefined
     let xv: ReturnType<typeof setInterval> | undefined
+    let offLive: (() => void) | undefined
     const wake = () => { if (document.visibilityState === 'visible') void syncForward(true) }
     void (async () => {
       // Show what earlier visits already found before the first network call.
@@ -402,9 +406,12 @@ export function useOnchainActivity(address: string | undefined): void {
       })()
       // Live: look for new blocks every couple of seconds (one cheap call when nothing changed).
       let ticks = 0
-      iv = setInterval(() => { ticks++; void syncForward(ticks % RECHECK_EVERY_TICKS === 0) }, LIVE_MS)
+      // While the live Arc connection is up, events trigger a read at once, so the timer only runs as a safety check.
+      iv = setInterval(() => { ticks++; if (isLive() && ticks % LIVE_SAFETY_EVERY !== 0) return; void syncForward(ticks % RECHECK_EVERY_TICKS === 0) }, LIVE_MS)
+      let xticks = 0
+      offLive = onChainEvent(() => { void syncForward(true); setTimeout(() => { if (!ctx.cancelled && explorerOk) void explorerSync(false) }, 2_500) })
       // Every so often the explorer adds anything the nodes scan can't describe (other tokens, approvals).
-      xv = setInterval(() => { if (explorerOk && document.visibilityState === 'visible') void explorerSync(false) }, EXPLORER_POLL_MS)
+      xv = setInterval(() => { xticks++; if (isLive() && xticks % 4 !== 0) return; if (explorerOk && document.visibilityState === 'visible') void explorerSync(false) }, EXPLORER_POLL_MS)
       document.addEventListener('visibilitychange', wake)
       window.addEventListener('online', wake)
     })()
@@ -414,6 +421,7 @@ export function useOnchainActivity(address: string | undefined): void {
       unsubscribe?.()
       clearInterval(iv)
       clearInterval(xv)
+      offLive?.()
       clearTimeout(flushTimer)
       clearTimeout(retryTimer)
       document.removeEventListener('visibilitychange', wake)

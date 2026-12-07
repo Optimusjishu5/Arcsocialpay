@@ -1,5 +1,6 @@
 'use client'
 
+import { fetchCached } from '../../lib/dataCache'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   createPublicClient, createWalletClient, custom, decodeFunctionData, erc20Abi, formatUnits, http, isAddress, parseUnits,
@@ -7,7 +8,7 @@ import {
 } from 'viem'
 import { useAccount } from 'wagmi'
 import { ConnectKitButton } from 'connectkit'
-import { AlertCircle, ArrowUpDown, Check, Clock, ExternalLink, Layers, Loader2, Rocket, Zap } from 'lucide-react'
+import { AlertCircle, Check, Clock, ExternalLink, Layers, Loader2, Rocket, Zap } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { Button } from '../ui/Button'
 import { appStore } from '../../store/appStore'
@@ -17,8 +18,10 @@ import {
 } from '../../lib/routeProviders'
 import { getChainUsdc, toViemBridgeChain, txUrl, useBridgeChains, type ChainUsdc } from '../../lib/bridgeChains'
 import { ARC_CHAIN_ID } from '../../chains'
-import { fieldClass, fieldLabel, fieldStyle } from '../pay/ShareLinkBox'
-import { ChainPicker } from './ChainPicker'
+import { formatTokenAmount } from '../../lib/arcTokens'
+import { ChainSelect } from './ChainPicker'
+import { RecipientRow } from './BridgeParts'
+import { AmountCard, FlipButton } from '../swap/SwapPanel'
 import { GradientIcon, type Tone } from '../dashboard/ui'
 import { TxReceipt } from '../ui/TxReceipt'
 import { LogoTile } from '../ui/LogoTile'
@@ -69,6 +72,7 @@ export function RouteBridge() {
   const [toUsdc, setToUsdc] = useState<ChainUsdc | null>(null)
   const [tokenError, setTokenError] = useState('')
   const [balance, setBalance] = useState<bigint | null>(null)
+  const [toBalance, setToBalance] = useState<bigint | null>(null)
   const [gasBalance, setGasBalance] = useState<bigint | null>(null)
   const [results, setResults] = useState<ProviderResult[] | null>(null)
   const [picked, setPicked] = useState<RouteQuote | null>(null)
@@ -108,12 +112,24 @@ export function RouteBridge() {
     if (!fromChain || !fromUsdc || !address) return
     let cancelled = false
     const client = createPublicClient({ chain: toViemBridgeChain(fromChain), transport: http(fromChain.rpcUrls[0]) })
-    client.readContract({ address: fromUsdc.address, abi: erc20Abi, functionName: 'balanceOf', args: [address] })
+    fetchCached(`bal:${fromChain.id}:${fromUsdc.address}:${address}`.toLowerCase(), () =>
+      client.readContract({ address: fromUsdc.address, abi: erc20Abi, functionName: 'balanceOf', args: [address] }), { ttl: 6_000, retries: 1, force: phase !== 'idle' })
       .then((b) => { if (!cancelled) setBalance(b) }).catch(() => { if (!cancelled) setBalance(null) })
     client.getBalance({ address })
       .then((b) => { if (!cancelled) setGasBalance(b) }).catch(() => { if (!cancelled) setGasBalance(null) })
     return () => { cancelled = true }
   }, [fromChain, fromUsdc, address, phase])
+
+  // The same USDC on the destination network, so the To card can show what you hold there.
+  useEffect(() => {
+    if (!toChain || !toUsdc || !address) return
+    let cancelled = false
+    const client = createPublicClient({ chain: toViemBridgeChain(toChain), transport: http(toChain.rpcUrls[0]) })
+    fetchCached(`bal:${toChain.id}:${toUsdc.address}:${address}`.toLowerCase(), () =>
+      client.readContract({ address: toUsdc.address, abi: erc20Abi, functionName: 'balanceOf', args: [address] }), { ttl: 6_000, retries: 1, force: phase !== 'idle' })
+      .then((b) => { if (!cancelled) setToBalance(b) }).catch(() => { if (!cancelled) setToBalance(null) })
+    return () => { cancelled = true }
+  }, [toChain, toUsdc, address, phase])
 
   const amountRaw = useMemo(() => {
     if (!new RegExp(`^\\d+(\\.\\d{1,${inDec}})?$`).test(amount.trim())) return null
@@ -135,15 +151,15 @@ export function RouteBridge() {
   const askKey = canQuote ? `${fromKey}|${toKey}|${amount.trim()}|${recipient}|${address}` : ''
   useEffect(() => {
     if (!askKey || autoAsked.current === askKey || autoRuns.current >= 12) return
-    const t = setTimeout(() => { autoAsked.current = askKey; autoRuns.current += 1; void compare() }, 700)
+    const t = setTimeout(() => { autoAsked.current = askKey; autoRuns.current += 1; void compare() }, 350)
     return () => clearTimeout(t)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [askKey])
 
   function resetResults() { setResults(null); setPicked(null); setReqUsed(null); setError(''); manualPick.current = false }
-  function pickFrom(k: string) { if (k === toKey) setToKey(fromKey); setFromKey(k); setBalance(null); resetResults() }
-  function pickTo(k: string) { if (k === fromKey) setFromKey(toKey); setToKey(k); setBalance(null); resetResults() }
-  function flip() { setFromKey(toKey); setToKey(fromKey); setBalance(null); resetResults() }
+  function pickFrom(k: string) { if (k === toKey) setToKey(fromKey); setFromKey(k); setBalance(null); setToBalance(null); resetResults() }
+  function pickTo(k: string) { if (k === fromKey) setFromKey(toKey); setToKey(k); setBalance(null); setToBalance(null); resetResults() }
+  function flip() { setFromKey(toKey); setToKey(fromKey); setBalance(null); setToBalance(null); resetResults() }
 
   async function compare() {
     if (!address || !fromChain || !toChain || !fromUsdc || !toUsdc || amountRaw === null) return
@@ -243,57 +259,72 @@ export function RouteBridge() {
   const nativeValue = picked?.txs.reduce((sum, t) => sum + t.value, 0n) ?? 0n
   const overWarn = amountRaw !== null && Number(formatUnits(amountRaw, inDec)) > WARN_ABOVE_USD
 
+  const mainLabel =
+    phase === 'sending' ? stepLabel || 'Confirm in your wallet...'
+    : phase === 'tracking' ? 'Tracking your transfer...'
+    : phase === 'quoting' && !picked ? 'Finding the best route...'
+    : amountRaw === null ? 'Enter an amount'
+    : fromKey === toKey ? 'Pick two different networks'
+    : amountRaw !== null && balance !== null && amountRaw > balance ? 'Insufficient balance'
+    : picked ? `Bridge ${amount.trim()} USDC with ${picked.provider}`
+    : 'Find best route'
+  const mainDisabled = busy || phase === 'tracking' || (picked ? !!problem : !canQuote)
+  const receiveText = picked ? formatTokenAmount(picked.amountOut, outDec, 8) : ''
+  const fmtBal = (b: bigint, dec: number) => `${formatTokenAmount(b, dec, 4)} USDC`
+
   return (
-    <div className="space-y-4">
-      <div className="flex gap-2 p-3 rounded-xl text-xs" style={{ background: 'var(--surface-muted)', color: 'var(--ink-2)' }}>
-        <AlertCircle size={14} className="flex-shrink-0 mt-0.5" />
-        <span>Asks LI.FI, Across and Relay for the same USDC transfer and picks the best payout, between {chains.length || 'many'} EVM networks. Each router runs its own contracts and you are subject to its terms. Mainnet transfers move real funds and cannot be undone.</span>
-      </div>
-
-      <div className="rounded-2xl p-4 space-y-4" data-tc="">
-        <ChainPicker label="From" value={fromKey} options={chains} loading={chainsLoading} disabled={busy} onChange={pickFrom} />
-        <div className="flex justify-center -my-1">
-          <button
-            type="button" onClick={flip} disabled={busy} aria-label="Swap From and To networks" title="Swap networks"
-            className="flex h-11 w-11 items-center justify-center rounded-full transition-transform active:scale-90 hover:rotate-180 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)]"
-            style={{ background: 'var(--surface-strong)', border: '1px solid var(--border-strong)', color: 'var(--tone-text, var(--ink))', transitionDuration: '250ms' }}
-          >
-            <ArrowUpDown size={18} aria-hidden />
-          </button>
-        </div>
-        <ChainPicker label="To" value={toKey} options={chains} loading={chainsLoading} disabled={busy} onChange={pickTo} />
-        {chainsFailed && <p className="text-xs" style={{ color: 'var(--danger)' }}>Could not load the full network list. Showing Arc only; reload to retry.</p>}
-
+    <div className="space-y-3">
+      <div className="rounded-[32px] p-3 space-y-3" data-tc="" style={{ boxShadow: '0 30px 60px -36px var(--tone-glow)' }}>
         <div>
-          <div className="flex items-center justify-between mb-1.5">
-            <label className={fieldLabel.replace(' mb-1.5', '')} style={{ color: 'var(--muted)' }}>Amount</label>
-            {balance !== null && (
-              <button type="button" className="text-xs" style={{ color: 'var(--muted)' }} onClick={() => { setAmount(formatUnits(balance, inDec)); resetResults() }}>
-                Balance: <span className="tabnum font-medium">{formatUnits(balance, inDec)}</span> USDC · Max
-              </button>
-            )}
-          </div>
-          <div className="relative">
-            <input value={amount} onChange={(e) => { setAmount(e.target.value.replace(',', '.')); resetResults() }} inputMode="decimal" placeholder="0.00" disabled={busy}
-              aria-label="Amount of USDC to bridge" className={`${fieldClass} h-14 pr-16 text-xl font-semibold tabnum`} style={fieldStyle} />
-            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm font-medium" style={{ color: 'var(--muted)' }}>USDC</span>
-          </div>
+          <AmountCard
+            label="From"
+            value={amount}
+            symbol="USDC"
+            tokens={[]}
+            onToken={() => undefined}
+            pill={<ChainSelect label="From" value={fromKey} options={chains} loading={chainsLoading} disabled={busy} onChange={pickFrom} />}
+            decimals={inDec}
+            invalid={!!problem && amount.trim() !== ''}
+            onChange={(v) => { setAmount(v); resetResults() }}
+            balanceText={balance !== null ? fmtBal(balance, inDec) : undefined}
+            onPct={balance !== null ? () => { setAmount(formatUnits(balance, inDec)); resetResults() } : undefined}
+            pcts={[100]}
+          />
+          <FlipButton onFlip={flip} updown disabled={busy} />
+          <AmountCard
+            label="To"
+            value={receiveText}
+            symbol="USDC"
+            tokens={[]}
+            onToken={() => undefined}
+            pill={<ChainSelect label="To" value={toKey} options={chains} loading={chainsLoading} disabled={busy} onChange={pickTo} />}
+            loading={phase === 'quoting' && !picked}
+            balanceText={toBalance !== null ? fmtBal(toBalance, outDec) : undefined}
+          />
         </div>
+        {chainsFailed && <p className="px-2 text-xs" style={{ color: 'var(--danger)' }}>Could not load the full network list. Showing Arc only; reload to retry.</p>}
 
-        <details>
-          <summary className="text-xs cursor-pointer" style={{ color: 'var(--muted)' }}>Send to a different address</summary>
-          <input value={customRecipient} onChange={(e) => { setCustomRecipient(e.target.value.trim()); resetResults() }} placeholder="0x... (defaults to your wallet)"
-            className={`${fieldClass} mono mt-2`} style={fieldStyle} />
-        </details>
+        <RecipientRow value={customRecipient} onChange={(v) => { setCustomRecipient(v); resetResults() }} />
 
-        {problem && <p className="text-xs" style={{ color: 'var(--danger)' }}>{problem}</p>}
-        {noGas && <p className="text-xs" style={{ color: 'var(--danger)' }}>You have no {fromChain?.nativeSymbol} on {fromChain?.name} to pay network fees.</p>}
-        {overWarn && <p className="text-xs" style={{ color: 'var(--danger)' }}>This is more than 100 USDC. Double-check the route before you confirm.</p>}
+        {problem && amount.trim() !== '' && <p className="px-2 text-xs" style={{ color: 'var(--danger)' }}>{problem}</p>}
+        {noGas && <p className="px-2 text-xs" style={{ color: 'var(--danger)' }}>You have no {fromChain?.nativeSymbol} on {fromChain?.name} to pay network fees.</p>}
+        {overWarn && <p className="px-2 text-xs" style={{ color: 'var(--danger)' }}>This is more than 100 USDC. Double-check the route before you confirm.</p>}
 
-        <Button className="w-full" size="lg" variant={results ? 'secondary' : 'primary'} loading={phase === 'quoting'} disabled={!canQuote} onClick={() => void compare()}>
-          {results ? 'Refresh quotes' : amountRaw === null ? 'Enter an amount' : phase === 'quoting' ? 'Finding the best route...' : 'Find best route'}
+        <Button
+          className="w-full !h-14 !rounded-full"
+          size="lg"
+          loading={phase === 'quoting' && !picked || phase === 'sending'}
+          disabled={mainDisabled}
+          onClick={() => void (picked ? execute() : compare())}
+        >
+          {mainLabel}
         </Button>
       </div>
+
+      <p className="flex items-start justify-center gap-2 px-2 text-center text-xs" style={{ color: 'var(--muted)' }}>
+        <AlertCircle size={13} className="mt-0.5 flex-shrink-0" aria-hidden />
+        <span>Asks LI.FI, Across and Relay for the same USDC transfer and picks the best payout, between {chains.length || 'many'} EVM networks. Each router runs its own contracts and you are subject to its terms. Mainnet transfers move real funds and cannot be undone.</span>
+      </p>
 
       {(results || phase === 'quoting') && (
         <div className="space-y-2">
@@ -345,10 +376,8 @@ export function RouteBridge() {
               This route also sends {formatUnits(nativeValue, fromChain?.nativeDecimals ?? 18)} {fromChain?.nativeSymbol} with the transaction.
             </p>
           )}
-          {picked && (
-            <Button className="w-full" size="lg" loading={phase === 'sending'} disabled={busy || phase === 'tracking'} onClick={() => void execute()}>
-              {phase === 'sending' ? stepLabel || 'Confirm in your wallet...' : `Bridge ${amount.trim()} USDC with ${picked.provider}`}
-            </Button>
+          {results && phase === 'idle' && (
+            <button type="button" onClick={() => void compare()} disabled={!canQuote} className="text-xs underline disabled:opacity-50" style={{ color: 'var(--muted)' }}>Refresh quotes</button>
           )}
         </div>
       )}

@@ -1,5 +1,6 @@
 'use client'
 
+import { ARC_MULTICALL3 } from '../../lib/arcTokens'
 import { useEffect, useRef, useState } from 'react'
 import { createPublicClient, erc20Abi, formatUnits, http, parseUnits } from 'viem'
 import { useAccount, useSwitchChain } from 'wagmi'
@@ -119,11 +120,21 @@ export function CircleSwap() {
     if (!address) return
     let cancelled = false
     const client = createPublicClient({ chain: arcMainnet, transport: http(ARC_RPC_URL) })
-    for (const t of TOKENS) {
-      client.readContract({ address: META[t].address, abi: erc20Abi, functionName: 'balanceOf', args: [address] })
-        .then((b) => { if (!cancelled) setBalances((p) => ({ ...p, [t]: b })) })
-        .catch(() => undefined)
-    }
+    // All token balances in one multicall request.
+    client.multicall({
+      multicallAddress: ARC_MULTICALL3,
+      allowFailure: true,
+      contracts: TOKENS.map((t) => ({ address: META[t].address, abi: erc20Abi, functionName: 'balanceOf' as const, args: [address] as const })),
+    })
+      .then((out) => {
+        if (cancelled) return
+        setBalances((p) => {
+          const next = { ...p }
+          TOKENS.forEach((t, i) => { const r = out[i]; if (r.status === 'success') next[t] = r.result as bigint })
+          return next
+        })
+      })
+      .catch(() => undefined)
     return () => { cancelled = true }
   }, [address, refreshTick])
 

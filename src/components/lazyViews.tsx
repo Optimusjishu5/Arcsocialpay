@@ -17,6 +17,7 @@ const loaders = {
   settings: () => import('./SettingsView'),
   notifications: () => import('./NotificationsView'),
   profile: () => import('./ProfileView'),
+  analytics: () => import('./AnalyticsView'),
 } as const
 
 export const MessagesView = lazy(() => loaders.messages().then((m) => ({ default: m.MessagesView })))
@@ -27,6 +28,7 @@ export const BridgeView = lazy(() => loaders.bridge().then((m) => ({ default: m.
 export const ActivityView = lazy(() => loaders.activity().then((m) => ({ default: m.ActivityView })))
 export const SettingsView = lazy(() => loaders.settings().then((m) => ({ default: m.SettingsView })))
 export const NotificationsView = lazy(() => loaders.notifications().then((m) => ({ default: m.NotificationsView })))
+export const AnalyticsView = lazy(() => loaders.analytics().then((m) => ({ default: m.AnalyticsView })))
 export const ProfileView = lazy(() => loaders.profile().then((m) => ({ default: m.ProfileView })))
 
 /** Start downloading one screen (safe to call many times; the browser keeps the result). */

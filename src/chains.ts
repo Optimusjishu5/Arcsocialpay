@@ -31,4 +31,8 @@ export const arcMainnet = defineChain({
   blockExplorers: {
     default: { name: 'Arc Explorer', url: ARC_EXPLORER_URL },
   },
+  // Multicall3 is deployed on Arc (checked with eth_getCode), so simultaneous reads can share one request.
+  contracts: {
+    multicall3: { address: '0xcA11bde05977b3631167028862bE2a173976CA11' },
+  },
 })

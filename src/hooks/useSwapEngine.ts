@@ -1,5 +1,6 @@
 'use client'
 
+import { onChainEvent } from '../lib/arcLive'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { erc20Abi, formatUnits, parseUnits } from 'viem'
 import { useAccount, usePublicClient, useSendTransaction, useSwitchChain, useWriteContract } from 'wagmi'
@@ -13,6 +14,9 @@ import { SWAP_PROVIDERS, validateSwapQuote, type SwapProviderId, type SwapQuote 
 
 const STALE_MS = 45_000
 const AUTO_REFRESH_MS = 15_000
+/** Prices for a pair and amount are reused for this long when asked for again. */
+const QUOTE_CACHE_MS = 15_000
+const QUOTE_CACHE = new Map<string, { at: number; results: RouteResult[] }>()
 const LIFI_MIN_GAP_MS = 6_000
 const LIFI_COOLDOWN_MS = 90_000
 const LIFI_SESSION_BUDGET = 50
@@ -66,6 +70,10 @@ export function useSwapEngine({ routes, tokenFilter }: SwapEngineOptions) {
     return raw > 0n ? raw : null
   }, [amount, tokenIn.decimals])
 
+  // A transfer to or from this wallet (seen live on Arc) re-reads the balances at once.
+  const [balanceTick, setBalanceTick] = useState(0)
+  useEffect(() => onChainEvent(() => setBalanceTick((n) => n + 1)), [])
+
   // Balances for every listed token in one request.
   useEffect(() => {
     if (!address || !client) return
@@ -74,7 +82,7 @@ export function useSwapEngine({ routes, tokenFilter }: SwapEngineOptions) {
       .then((b) => { if (!cancelled) setBalances(b) })
       .catch(() => undefined) // balances simply stay hidden
     return () => { cancelled = true }
-  }, [address, client, allTokens, doneHash])
+  }, [address, client, allTokens, doneHash, balanceTick])
 
   /**
    * Asks every route for a price. Each route's answer shows up the moment it
@@ -121,12 +129,27 @@ export function useSwapEngine({ routes, tokenFilter }: SwapEngineOptions) {
       setResultsKey(key)
     }))
     if (current() && !silent) setQuoting(false)
+    // Remember the answers for a short time, so going back to the same pair and amount is instant.
+    if (current() && answered.length === asked.length) {
+      QUOTE_CACHE.set(key, { at: Date.now(), results: [...answered] })
+      if (QUOTE_CACHE.size > 40) QUOTE_CACHE.delete(QUOTE_CACHE.keys().next().value as string)
+    }
   }, [client, address, amountIn, tokenIn, tokenOut, slippage, routes, key])
+
+  // Same pair and amount asked again within a few seconds: show the saved prices at once, then refresh quietly.
+  useEffect(() => {
+    const hit = QUOTE_CACHE.get(key)
+    if (!hit || Date.now() - hit.at > QUOTE_CACHE_MS) return
+    void Promise.resolve().then(() => {
+      setResults((prev) => prev ?? hit.results)
+      setResultsKey((k) => (k === key ? k : key))
+    })
+  }, [key])
 
   // Prices refresh a moment after you stop typing.
   useEffect(() => {
     if (amountIn === null || !address) return
-    const timer = setTimeout(() => { void fetchQuotes() }, routes.includes('lifi') ? 900 : 250)
+    const timer = setTimeout(() => { void fetchQuotes() }, routes.includes('lifi') ? 900 : 300)
     return () => clearTimeout(timer)
   }, [amountIn, address, fetchQuotes, routes])
 

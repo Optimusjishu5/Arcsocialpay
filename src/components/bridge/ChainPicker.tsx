@@ -121,3 +121,32 @@ function ChainList({ options, value, loading, onPick }: { options: readonly Chai
     </div>
   )
 }
+
+/**
+ * A network pill for the Bridge cards: the chosen network's logo and name with a chevron, and the
+ * searchable network list behind it. Same shape as the token pill on the Swap screen.
+ */
+export function ChainSelect({ label, value, options, onChange, disabled, loading }: ChainPickerProps) {
+  const [open, setOpen] = useState(false)
+  const selected = options.find((o) => o.key === value)
+  return (
+    <>
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={(e) => { e.stopPropagation(); setOpen(true) }}
+        aria-haspopup="dialog"
+        aria-label={`${label} network, ${selected?.name ?? 'none'} selected`}
+        className="flex h-12 max-w-[52%] flex-shrink-0 items-center gap-2 rounded-full pl-2 pr-3 text-base font-semibold transition-transform active:scale-95 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)]"
+        style={{ background: 'var(--surface-strong)', border: '1px solid var(--border-strong)', color: 'var(--ink)' }}
+      >
+        <ChainLogo name={selected?.name ?? '?'} logoURI={selected?.logoURI} size={32} />
+        <span className="truncate">{selected?.name ?? 'Select'}</span>
+        <ChevronDown size={16} className="flex-shrink-0" style={{ color: 'var(--muted)' }} aria-hidden />
+      </button>
+      <Modal open={open} onClose={() => setOpen(false)} title="Select network" maxWidth="max-w-md">
+        <ChainList options={options} value={value} loading={loading} onPick={(k) => { onChange(k); setOpen(false) }} />
+      </Modal>
+    </>
+  )
+}

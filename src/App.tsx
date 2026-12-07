@@ -8,17 +8,20 @@ import { usePersistentChat } from './hooks/usePersistentChat'
 import { usePersistentSocial } from './hooks/usePersistentSocial'
 import { usePersistentTxHistory } from './hooks/usePersistentTxHistory'
 import { useOnchainActivity } from './hooks/useOnchainActivity'
+import { useArcLive } from './hooks/useArcLive'
+import { usePendingWatcher } from './hooks/usePendingWatcher'
 import { appStore, useTheme } from './store/appStore'
 import { Dashboard } from './components/Dashboard'
 import {
   MessagesView, PayView, SocialFeed, ProfileView, NotificationsView, ActivityView,
-  SettingsView, SwapView, BridgeView, prefetchAllViews, prefetchView,
+  SettingsView, SwapView, BridgeView, AnalyticsView, prefetchAllViews, prefetchView,
 } from './components/lazyViews'
 import type { PayMode } from './components/PayView'
 import { DesktopNav, DesktopTopBar, MobileNav, MobileTopBar } from './components/Navigation'
 import { parsePayPrefill } from './utils/payRequests'
 import { OPEN_CHAT_EVENT, OPEN_VIEW_EVENT } from './lib/incomingAlerts'
 import { OPEN_PAY_EVENT } from './lib/chatPayEvent'
+import { useAnalyticsSeen } from './hooks/useAnalyticsSeen'
 import { useActivityNotices } from './hooks/useActivityNotices'
 import { useFollowSync } from './hooks/useFollowSync'
 import { OPEN_PROFILE_EVENT } from './components/ui/ProfileLink'
@@ -35,6 +38,7 @@ const VIEW_TITLES: Record<NavView, string> = {
   notifications: 'Notifications',
   profile: 'Profile',
   settings: 'Settings',
+  analytics: 'Analytics',
 }
 
 /** Shown for a split second only if a screen has not finished downloading yet. */
@@ -111,11 +115,14 @@ export default function App() {
   usePersistentSocial(address)
   // Payments, likes, comments, mentions and followers become notifications and alerts.
   useFollowSync(address)
+  useAnalyticsSeen(address)
   useActivityNotices(address)
 
   // Persistent payment history: normal pay + tips render correctly everywhere.
   usePersistentTxHistory(address)
   useOnchainActivity(address)
+  useArcLive(address)
+  usePendingWatcher(address)
 
   // Open a pay link's screen right away, and download the other screens while the browser is idle.
   useEffect(() => {
@@ -198,6 +205,8 @@ export default function App() {
         return <BridgeView />
       case 'activity':
         return <ActivityView />
+      case 'analytics':
+        return <AnalyticsView />
       case 'settings':
         return <SettingsView />
       case 'notifications':
