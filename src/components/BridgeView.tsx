@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Link2, Route, Waypoints } from 'lucide-react'
+import { Link2, Route } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { CctpBridge } from './bridge/CctpBridge'
 import { RouteBridge } from './bridge/RouteBridge'
@@ -19,13 +19,6 @@ export function BridgeView() {
   const active = TABS.find((t) => t.id === tab) ?? TABS[0]
   return (
     <div className="tone-scope max-w-lg mx-auto px-4 pt-4 pb-8 space-y-4" style={toneVars(active.tone)}>
-      <div className="flex items-center gap-3">
-        <GradientIcon icon={Waypoints} tone="amber" size={44} />
-        <div>
-          <h2 className="display font-bold text-xl leading-tight" style={{ color: 'var(--ink)', letterSpacing: '-0.02em' }}>Bridge USDC</h2>
-          <p className="text-xs" style={{ color: 'var(--muted)' }}>Move USDC to and from Arc</p>
-        </div>
-      </div>
       <div role="tablist" aria-label="Bridge route" className="grid grid-cols-2 gap-2">
         {TABS.map((t) => {
           const isActive = tab === t.id
