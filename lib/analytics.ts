@@ -87,10 +87,104 @@ export interface PaymentSyncDeps {
   windowSize: number
 }
 
-async function defaultDeps(): Promise<PaymentSyncDeps> {
+const EXPLORER_PUBLIC = 'https://explorer.arc.io/api/v2'
+const EXPLORER_PRO = 'https://api.blockscout.com/5042/api/v2'
+const EXPLORER_MAX_PAGES = 200
+
+interface ExplorerLogItem {
+  block_number?: number
+  block_timestamp?: string
+  data?: string
+  index?: number
+  topics?: (string | null)[]
+  transaction_hash?: string
+  tx_hash?: string
+  address?: { hash?: string }
+}
+interface ExplorerLogPage { items?: ExplorerLogItem[]; next_page_params?: Record<string, string | number | null> | null }
+
+/** One page of the contract's logs, newest first, from Arc Explorer (Blockscout v2). With BLOCKSCOUT_API_KEY the Pro API is used, which servers are not bot-checked on. */
+async function explorerPage(address: string, cursor: Record<string, string | number | null> | null, fetchImpl: typeof fetch): Promise<ExplorerLogPage> {
+  const key = process.env.BLOCKSCOUT_API_KEY?.trim()
+  const params = new URLSearchParams()
+  for (const [k, v] of Object.entries(cursor ?? {})) if (v !== null && v !== undefined) params.set(k, String(v))
+  const qs = params.toString()
+  const res = await fetchImpl(`${key ? EXPLORER_PRO : EXPLORER_PUBLIC}/addresses/${address}/logs${qs ? `?${qs}` : ''}`, {
+    signal: AbortSignal.timeout(10_000),
+    headers: key ? { authorization: `Bearer ${key}`, accept: 'application/json' } : { accept: 'application/json' },
+  })
+  if (!res.ok) throw new Error(`Explorer answered ${res.status}`)
+  if (!(res.headers.get('content-type') ?? '').includes('json')) throw new Error('Explorer did not answer with JSON')
+  const body = (await res.json()) as ExplorerLogPage
+  if (!body || !Array.isArray(body.items)) throw new Error('Explorer returned no log list')
+  return body
+}
+
+let explorerDownUntil = 0
+/** For tests: forget that the explorer was recently unreachable. */
+export function resetExplorerState() { explorerDownUntil = 0 }
+
+/** Reads the contract's logs and block times from Arc Explorer in one pass; falls back to the Arc nodes when it cannot be reached. */
+export async function paymentDepsWithExplorer(fetchImpl: typeof fetch = fetch): Promise<PaymentSyncDeps> {
   const rpc = await import('../src/server/arcRpc')
   const ev = await import('../src/lib/socialPayEvents')
-  return { head: rpc.headBlock, logs: rpc.rpcSocialPayLogs, times: rpc.blockTimestamps, deployBlock: ev.SOCIAL_PAY_DEPLOY_BLOCK, windowSize: Number(rpc.RPC_LOG_WINDOW) }
+  const { SOCIAL_PAY_ADDRESS } = await import('../src/contracts/arcSocialPay')
+  const times = new Map<number, number>()
+  const rpcWindow = Number(rpc.RPC_LOG_WINDOW)
+  let useRpc = Date.now() < explorerDownUntil
+  const deps: PaymentSyncDeps = {
+    head: rpc.headBlock,
+    deployBlock: ev.SOCIAL_PAY_DEPLOY_BLOCK,
+    get windowSize() { return useRpc ? rpcWindow : 50_000_000 },
+    logs: async (from, to) => {
+      if (useRpc) return rpc.rpcSocialPayLogs(from, to)
+      try {
+        const out: RawLogList = []
+        let cursor: Record<string, string | number | null> | null = null
+        let done = false
+        for (let page = 1; !done; page++) {
+          if (page > EXPLORER_MAX_PAGES) throw new Error('Too many logs for one read')
+          const body: ExplorerLogPage = await explorerPage(SOCIAL_PAY_ADDRESS, cursor, fetchImpl)
+          for (const it of body.items ?? []) {
+            const bn = it.block_number
+            if (typeof bn !== 'number') continue
+            if (bn < from) { done = true; break } // newest first: everything after this is older than the range
+            if (bn > to) continue
+            const ts = it.block_timestamp ? Date.parse(it.block_timestamp) : NaN
+            if (Number.isFinite(ts)) times.set(bn, ts)
+            out.push({
+              address: it.address?.hash ?? SOCIAL_PAY_ADDRESS,
+              topics: (it.topics ?? []).filter((t): t is string => typeof t === 'string'),
+              data: it.data ?? '0x',
+              blockNumber: bn,
+              transactionHash: it.transaction_hash ?? it.tx_hash,
+              logIndex: it.index,
+            })
+          }
+          if (!body.next_page_params) break
+          cursor = body.next_page_params
+        }
+        return out
+      } catch (e) {
+        // Use the nodes for the next minute; this read fails so the loop retries with node-sized windows.
+        useRpc = true
+        explorerDownUntil = Date.now() + 60_000
+        throw e
+      }
+    },
+    times: async (blocks) => {
+      const out = new Map<number, number>()
+      const missing: number[] = []
+      for (const b of blocks) { const t = times.get(b); if (t !== undefined) out.set(b, t); else missing.push(b) }
+      if (missing.length) for (const [b, t] of await rpc.blockTimestamps(missing)) out.set(b, t)
+      return out
+    },
+  }
+  return deps
+}
+
+async function defaultDeps(): Promise<PaymentSyncDeps> {
+  return paymentDepsWithExplorer()
 }
 
 /**
@@ -112,8 +206,9 @@ export async function syncPayments(budgetMs = 8_000, deps?: PaymentSyncDeps): Pr
 
   while (cursor <= head && Date.now() - started < budgetMs) {
     const windows: [number, number][] = []
+    const sizeUsed = d.windowSize
     for (let i = 0, lo = cursor; i < 3 && lo <= head; i++) {
-      const hi = Math.min(head, lo + d.windowSize - 1)
+      const hi = Math.min(head, lo + sizeUsed - 1)
       windows.push([lo, hi])
       lo = hi + 1
     }
@@ -121,7 +216,8 @@ export async function syncPayments(budgetMs = 8_000, deps?: PaymentSyncDeps): Pr
     // Keep the windows read in order up to the first failure, so no block is skipped.
     let ok = 0
     while (ok < parts.length && parts[ok].status === 'fulfilled') ok++
-    if (ok === 0) break
+    // The explorer failed and the reader switched to the nodes: carry on at once with node-sized windows.
+    if (ok === 0) { if (d.windowSize !== sizeUsed) continue; break }
     const raw = parts.slice(0, ok).flatMap((p) => (p as PromiseFulfilledResult<RawLogList>).value)
     const events = decodeSocialPayLogs(raw).filter((e) => (e.name === 'Payment' || e.name === 'Tip') && e.sender && e.amountUsdc)
     if (events.length) {

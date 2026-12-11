@@ -159,6 +159,21 @@ describe('contract payments', () => {
     expect(r.series.payments.reduce((s, p) => s + p.count, 0)).toBe(3)
     expect(r.series.payments.reduce((s, p) => s + p.volume, 0)).toBeCloseTo(13.5, 6)
   })
+  test('when the explorer fails mid-run the sync carries on with the nodes in the same call', async () => {
+    await db.execute(`DELETE FROM analytics_state WHERE key = 'pay_cursor'`)
+    let small = false
+    let calls = 0
+    const reader = {
+      head: async () => 1_200,
+      deployBlock: 1_000,
+      get windowSize() { return small ? 100 : 1_000_000 },
+      logs: async () => { calls++; if (!small) { small = true; throw new Error('explorer blocked') } return [] as never[] },
+      times: async () => new Map<number, number>(),
+    }
+    const res = await A.syncPayments(5_000, reader)
+    expect(res.complete).toBe(true)
+    expect(calls).toBeGreaterThan(1)
+  })
   test('a block time that is missing stops the run without storing a wrong date', async () => {
     const logs = [log('Payment', w(3), 4, 1300, 0)]
     const res = await A.syncPayments(5_000, deps(logs, 1400, true))

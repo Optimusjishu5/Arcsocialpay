@@ -89,7 +89,7 @@ export function AnalyticsView() {
             <StatCard tinted label="Total users" value={n(report.users.total)} sub={`+${n(report.users.new)} ${rangeText}`} subTone="good" />
             <StatCard tinted label="Active users" value={n(report.users.activeWeekly)} sub={`weekly · ${n(report.users.activeDaily)} today`} />
             <StatCard tinted label="Wallet connects" value={n(report.connects.total)} sub={`${n(report.connects.unique)} unique`} />
-            <StatCard tinted label="Contract payments" value={n(report.payments.count)} sub={`${n(report.payments.uniquePayers)} payers`} />
+            <StatCard tinted label="Contract payments" value={n(report.payments.count)} sub={`${n(report.payments.uniquePayers)} ${report.payments.uniquePayers === 1 ? 'payer' : 'payers'} · ${money(report.payments.volume)} volume`} />
           </div>
 
           <Suspense fallback={<ChartsSkeleton />}>
