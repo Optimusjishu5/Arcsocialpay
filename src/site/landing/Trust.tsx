@@ -1,6 +1,5 @@
 import Link from 'next/link'
 import { ArrowUpRight, Check, ShieldCheck } from 'lucide-react'
-import { ArchitectureShowcase } from './ArchitectureShowcase'
 import { SHIPPED, NEXT } from '../roadmap'
 import { GITHUB_CONTRACT_URL, OWN_CONTRACTS, explorerAddress } from '../links'
 
@@ -51,23 +50,6 @@ export function Security() {
           <Link href="/docs/security" className="sec-link site-focus mt-6 inline-block text-base font-medium">Security documentation</Link>
         </div>
       </div>
-    </section>
-  )
-}
-
-export function Architecture() {
-  return (
-    <section id="architecture" className="mx-auto max-w-6xl scroll-mt-20 px-4 pb-16 sm:px-6 sm:pb-24">
-      <div className="mb-10 max-w-3xl">
-        <p className="int-pill"><span className="int-pill-dot" aria-hidden /> Architecture</p>
-        <h2 className="display mt-5 text-3xl font-bold text-balance sm:text-4xl lg:text-5xl" style={{ color: 'var(--int-ink)' }}>
-          Wallet-first,
-          <br />
-          <span className="int-grad-text">with a thin service layer</span>
-        </h2>
-        <p className="int-muted mt-4 text-pretty text-lg leading-relaxed">Payments go from your wallet to Arc. SocialPay services handle chat, social data and receipt checks, never your funds.</p>
-      </div>
-      <ArchitectureShowcase />
     </section>
   )
 }

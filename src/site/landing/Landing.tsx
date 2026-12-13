@@ -3,7 +3,7 @@ import { SiteHeader } from '../SiteHeader'
 import { SiteFooter } from '../SiteFooter'
 import { ProductPreview } from './ProductPreview'
 import { Features, HowItWorks, Integrations } from './Sections'
-import { Architecture, Roadmap, Security } from './Trust'
+import { Roadmap, Security } from './Trust'
 import { CircleCertified } from './CircleCertified'
 
 function Pill({ children }: { children: React.ReactNode }) {
@@ -54,7 +54,6 @@ export function Landing() {
         <Features />
         <Integrations />
         <HowItWorks />
-        <Architecture />
         <Security />
         <Roadmap />
       </main>
