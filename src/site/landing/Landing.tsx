@@ -2,7 +2,7 @@ import { LandingHero } from '@/components/dashboard/LandingHero'
 import { SiteHeader } from '../SiteHeader'
 import { SiteFooter } from '../SiteFooter'
 import { ProductPreview } from './ProductPreview'
-import { Features, HowItWorks, Integrations } from './Sections'
+import { Features, Integrations } from './Sections'
 import { Roadmap, Security } from './Trust'
 import { CircleCertified } from './CircleCertified'
 
@@ -53,7 +53,6 @@ export function Landing() {
         <ProductPreview />
         <Features />
         <Integrations />
-        <HowItWorks />
         <Security />
         <Roadmap />
       </main>

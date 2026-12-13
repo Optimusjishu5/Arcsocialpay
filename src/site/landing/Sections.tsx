@@ -138,38 +138,3 @@ export function Integrations() {
     </section>
   )
 }
-
-const STEPS = [
-  { title: 'Connect your wallet', text: 'Use an injected wallet such as MetaMask. SocialPay asks it to switch to Arc Mainnet. Nothing is custodied.' },
-  { title: 'Approve once', text: 'Allow the ArcSocialPay contract to move USDC up to a limit you pick in Settings, or approve each payment exactly.' },
-  { title: 'Pay, chat or move money', text: 'Send USDC with a memo, tip a post, pay inside a chat, swap or bridge. You review the details before signing.' },
-  { title: 'See the receipt', text: 'Each transaction is checked against the Arc node and linked to Arc Explorer, then added to your activity.' },
-]
-
-export function HowItWorks() {
-  return (
-    <section id="how-it-works" className="mx-auto max-w-6xl scroll-mt-20 px-4 pb-16 sm:px-6 sm:pb-24">
-      <div className="int-panel int-panel--how p-6 sm:p-10 lg:p-14">
-        <div className="max-w-3xl">
-          <p className="int-pill"><span className="int-pill-dot" aria-hidden /> How SocialPay works</p>
-          <h2 className="display mt-5 text-3xl font-bold text-balance sm:text-4xl lg:text-5xl" style={{ color: 'var(--int-ink)' }}>
-            Four steps from
-            <br />
-            <span className="int-grad-text">wallet to receipt</span>
-          </h2>
-        </div>
-        <ol className="how-steps mt-12 lg:mt-14">
-          {STEPS.map((s, i) => (
-            <li key={s.title} className="how-step" data-step={i + 1}>
-              <span className="how-num" aria-hidden>{i + 1}</span>
-              <div className="how-card">
-                <h3 className="display text-xl font-bold text-balance" style={{ color: 'var(--int-ink)' }}>{s.title}</h3>
-                <p className="int-muted mt-3 text-[0.95rem] leading-relaxed">{s.text}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </section>
-  )
-}

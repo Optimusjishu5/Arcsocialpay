@@ -17,7 +17,6 @@ export function XLogo({ size = 16 }: { size?: number }) {
 
 const NAV = [
   { label: 'Features', href: '/#features' },
-  { label: 'How it works', href: '/#how-it-works' },
   { label: 'Security', href: '/#security' },
   { label: 'Roadmap', href: '/#roadmap' },
   { label: 'Docs', href: DOCS_URL },
