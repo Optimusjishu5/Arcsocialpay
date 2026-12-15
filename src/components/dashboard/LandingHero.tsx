@@ -3,7 +3,17 @@
 import { motion, useReducedMotion } from 'framer-motion'
 
 const SIZE = 248
-const TILE = 120
+/** The dashed outer orbit ring sits this far in from the edge, so its diameter is SIZE minus twice that. */
+const ORBIT_INSET = 14
+const ORBIT_D = SIZE - ORBIT_INSET * 2
+/** The S mark is 30% of the outer orbit's diameter, which leaves plenty of room around it and keeps the coins well clear. */
+const LOGO_RATIO = 0.3
+const LOGO_W = Math.round(ORBIT_D * LOGO_RATIO)
+const LOGO_H = Math.round((LOGO_W * 420) / 338)
+/** Coin badges: 44px circles, a full turn of the orbit every 24 seconds. */
+const COIN = 44
+const COIN_ICON = 32
+const ORBIT_SECONDS = 24
 
 /** Coins that circle the logo, evenly spaced around the orbit (Circle tokens on Arc). */
 const COINS = [
@@ -51,44 +61,41 @@ export function LandingHero() {
       ))}
 
       {/* Orbit track */}
-      <span className="absolute rounded-full" style={{ inset: 14, border: '1px dashed rgba(99,102,241,0.28)' }} />
+      <span className="absolute rounded-full" style={{ inset: ORBIT_INSET, border: '1px dashed rgba(99,102,241,0.28)' }} />
 
-      {/* Token coins circling the logo */}
+      {/* Token coins on the dashed ring, 120 degrees apart. Each one turns with the orbit and turns back the same
+          amount, so its icon stays upright. They sit above the rings and far outside the logo. */}
       {COINS.map((coin, i) => {
         const offset = (360 / COINS.length) * i
         return (
         <motion.div
           key={coin.symbol}
           className="absolute inset-0"
-          style={{ rotate: offset }}
+          style={{ rotate: offset, zIndex: 2 }}
           animate={spin(offset)}
-          transition={loop(14)}
+          transition={loop(ORBIT_SECONDS)}
         >
           <motion.span
-            className="absolute left-1/2 top-[14px] -translate-x-1/2 -translate-y-1/2 flex items-center justify-center rounded-full"
+            className="absolute left-1/2 flex items-center justify-center rounded-full"
             style={{
-              rotate: -offset, width: 36, height: 36,
-              background: 'var(--surface-strong, #fff)',
-              boxShadow: '0 10px 22px -8px rgba(37,99,235,0.6), inset 0 0 0 1px rgba(255,255,255,0.6)',
+              top: ORBIT_INSET, width: COIN, height: COIN, marginLeft: -COIN / 2, marginTop: -COIN / 2,
+              rotate: -offset,
+              background: '#fff',
+              boxShadow: '0 8px 20px -8px rgba(37,99,235,0.55), 0 1px 3px rgba(15,23,42,0.12)',
             }}
-            // Counter-rotate so the coin stays upright while it circles.
             animate={spin(-offset, true)}
-            transition={loop(14)}
+            transition={loop(ORBIT_SECONDS)}
           >
-            <img src={coin.src} alt="" width={26} height={26} draggable={false} className="rounded-full select-none" />
+            <img src={coin.src} alt="" width={COIN_ICON} height={COIN_ICON} draggable={false} className="rounded-full select-none" />
           </motion.span>
         </motion.div>
         )
       })}
 
-      {/* The logo */}
+      {/* The logo: the S mark alone on a transparent background, no card, border or shadow behind it. */}
       <motion.div
-        className="absolute left-1/2 top-1/2 overflow-hidden"
-        style={{
-          width: TILE, height: TILE, marginLeft: -TILE / 2, marginTop: -TILE / 2, borderRadius: 34,
-          background: '#fff',
-          boxShadow: '0 28px 50px -18px rgba(79,70,229,0.65), 0 0 0 1px rgba(255,255,255,0.7), inset 0 1px 0 rgba(255,255,255,0.9)',
-        }}
+        className="absolute left-1/2 top-1/2"
+        style={{ width: LOGO_W, height: LOGO_H, marginLeft: -LOGO_W / 2, marginTop: -LOGO_H / 2, zIndex: 1 }}
         initial={calm ? false : { scale: 0.6, opacity: 0, rotate: -8 }}
         animate={calm ? undefined : { scale: 1, opacity: 1, rotate: 0, y: [0, -9, 0] }}
         transition={calm ? undefined : {
@@ -98,18 +105,8 @@ export function LandingHero() {
           y: { duration: 4.2, repeat: Infinity, ease: 'easeInOut', delay: 0.6 },
         }}
       >
-        <img src="/logo-256.png" alt="" width={TILE} height={TILE} draggable={false}
-          className="block w-full h-full object-cover select-none" />
-        {/* Light sweep across the tile */}
-        {!calm && (
-          <motion.span
-            className="absolute inset-y-0 w-1/2"
-            style={{ background: 'linear-gradient(105deg, transparent, rgba(255,255,255,0.75), transparent)' }}
-            initial={{ left: '-60%' }}
-            animate={{ left: '130%' }}
-            transition={{ duration: 1.3, repeat: Infinity, repeatDelay: 3.4, ease: 'easeInOut' }}
-          />
-        )}
+        <img src="/socialpay-mark.webp" alt="" width={LOGO_W} height={LOGO_H} draggable={false}
+          className="block h-full w-full select-none object-contain" />
       </motion.div>
     </div>
   )

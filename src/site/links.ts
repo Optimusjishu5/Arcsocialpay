@@ -117,4 +117,6 @@ export const FOOTER_LINKS = [
   { label: 'Website', href: '/', external: false },
   { label: 'Arc Explorer', href: EXPLORER_URL, external: true },
   { label: 'Circle Alliance', href: CIRCLE_PARTNER_URL, external: true },
+  { label: 'Terms of Service', href: '/terms', external: false },
+  { label: 'Privacy Policy', href: '/privacy', external: false },
 ] as const

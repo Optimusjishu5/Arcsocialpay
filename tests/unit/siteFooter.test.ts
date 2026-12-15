@@ -24,18 +24,19 @@ describe('Footer with community cards', () => {
     if (MAIL_URL) { expect(text).toContain('Contact'); expect(html).toContain(`href="${MAIL_URL}"`) }
     expect(html.match(/class="int-tile foot-tile"/g)?.length).toBe(MAIL_URL ? 4 : 3)
   })
-  test('the link row keeps only Website, Arc Explorer and Circle Alliance', () => {
-    expect(FOOTER_LINKS.map((l) => l.label)).toEqual(['Website', 'Arc Explorer', 'Circle Alliance'])
+  test('the link row has Website, Arc Explorer, Circle Alliance, Terms and Privacy Policy, and none of the community links', () => {
+    expect(FOOTER_LINKS.map((l) => l.label)).toEqual(['Website', 'Arc Explorer', 'Circle Alliance', 'Terms of Service', 'Privacy Policy'])
     expect(html).toContain(`href="${EXPLORER_URL}"`)
     expect(html).toContain(`href="${CIRCLE_PARTNER_URL}"`)
     const row = html.slice(html.indexOf('aria-label="Footer"'))
     for (const gone of ['Documentation', 'GitHub', 'Follow on X', 'Contact']) expect(row).not.toContain(`>${gone}<`)
   })
-  test('shows the original logo, the brand line and the full notice', () => {
+  test('shows the original logo and the brand line, and no longer carries the old notice', () => {
     expect(html).toContain('src="/logo-96.png"')
     expect(text).toContain('SocialPay')
     expect(text).toContain('Built on Arc')
-    expect(text).toContain('SocialPay runs on Arc Mainnet and moves real USDC. Transactions are final once confirmed. No independent audit report is published for SocialPay. Review every transaction in your wallet before you sign it.')
+    expect(text).not.toContain('moves real USDC')
+    expect(text).not.toContain('No independent audit report')
   })
   test('divider sits between the cards and the brand row, and there is no emoji', () => {
     expect(html.indexOf('foot-divider')).toBeGreaterThan(html.indexOf('foot-card'))

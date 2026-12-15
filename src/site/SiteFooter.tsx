@@ -79,10 +79,6 @@ export function SiteFooter() {
             </ul>
           </nav>
         </div>
-        <p className="int-muted mt-6 max-w-3xl text-sm leading-relaxed opacity-90">
-          SocialPay runs on Arc Mainnet and moves real USDC. Transactions are final once confirmed. No independent audit report is
-          published for SocialPay. Review every transaction in your wallet before you sign it.
-        </p>
       </div>
     </footer>
   )
