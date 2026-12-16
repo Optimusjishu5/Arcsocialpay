@@ -19,14 +19,20 @@ export const metadata: Metadata = {
   },
 
   openGraph: {
-    type: 'website',
-    url: 'https://www.socialpay.online/',
-    siteName: 'SocialPay',
-    title: 'SocialPay | Social Payments on Arc',
-    description:
-      'Connect, communicate and manage USDC payments on Arc Mainnet with SocialPay.',
-    locale: 'en_US',
-  },
+  type: 'website',
+  url: 'https://www.socialpay.online/',
+  siteName: 'SocialPay',
+  title: 'SocialPay | Social Payments on Arc',
+  description:
+    'Connect, communicate and manage USDC payments on Arc Mainnet with SocialPay.',
+  locale: 'en_US',
+  images: [
+    {
+      url: '/socialpay-mark.webp',
+      alt: 'SocialPay Official Logo',
+    },
+  ],
+},
 
   twitter: {
     card: 'summary',
