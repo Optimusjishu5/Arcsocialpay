@@ -53,3 +53,24 @@ export default function RootLayout({
     </html>
   )
 }
+<head>
+  {/* Organization Schema */}
+  <script
+    type="application/ld+json"
+    dangerouslySetInnerHTML={{
+      __html: JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": "SocialPay",
+        "url": "https://www.socialpay.online/",
+        "sameAs": [
+          "https://x.com/SocialPayHQ",
+          "https://github.com/Optimusjishu5/Arcsocialpay",
+          "https://partners.circle.com/partner/socialpay"
+        ]
+      })
+    }}
+  />
+
+  {/* Existing BOOT_SCRIPT goes here */}
+</head>
