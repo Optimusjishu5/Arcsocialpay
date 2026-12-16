@@ -1,7 +1,7 @@
 'use client'
 
 import { fetchCached } from '../../lib/dataCache'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { createPublicClient, erc20Abi, formatUnits, http, isAddress, parseUnits } from 'viem'
 import { useAccount } from 'wagmi'
 import { appStore } from '../../store/appStore'
@@ -20,6 +20,12 @@ import { RecipientRow } from './BridgeParts'
 import { AmountCard, FlipButton } from '../swap/SwapPanel'
 import { parseUsdc } from '@/onchain-money'
 import { TxReceipt } from '../ui/TxReceipt'
+import { isSuiRouteEnabled } from '../../lib/featureFlags'
+
+// The Arc to Sui route and its Sui wallet stack load only when the route is switched on and chosen.
+const SuiProvider = lazy(() => import('./SuiProvider'))
+const ArcToSuiFlow = lazy(() => import('./ArcToSuiFlow'))
+const SUI_OPTION = [{ key: 'Sui', id: 0, name: 'Sui', logoURI: '/chains/sui.webp' }]
 
 type Kit = AppKit
 type BridgeResult = Awaited<ReturnType<Kit['bridge']>>
@@ -73,6 +79,9 @@ export function CctpBridge() {
   const [result, setResult] = useState<BridgeResult | null>(null)
   const [error, setError] = useState('')
   const adapterRef = useRef<Adapter | null>(null)
+  // Off for everyone unless NEXT_PUBLIC_ARC_SUI_ROUTE allows it (see lib/featureFlags.ts).
+  const [suiOn] = useState(() => isSuiRouteEnabled())
+  const [suiReceive, setSuiReceive] = useState<bigint | null>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -107,6 +116,8 @@ export function CctpBridge() {
   const recipient = customRecipient.trim()
   const key = `${from}|${to}|${amount.trim()}|${recipient}|${address ?? ''}`
   const quoteFresh = quote !== null && reviewedKey === key
+  const suiRoute = suiOn && from === 'Arc' && to === 'Sui'
+  const suiUnsupported = suiOn && (from === 'Sui' || to === 'Sui') && !suiRoute
 
   // Source-chain USDC balance, read straight from that chain's RPC.
   useEffect(() => {
@@ -273,7 +284,7 @@ export function CctpBridge() {
             symbol="USDC"
             tokens={[]}
             onToken={() => undefined}
-            pill={<KitChainSelect label="From" value={from} chains={chains} onChange={pickFrom} disabled={busy !== null} />}
+            pill={<KitChainSelect label="From" value={from} chains={chains} onChange={pickFrom} disabled={busy !== null} extra={suiOn ? SUI_OPTION : undefined} />}
             decimals={6}
             invalid={!!problem && amount.trim() !== ''}
             onChange={(v) => { setAmount(v); setQuote(null) }}
@@ -284,59 +295,80 @@ export function CctpBridge() {
           <FlipButton onFlip={flip} updown disabled={busy !== null || chains.length === 0} />
           <AmountCard
             label="To"
-            value={receiveRaw !== null && receiveRaw > 0n ? formatTokenAmount(receiveRaw, 6, 6) : ''}
+            value={suiRoute ? (suiReceive !== null && suiReceive > 0n ? formatTokenAmount(suiReceive, 6, 6) : '') : receiveRaw !== null && receiveRaw > 0n ? formatTokenAmount(receiveRaw, 6, 6) : ''}
             symbol="USDC"
             tokens={[]}
             onToken={() => undefined}
-            pill={<KitChainSelect label="To" value={to} chains={chains} onChange={pickTo} disabled={busy !== null} />}
+            pill={<KitChainSelect label="To" value={to} chains={chains} onChange={pickTo} disabled={busy !== null} extra={suiOn ? SUI_OPTION : undefined} />}
             loading={busy === 'quote'}
             balanceText={toBalance !== null ? fmtBal(toBalance) : undefined}
           />
         </div>
 
-        <RecipientRow value={customRecipient} onChange={(v) => { setCustomRecipient(v); setQuote(null) }} />
+        {suiRoute ? (
+          <Suspense fallback={<p className="px-2 py-3 text-sm" style={{ color: 'var(--muted)' }}>Loading the Sui route...</p>}>
+            <SuiProvider>
+              <ArcToSuiFlow
+                amount={amount}
+                amountRaw={amountRaw}
+                arcBalance={balance}
+                onReceive={setSuiReceive}
+                onDone={() => { setAmount(''); setSuiReceive(null) }}
+              />
+            </SuiProvider>
+          </Suspense>
+        ) : suiUnsupported ? (
+          <>
+            <p className="px-2 text-sm" style={{ color: 'var(--muted)' }}>Only Arc to Sui is available right now. Choose Arc as the source and Sui as the destination.</p>
+            <Button className="w-full !h-14 !rounded-full" size="lg" disabled>Sui to Arc is not available yet</Button>
+          </>
+        ) : (
+          <>
+          <RecipientRow value={customRecipient} onChange={(v) => { setCustomRecipient(v); setQuote(null) }} />
 
-        {problem && amount.trim() !== '' && <p className="px-2 text-xs" style={{ color: 'var(--danger)' }}>{problem}</p>}
-        {amountRaw !== null && amountRaw > WARN_ABOVE_RAW && (
-          <p className="px-2 text-xs" style={{ color: 'var(--danger)' }}>This is more than 100 USDC. Double-check the route before you confirm.</p>
-        )}
+          {problem && amount.trim() !== '' && <p className="px-2 text-xs" style={{ color: 'var(--danger)' }}>{problem}</p>}
+          {amountRaw !== null && amountRaw > WARN_ABOVE_RAW && (
+            <p className="px-2 text-xs" style={{ color: 'var(--danger)' }}>This is more than 100 USDC. Double-check the route before you confirm.</p>
+          )}
 
-        {quoteFresh && quote && (
-          <div className="rounded-2xl p-3 space-y-1.5 text-xs" data-tp="">
-            <p className="font-semibold uppercase tracking-wider" style={{ color: 'var(--muted)' }}>Estimated costs</p>
-            {[...quote.fees, ...quote.gas].map((r, i) => (
-              <div key={i} className="flex justify-between gap-3">
-                <span style={{ color: 'var(--ink-2)' }}>{r.label}</span><span className="tabnum" style={{ color: 'var(--ink)' }}>{r.value}</span>
-              </div>
-            ))}
-            {receiveRaw !== null && (
-              <div className="flex justify-between gap-3 pt-1.5 font-semibold" style={{ borderTop: '1px solid var(--border)' }}>
-                <span style={{ color: 'var(--ink)' }}>You receive on {to}</span>
-                <span className="tabnum" style={{ color: 'var(--ink)' }}>{formatUnits(receiveRaw, 6)} USDC</span>
-              </div>
-            )}
-            <p style={{ color: 'var(--subtle)' }}>Fast transfer, usually done in under a minute. Estimates can change before the transfer runs.</p>
-          </div>
-        )}
+          {quoteFresh && quote && (
+            <div className="rounded-2xl p-3 space-y-1.5 text-xs" data-tp="">
+              <p className="font-semibold uppercase tracking-wider" style={{ color: 'var(--muted)' }}>Estimated costs</p>
+              {[...quote.fees, ...quote.gas].map((r, i) => (
+                <div key={i} className="flex justify-between gap-3">
+                  <span style={{ color: 'var(--ink-2)' }}>{r.label}</span><span className="tabnum" style={{ color: 'var(--ink)' }}>{r.value}</span>
+                </div>
+              ))}
+              {receiveRaw !== null && (
+                <div className="flex justify-between gap-3 pt-1.5 font-semibold" style={{ borderTop: '1px solid var(--border)' }}>
+                  <span style={{ color: 'var(--ink)' }}>You receive on {to}</span>
+                  <span className="tabnum" style={{ color: 'var(--ink)' }}>{formatUnits(receiveRaw, 6)} USDC</span>
+                </div>
+              )}
+              <p style={{ color: 'var(--subtle)' }}>Fast transfer, usually done in under a minute. Estimates can change before the transfer runs.</p>
+            </div>
+          )}
 
-        {error && (
-          <div className="flex items-start gap-2 p-3 rounded-xl" style={{ background: 'var(--danger-bg)', color: 'var(--danger)' }}>
-            <AlertCircle size={16} className="flex-shrink-0 mt-0.5" /><span className="text-sm">{error}</span>
-          </div>
-        )}
+          {error && (
+            <div className="flex items-start gap-2 p-3 rounded-xl" style={{ background: 'var(--danger-bg)', color: 'var(--danger)' }}>
+              <AlertCircle size={16} className="flex-shrink-0 mt-0.5" /><span className="text-sm">{error}</span>
+            </div>
+          )}
 
-        <Button
-          className="w-full !h-14 !rounded-full"
-          size="lg"
-          variant={succeeded ? 'secondary' : 'primary'}
-          loading={busy === 'quote' || busy === 'bridge' || busy === 'retry'}
-          disabled={mainDisabled}
-          onClick={onMain}
-        >
-          {mainLabel}
-        </Button>
-        {fromDef && fromDef.chainId !== ARC_CHAIN_ID && toDef?.chainId !== ARC_CHAIN_ID && (
-          <p className="px-2 text-xs" style={{ color: 'var(--subtle)' }}>Tip: SocialPay payments run on Arc. Bridge to Arc to use your USDC here.</p>
+          <Button
+            className="w-full !h-14 !rounded-full"
+            size="lg"
+            variant={succeeded ? 'secondary' : 'primary'}
+            loading={busy === 'quote' || busy === 'bridge' || busy === 'retry'}
+            disabled={mainDisabled}
+            onClick={onMain}
+          >
+            {mainLabel}
+          </Button>
+          {fromDef && fromDef.chainId !== ARC_CHAIN_ID && toDef?.chainId !== ARC_CHAIN_ID && (
+            <p className="px-2 text-xs" style={{ color: 'var(--subtle)' }}>Tip: SocialPay payments run on Arc. Bridge to Arc to use your USDC here.</p>
+          )}
+          </>
         )}
       </div>
 
