@@ -68,3 +68,37 @@ describe('documentation search', () => {
     expect(searchDocs('allowance approval').length).toBeGreaterThan(0)
   })
 })
+
+describe('Arc to Sui docs', () => {
+  const page = DOC_PAGES.find((p) => p.slug === 'bridge-integration')!
+  const section = page.sections.find((s) => s.id === 'arc-to-sui')
+  const text = JSON.stringify(section)
+
+  test('the bridge page documents the route', () => {
+    expect(section).toBeDefined()
+    expect(text).toContain('Arc is domain 26, Sui is domain 8')
+    expect(text).toContain('Standard Transfer')
+    expect(text).toContain('0.02 SUI')
+    expect(text).toContain('Wallet Standard')
+    expect(text).toContain('Sui to Arc is not available yet')
+    expect(text).toContain('https://developers.circle.com/cctp/references/sui-packages')
+  })
+  test('it uses mainnet values only', () => {
+    const lower = text.toLowerCase()
+    expect(lower).not.toContain('sandbox')
+    expect(lower).not.toContain('testnet')
+    expect(lower).not.toContain('0xe9678cd4')
+    expect(lower).not.toContain('0xa1ec7fc0')
+  })
+  test('the tab table describes the two tabs the app has', () => {
+    const tabs = JSON.stringify(page.sections.find((s) => s.id === 'tabs'))
+    expect(tabs).toContain('Best route')
+    expect(tabs).toContain('Circle CCTP')
+    expect(tabs).not.toContain('"Compare"')
+  })
+  test('the Circle products page lists the Sui route', () => {
+    const circle = JSON.stringify(DOC_PAGES.find((p) => p.slug === 'circle-integrations'))
+    expect(circle).toContain('CCTP V2 on Sui')
+    expect(circle).toContain('src/lib/suiCctp.ts')
+  })
+})

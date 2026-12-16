@@ -69,12 +69,11 @@ export const INTEGRATION_PAGES: DocPage[] = [
     sections: [
       {
         id: 'tabs',
-        title: 'Three ways to bridge',
+        title: 'Two ways to bridge',
         blocks: [
           { t: 'table', head: ['Tab', 'Powered by', 'Notes'], rows: [
-            ['LI.FI', 'LI.FI', 'Bridges between any two EVM networks LI.FI supports, using the chain list it publishes.'],
-            ['Circle CCTP', 'Circle App Kit', 'Native USDC: burn on the source chain, mint on the destination. One to one.'],
-            ['Compare', 'Across, Relay and LI.FI', 'Shows each provider\'s estimated output and time so you can pick.'],
+            ['Best route', 'LI.FI, Across and Relay', 'Compares the three providers for the same USDC transfer between EVM networks LI.FI supports, shows each estimated output, and picks the best.'],
+            ['Circle CCTP', 'Circle App Kit, and CCTP V2 directly for Sui', 'Native USDC: burn on the source chain, mint on the destination. One to one.'],
           ] },
         ],
       },
@@ -92,6 +91,51 @@ export const INTEGRATION_PAGES: DocPage[] = [
           ] },
           { t: 'p', text: 'Delivery uses Circle\'s forwarding option, so Circle\'s transfer service completes the mint on the destination chain and its fee is shown before you confirm.' },
           { t: 'callout', tone: 'warn', text: 'Mainnet bridging moves real funds and cannot be undone. Start with a small amount. The app warns above 100 USDC.' },
+        ],
+      },
+      {
+        id: 'arc-to-sui',
+        title: 'Arc to Sui',
+        blocks: [
+          { t: 'callout', tone: 'info', text: 'The Arc to Sui route is rolling out and may not show for everyone yet.' },
+          { t: 'p', text: 'Choose Arc as the source and Sui as the destination in the Circle CCTP tab to move USDC from Arc to a Sui wallet. This route talks to Circle\'s CCTP V2 contracts directly, because Sui is not one of the EVM chains the kit lists. USDC is burned on Arc and the same amount is minted on Sui. It uses a Standard Transfer, and the transfer fee is the one Circle publishes for Arc to Sui, read live and shown before you confirm.' },
+          { t: 'h3', text: 'What you need' },
+          { t: 'ul', items: [
+            'An Arc wallet. Any EVM wallet works. It holds the USDC and signs the approval and the burn.',
+            'A Sui wallet. It receives the USDC and signs the mint. Keep at least 0.02 SUI in it, because the mint is paid for in SUI. The app checks this before the burn, so a transfer never burns USDC that cannot be minted.',
+          ] },
+          { t: 'p', text: 'Sui wallets are found automatically through the Wallet Standard. SocialPay has no fixed list. In an ordinary phone browser you will see Slush\'s web wallet. Phantom, Backpack and Nightly appear when you use a desktop browser with their extension installed, or when you open SocialPay inside their own in-app browser. If none is found, the app shows install links.' },
+          { t: 'h3', text: 'Steps' },
+          { t: 'ol', items: [
+            'Pick Arc to Sui and an amount, then connect both wallets. The recipient is your connected Sui address, shown in full. Tick the box to confirm it is yours.',
+            'The app checks your Arc USDC balance, the network, Circle\'s fee and your SUI balance. The Sui wallet must be on Mainnet.',
+            'Approve exactly the amount on Arc, if it is not already approved. The call is simulated first.',
+            'Burn the USDC on Arc with depositForBurn. The call is simulated first. The Sui address goes in as the 32-byte recipient.',
+            'The app waits for Circle\'s attestation. This can take a few minutes.',
+            'Mint on Sui. The app simulates the mint on a Sui node, then your Sui wallet signs it and you pay the SUI fee. The USDC arrives in the wallet as a normal coin.',
+          ] },
+          { t: 'h3', text: 'If it is interrupted' },
+          { t: 'p', text: 'The burn is saved in your browser as soon as its transaction hash exists. If you close the page or lose your connection, an "Unfinished transfer" card offers to resume the mint. Resuming never burns again. If the burn itself was reverted, the card says nothing was burned.' },
+          { t: 'h3', text: 'Limits' },
+          { t: 'ul', items: [
+            'Arc to Sui only. Sui to Arc is not available yet.',
+            'The saved transfer lives in this browser. If you switch device before the mint, you cannot resume it there.',
+            'Mainnet bridging moves real funds and cannot be undone. Start with a small amount.',
+          ] },
+          { t: 'h3', text: 'Values the route uses' },
+          { t: 'table', head: ['Item', 'Value'], rows: [
+            ['Source and destination domains', 'Arc is domain 26, Sui is domain 8'],
+            ['Arc USDC', '`0x3600000000000000000000000000000000000000`'],
+            ['Arc TokenMessengerV2', '`0x28b5a0e9C621a5BadaA536219b3a228C8168cf5d`'],
+            ['Sui USDC type', '`0xdba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7::usdc::USDC`'],
+            ['Transfer type', 'Standard Transfer (finality threshold 2000)'],
+            ['Attestations', 'Circle\'s mainnet attestation service, CCTP V2'],
+          ] },
+          { t: 'p', text: 'The Sui package and state object IDs are listed on Circle\'s page for CCTP Sui packages, and are pinned in `src/lib/suiCctp.ts`. A script in the repository re-checks every value against Circle\'s documentation.' },
+          { t: 'links', items: [
+            { label: 'CCTP Sui packages and interfaces', href: 'https://developers.circle.com/cctp/references/sui-packages', note: 'Package and state object IDs for Sui.' },
+            { label: 'Transfer USDC between Sui and Arc', href: 'https://developers.circle.com/cctp/quickstarts/transfer-usdc-sui-arc', note: 'Circle\'s quickstart for this flow.' },
+          ] },
         ],
       },
       {
@@ -132,7 +176,8 @@ export const INTEGRATION_PAGES: DocPage[] = [
             ['Circle App Kit (`@circle-fin/app-kit`): bridge', 'Native USDC bridging over CCTP: estimate, bridge, retry and step events.', '`src/components/bridge/CctpBridge.tsx`, `src/lib/circleKit.ts`'],
             ['Circle App Kit: swap', 'Estimating and executing stablecoin swaps among USDC, EURC and cirBTC.', '`src/components/swap/CircleSwap.tsx`'],
             ['Viem adapter (`@circle-fin/adapter-viem-v2`)', 'Lets App Kit sign with the wallet connected through wagmi.', '`src/lib/circleKit.ts`'],
-            ['CCTP TokenMessengerV2 contract', 'Recognises bridges out of Arc in Activity by reading the burn event.', '`src/lib/bridgeDetect.ts`'],
+            ['CCTP TokenMessengerV2 contract', 'Recognises bridges out of Arc in Activity by reading the burn event, and is called directly for the Arc to Sui route.', '`src/lib/bridgeDetect.ts`, `src/lib/arcToSui.ts`'],
+            ['CCTP V2 on Sui', 'Mints USDC on Sui for the Arc to Sui route, with Circle\'s Sui packages and attestation service.', '`src/lib/suiCctp.ts`, `src/lib/suiMint.ts`'],
           ] },
         ],
       },
@@ -157,7 +202,7 @@ export const INTEGRATION_PAGES: DocPage[] = [
         title: 'Native CCTP',
         blocks: [
           { t: 'p', text: 'The Circle CCTP tab calls App Kit\'s bridge. App Kit performs the approve, burn, attestation and mint steps over Circle\'s Cross-Chain Transfer Protocol, and SocialPay shows each step. The destination mint is delivered with Circle\'s forwarding option.' },
-          { t: 'p', text: 'The bridge calls App Kit; SocialPay does not call TokenMessenger directly to bridge. It reads the TokenMessengerV2 `DepositForBurn` event only to label a past transaction as a bridge in Activity.' },
+          { t: 'p', text: 'Between EVM chains the bridge calls App Kit, and SocialPay does not call TokenMessenger directly. The exception is the Arc to Sui route, which Sui does not allow through the kit: it calls Arc\'s TokenMessengerV2 and Circle\'s Sui packages directly. SocialPay also reads the TokenMessengerV2 `DepositForBurn` event to label a past transaction as a bridge in Activity.' },
           { t: 'code', lang: 'ts', text: "kit.estimateBridge({ from, to: { ...to, useForwarder: true }, amount })\nkit.bridge({ from, to, amount })\nkit.retryBridge(result, { from, to })" },
         ],
       },
