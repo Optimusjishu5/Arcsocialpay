@@ -2,18 +2,48 @@
 import type { Metadata, Viewport } from 'next'
 import './globals.css'
 
+
 export const metadata: Metadata = {
+  metadataBase: new URL('https://www.socialpay.online'),
+
   title: {
     default: 'SocialPay | Social Payments on Arc',
     template: '%s | SocialPay',
   },
+
   description:
-    'SocialPay combines messaging, a social feed and native USDC payments on Arc Mainnet. Send, request, split, swap and bridge USDC from one app.',
+    'SocialPay is a blockchain-powered social payment platform on Arc Mainnet. Send, receive, request, split, swap and bridge USDC while connecting with your community.',
+
+  alternates: {
+    canonical: '/',
+  },
+
+  openGraph: {
+    type: 'website',
+    url: 'https://www.socialpay.online/',
+    siteName: 'SocialPay',
+    title: 'SocialPay | Social Payments on Arc',
+    description:
+      'Connect, communicate and manage USDC payments on Arc Mainnet with SocialPay.',
+    locale: 'en_US',
+  },
+
+  twitter: {
+    card: 'summary',
+    site: '@SocialPayHQ',
+    title: 'SocialPay | Social Payments on Arc',
+    description:
+      'Social payments, USDC transfers and blockchain-powered connections on Arc Mainnet.',
+  },
+
   icons: {
-    icon: [{ url: '/icon-64.png', type: 'image/png', sizes: '64x64' }],
+    icon: [
+      { url: '/icon-64.png', type: 'image/png', sizes: '64x64' },
+    ],
     apple: '/apple-touch-icon-180.png',
   },
 }
+
 
 export const viewport: Viewport = {
   width: 'device-width',
