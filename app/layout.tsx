@@ -28,19 +28,24 @@ export const metadata: Metadata = {
   locale: 'en_US',
   images: [
     {
-      url: '/socialpay-mark.webp',
-      alt: 'SocialPay Official Logo',
+      url: '/socialpay-logo-v2-1024%20(1).png',
+      width: 1024,
+      height: 1024,
+      alt: 'SocialPay Official Preview Image',
     },
   ],
 },
 
-  twitter: {
-    card: 'summary',
-    site: '@SocialPayHQ',
-    title: 'SocialPay | Social Payments on Arc',
-    description:
-      'Social payments, USDC transfers and blockchain-powered connections on Arc Mainnet.',
-  },
+twitter: {
+  card: 'summary_large_image',
+  site: '@SocialPayHQ',
+  title: 'SocialPay | Social Payments on Arc',
+  description:
+    'Social payments, USDC transfers and blockchain-powered connections on Arc Mainnet.',
+  images: [
+    '/socialpay-logo-v2-1024%20(1).png',
+  ],
+},
 
   icons: {
     icon: [
