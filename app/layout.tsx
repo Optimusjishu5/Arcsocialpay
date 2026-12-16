@@ -67,7 +67,7 @@ export const viewport: Viewport = {
   ],
 }
 
-const BOOT_SCRIPT = `(function(){try{var d=document.documentElement;var raw=localStorage.getItem('arc-socialpay-v1');var t=raw?JSON.parse(raw).theme:null;if(t==='light'){d.classList.remove('dark')}else{d.classList.add('dark')}if(/[?&]pay=/.test(location.search)){d.setAttribute('data-paylink','1')}}catch(e){}})();`
+const BOOT_SCRIPT = `(function(){try{var d=document.documentElement;var t=localStorage.getItem('socialpay:theme:v2');if(t==='dark'){d.classList.add('dark')}else{d.classList.remove('dark')}if(/[?&]pay=/.test(location.search)){d.setAttribute('data-paylink','1')}}catch(e){}})();`
 
 export default function RootLayout({
   children,
@@ -75,7 +75,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className="dark" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link

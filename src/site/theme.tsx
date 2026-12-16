@@ -2,6 +2,7 @@
 
 import { useCallback, useSyncExternalStore } from 'react'
 import { Moon, Sun } from 'lucide-react'
+import { saveThemeChoice } from '../lib/themeChoice'
 
 type Theme = 'light' | 'dark'
 
@@ -16,7 +17,7 @@ function subscribe(listener: () => void) {
 }
 
 function getServerTheme(): Theme {
-  return 'dark'
+  return 'light'
 }
 
 function readTheme(): Theme {
@@ -35,11 +36,12 @@ function persist(theme: Theme) {
 }
 
 export function useSiteTheme() {
-  // Server and first client render agree on "dark"; the real value is read once the page is in the browser.
+  // Server and first client render agree on "light"; the real value is read once the page is in the browser.
   const theme = useSyncExternalStore(subscribe, readTheme, getServerTheme)
 
   const apply = useCallback((next: Theme) => {
     document.documentElement.classList.toggle('dark', next === 'dark')
+    saveThemeChoice(next)
     persist(next)
     listeners.forEach((l) => l())
   }, [])

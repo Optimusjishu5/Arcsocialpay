@@ -5,6 +5,7 @@
 // TURSO_DATABASE_URL + TURSO_AUTH_TOKEN are set (see usePersistentChat).
 // All financial transactions go through the real blockchain (Arc Mainnet).
 
+import { readThemeChoice, saveThemeChoice } from '../lib/themeChoice'
 import { applyReaction } from '../../lib/reactions'
 import { useState, useEffect, useCallback, useSyncExternalStore } from 'react'
 import { toast } from 'sonner'
@@ -77,7 +78,7 @@ function defaultState(): AppState {
     txHistory: [],
     notifications: [],
     followMap: {},
-    theme: 'dark',
+    theme: readThemeChoice(),
     currentUserAddress: null,
   }
 }
@@ -120,7 +121,8 @@ function loadState(): AppState {
         ? (parsed.notifications as AppState['notifications'])
         : [],
       followMap: followMapValid ? (parsed.followMap as AppState['followMap']) : {},
-      theme: parsed.theme === 'light' || parsed.theme === 'dark' ? parsed.theme : 'dark',
+      // The saved theme field is ignored on purpose: only an explicit choice (see themeChoice.ts) can turn dark mode on.
+      theme: readThemeChoice(),
       currentUserAddress:
         typeof parsed.currentUserAddress === 'string' || parsed.currentUserAddress === null
           ? (parsed.currentUserAddress as string | null)
@@ -428,6 +430,7 @@ export const appStore = {
 
   // Theme
   setTheme(theme: 'light' | 'dark') {
+    saveThemeChoice(theme)
     setState((s) => ({ ...s, theme }))
   },
 
