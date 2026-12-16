@@ -1,9 +1,11 @@
 'use client'
+import { useEffect } from 'react'
 import { ArrowDownLeft, ArrowUpRight } from 'lucide-react'
 import { useTransactionReceipt } from 'wagmi'
+import { appStore } from '../../store/appStore'
 import { ARC_CHAIN_ID } from '../../hooks/useArcWallet'
 import { ExplorerLinks } from '../ui/ExplorerLinks'
-import { feeFromReceipt, feeText, messageTime, shortHash, usdText } from '../../lib/chatFormat'
+import { feeFromReceipt, feeText, messageTime, paymentStatusFromReceipt, shortHash, usdText } from '../../lib/chatFormat'
 import type { PaymentMessage } from '../../types/index'
 
 const BADGE = {
@@ -13,16 +15,36 @@ const BADGE = {
 } as const
 
 /** A payment in the chat: direction, status, the amount, its value and fee, and the receipt. */
+const SYNCED = new Set<string>()
+const HASH = /^0x[0-9a-fA-F]{64}$/
+
 export function PaymentCard({ paymentTx, isMine, createdAt }: { paymentTx: PaymentMessage; isMine: boolean; createdAt: number }) {
-  const badge = BADGE[paymentTx.status] ?? BADGE.pending
   const chainId = paymentTx.chainId || ARC_CHAIN_ID
-  // The real fee, once the receipt is there. Nothing is shown until then.
+  const onArc = chainId === ARC_CHAIN_ID && HASH.test(paymentTx.txHash)
+  // The chain decides the status, so a card never stays on Pending after the payment is mined. This covers a modal that
+  // was closed early, a page reload, and the person who received the payment. The receipt also gives the real fee.
   const receipt = useTransactionReceipt({
     hash: paymentTx.txHash as `0x${string}`,
     chainId: ARC_CHAIN_ID,
-    query: { enabled: paymentTx.status === 'confirmed' && chainId === ARC_CHAIN_ID && /^0x[0-9a-fA-F]{64}$/.test(paymentTx.txHash) },
+    query: {
+      enabled: onArc,
+      // Look every few seconds until the receipt exists, then stop. A hash that never appears is given up on after a while.
+      refetchInterval: (q) => (q.state.data || q.state.errorUpdateCount > 200 ? false : 3000),
+    },
   }).data
-  const fee = receipt ? feeText(feeFromReceipt(receipt.gasUsed, receipt.effectiveGasPrice)) : ''
+  const status = paymentStatusFromReceipt(receipt?.status, paymentTx.status)
+  const badge = BADGE[status] ?? BADGE.pending
+
+  // Keep the saved copy in step once, so the inbox and other screens agree.
+  useEffect(() => {
+    if (!receipt || status === paymentTx.status) return
+    const key = `${paymentTx.txHash.toLowerCase()}:${status}`
+    if (SYNCED.has(key)) return
+    SYNCED.add(key)
+    appStore.updatePaymentMessageStatusByHash(paymentTx.txHash, status)
+  }, [receipt, status, paymentTx.status, paymentTx.txHash])
+
+  const fee = receipt && status === 'confirmed' ? feeText(feeFromReceipt(receipt.gasUsed, receipt.effectiveGasPrice)) : ''
   const sub = [usdText(paymentTx.amount), fee].filter(Boolean).join(' · ')
   const Icon = isMine ? ArrowUpRight : ArrowDownLeft
 

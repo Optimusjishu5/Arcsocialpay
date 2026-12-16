@@ -88,3 +88,17 @@ describe('reactions list', () => {
     expect(m).toEqual({ '🔥': ['0xaa'] })
   })
 })
+
+import { paymentStatusFromReceipt } from '../../src/lib/chatFormat'
+
+describe('payment card status', () => {
+  test('a mined payment never stays on Pending, whatever was saved with the message', () => {
+    expect(paymentStatusFromReceipt('success', 'pending')).toBe('confirmed')
+    expect(paymentStatusFromReceipt('success', 'failed')).toBe('confirmed')
+    expect(paymentStatusFromReceipt('reverted', 'pending')).toBe('failed')
+  })
+  test('with no receipt yet, the saved status is kept', () => {
+    expect(paymentStatusFromReceipt(undefined, 'pending')).toBe('pending')
+    expect(paymentStatusFromReceipt(undefined, 'confirmed')).toBe('confirmed')
+  })
+})

@@ -86,3 +86,13 @@ export function parseRequestMessage(content: string): RequestMessage | null {
 export function buildRequestMessage(label: string, link: string): string {
   return `${label.trim()}\n${link}`
 }
+
+/** The status a payment card shows. The chain's receipt always wins over the status saved with the message. */
+export function paymentStatusFromReceipt(
+  receiptStatus: 'success' | 'reverted' | undefined,
+  saved: 'pending' | 'confirmed' | 'failed',
+): 'pending' | 'confirmed' | 'failed' {
+  if (receiptStatus === 'success') return 'confirmed'
+  if (receiptStatus === 'reverted') return 'failed'
+  return saved
+}
