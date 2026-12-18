@@ -120,9 +120,10 @@ describe('attestation', () => {
 })
 
 describe('feature flag', () => {
-  test('off by default, testers need the opt-in, on shows for everyone', () => {
-    expect(parseRouteFlag(undefined)).toBe('off')
-    expect(parseRouteFlag('')).toBe('off')
+  test('on by default, off hides it, testers need the opt-in', () => {
+    expect(parseRouteFlag(undefined)).toBe('on')
+    expect(parseRouteFlag('')).toBe('on')
+    expect(parseRouteFlag('off')).toBe('off')
     expect(parseRouteFlag('nonsense')).toBe('off')
     expect(parseRouteFlag(' ON ')).toBe('on')
     expect(parseRouteFlag('testers')).toBe('testers')

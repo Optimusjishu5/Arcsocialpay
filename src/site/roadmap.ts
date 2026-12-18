@@ -14,7 +14,7 @@ export const SHIPPED: RoadmapItem[] = [
   { title: 'ArcSocialPay contract', text: 'Pull-payment contract for memo payments and post tips, deployed on Arc Mainnet.' },
   { title: 'Messaging and social feed', text: 'Direct messages with in-chat pay, groups, posts, likes, comments and follows.' },
   { title: 'Swap', text: 'Uniswap v3, KyberSwap, AchSwap, LI.FI and Circle App Kit routes for tokens on Arc.' },
-  { title: 'Bridge', text: 'Circle CCTP plus a LI.FI, Across and Relay comparison for moving USDC to and from Arc.' },
+  { title: 'Bridge', text: 'Circle CCTP V2 (Arc to Sui supported), plus a LI.FI, Across and Relay comparison.' },
   { title: 'Full activity history', text: 'Your complete onchain history on Arc, searchable, with CSV export.' },
 ]
 

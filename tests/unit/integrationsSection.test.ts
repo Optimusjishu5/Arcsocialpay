@@ -49,3 +49,10 @@ describe('Integrations section', () => {
     expect(/\p{Extended_Pictographic}/u.test(text)).toBe(false)
   })
 })
+
+describe('Sui in the Circle bridge card', () => {
+  test('the CCTP card mentions Arc to Sui on CCTP V2', () => {
+    const html = renderToStaticMarkup(createElement(Integrations))
+    expect(html).toContain('Arc to Sui runs on CCTP V2.')
+  })
+})

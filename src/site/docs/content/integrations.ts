@@ -65,7 +65,7 @@ export const INTEGRATION_PAGES: DocPage[] = [
     slug: 'bridge-integration',
     title: 'Bridge Integration',
     group: 'Integrations',
-    summary: 'Move USDC to and from Arc with Circle CCTP, or compare cross-chain routes.',
+    summary: 'Move USDC to and from Arc with Circle CCTP, including Arc to Sui, or compare cross-chain routes.',
     sections: [
       {
         id: 'tabs',
@@ -97,7 +97,6 @@ export const INTEGRATION_PAGES: DocPage[] = [
         id: 'arc-to-sui',
         title: 'Arc to Sui',
         blocks: [
-          { t: 'callout', tone: 'info', text: 'The Arc to Sui route is rolling out and may not show for everyone yet.' },
           { t: 'p', text: 'Choose Arc as the source and Sui as the destination in the Circle CCTP tab to move USDC from Arc to a Sui wallet. This route talks to Circle\'s CCTP V2 contracts directly, because Sui is not one of the EVM chains the kit lists. USDC is burned on Arc and the same amount is minted on Sui. It uses a Standard Transfer, and the transfer fee is the one Circle publishes for Arc to Sui, read live and shown before you confirm.' },
           { t: 'h3', text: 'What you need' },
           { t: 'ul', items: [

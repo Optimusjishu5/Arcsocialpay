@@ -631,3 +631,11 @@ html[data-paylink='1'] .landing-root { display: none; }
 .chat-ui .c-react { background: var(--c-surface); border: 0.5px solid var(--c-border); }
 .chat-ui .c-react[data-mine='true'] { border-color: var(--c-accent); background: var(--c-chip); }
 .chat-ui .c-menu { background: var(--c-surface); border: 0.5px solid var(--c-border); box-shadow: 0 8px 24px -12px rgba(20, 21, 43, 0.35); }
+
+/* Small "New" label next to a feature title. */
+.feat-badge {
+  display: inline-flex; align-items: center; flex-shrink: 0;
+  height: 20px; padding: 0 8px; border-radius: 9999px;
+  font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1;
+  color: #fff; background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+}

@@ -38,3 +38,12 @@ describe('Roadmap section', () => {
     expect(/\p{Extended_Pictographic}/u.test(text)).toBe(false)
   })
 })
+
+describe('Roadmap Sui item', () => {
+  test('the shipped Bridge item says Arc to Sui, not both directions', async () => {
+    const { SHIPPED } = await import('../../src/site/roadmap')
+    const bridge = SHIPPED.find((i: { title: string }) => i.title === 'Bridge')
+    expect(bridge?.text).toBe('Circle CCTP V2 (Arc to Sui supported), plus a LI.FI, Across and Relay comparison.')
+    expect(bridge?.text).not.toContain('↔')
+  })
+})

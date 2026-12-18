@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { ArrowDown, ArrowLeftRight, CalendarClock, CircleDollarSign, Compass, FileText, History, MessageSquare, Route, SplitSquareHorizontal, Waypoints } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
-interface Feature { icon: LucideIcon; title: string; text: string; href: string }
+interface Feature { icon: LucideIcon; title: string; text: string; href: string; /** Small label next to the title. */ badge?: string }
 interface FeatureGroup { label: string; tone: 'device' | 'services' | 'arc'; items: Feature[]; /** Connector pill shown after the group. */ connector?: string }
 
 const FEATURE_GROUPS: FeatureGroup[] = [
@@ -26,7 +26,7 @@ const FEATURE_GROUPS: FeatureGroup[] = [
     label: 'Swap and bridge', tone: 'arc',
     items: [
       { icon: ArrowLeftRight, title: 'Swap on Arc', text: 'Compare Uniswap v3, KyberSwap and the new AchSwap, route any token with LI.FI, or swap stablecoins with Circle App Kit.', href: '/docs/swap-integration' },
-      { icon: Waypoints, title: 'Bridge USDC', text: 'Move USDC with Circle CCTP, or compare Across, Relay and LI.FI routes side by side.', href: '/docs/bridge-integration' },
+      { icon: Waypoints, title: 'Bridge USDC', badge: 'New', text: 'Move native USDC with Circle CCTP V2 between Arc and other networks, and from Arc to Sui, or compare Across, Relay and LI.FI routes side by side.', href: '/docs/bridge-integration' },
     ],
   },
 ]
@@ -55,6 +55,7 @@ export function Features() {
                       <span className="flex items-center gap-3">
                         <span className="int-tile arch-tile" aria-hidden><f.icon size={20} strokeWidth={2.2} /></span>
                         <span className="display text-lg font-bold leading-snug" style={{ color: 'var(--int-ink)' }}>{f.title}</span>
+                        {f.badge && <span className="feat-badge">{f.badge}</span>}
                       </span>
                       <span className="int-muted mt-4 block text-[0.95rem] leading-relaxed">{f.text}</span>
                     </Link>
@@ -83,7 +84,7 @@ interface Integration { name: string; kind: IntegrationKind; text: string; mark:
 
 const INTEGRATIONS: Integration[] = [
   { name: 'USDC, EURC and cirBTC', kind: 'Circle', text: 'Circle tokens on Arc. USDC is the unit for every payment and the gas token.', mark: { logo: '/tokens/usdc.png' } },
-  { name: 'Circle App Kit: CCTP bridge', kind: 'Circle', text: 'Native USDC bridging with burn, attestation and mint, including Circle forwarding for delivery.', mark: { logo: '/circle-mark.svg' } },
+  { name: 'Circle App Kit: CCTP bridge', kind: 'Circle', text: 'Native USDC bridging with burn, attestation and mint, including Circle forwarding for delivery. Arc to Sui runs on CCTP V2.', mark: { logo: '/circle-mark.svg' } },
   { name: 'Circle App Kit: swap', kind: 'Circle', text: 'Stablecoin swaps between USDC, EURC and cirBTC on Arc.', mark: { logo: '/circle-mark.svg' } },
   { name: 'Arc Mainnet', kind: 'Arc', text: 'Chain ID 5042, USDC gas, Arc Explorer for every receipt link.', mark: { logo: '/chains/arc.svg' } },
   { name: 'Uniswap v3, KyberSwap and AchSwap', kind: 'Third party', text: 'Best-price swap quotes and execution on Arc.', mark: { icon: ArrowLeftRight } },

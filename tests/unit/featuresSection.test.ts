@@ -33,7 +33,7 @@ describe('Key features section', () => {
       'Social feed and tips', 'Posts, likes, comments, reposts and follows, with USDC tips sent to authors.',
       'Full activity history', 'Your complete Arc history in one searchable list, with day groups and CSV export.',
       'Swap on Arc', 'Compare Uniswap v3, KyberSwap and the new AchSwap, route any token with LI.FI, or swap stablecoins with Circle App Kit.',
-      'Bridge USDC', 'Move USDC with Circle CCTP, or compare Across, Relay and LI.FI routes side by side.',
+      'Bridge USDC', 'Move native USDC with Circle CCTP V2 between Arc and other networks, and from Arc to Sui, or compare Across, Relay and LI.FI routes side by side.',
     ]) expect(text).toContain(t)
   })
   test('the two connector pills sit between the groups', () => {
@@ -47,5 +47,15 @@ describe('Key features section', () => {
   })
   test('no emoji', () => {
     expect(/\p{Extended_Pictographic}/u.test(text)).toBe(false)
+  })
+})
+
+describe('Sui on the landing page', () => {
+  test('only the bridge card carries the New label, and it says Arc to Sui, never both ways', () => {
+    const html = renderToStaticMarkup(createElement(Features))
+    expect((html.match(/class="feat-badge"/g) ?? []).length).toBe(1)
+    expect(html.indexOf('feat-badge')).toBeGreaterThan(html.indexOf('Bridge USDC'))
+    expect(html).toContain('from Arc to Sui')
+    expect(html).not.toContain('↔')
   })
 })

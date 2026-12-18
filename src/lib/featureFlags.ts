@@ -1,11 +1,9 @@
 // Feature flags that can be read in the browser.
 //
 // NEXT_PUBLIC_ARC_SUI_ROUTE
-//   off (or unset)  the Arc to Sui route is hidden for everyone. This is the default.
-//   testers         the route shows only in browsers that opened the app once with ?suiRoute=1
-//   on              the route shows for everyone
-//
-// "testers" is how the 1 USDC mainnet test is run on the live site before anyone else can see the route.
+//   on (or unset)   the route shows for everyone. This is the default now that the first mainnet transfer has arrived.
+//   off             the route is hidden for everyone
+//   testers         the route shows only in browsers that opened the app once with ?suiRoute=1 (for testing a change)
 
 export type RouteFlag = 'off' | 'testers' | 'on'
 
@@ -13,6 +11,7 @@ export const TESTER_KEY = 'socialpay:suiRoute'
 
 export function parseRouteFlag(raw: string | undefined | null): RouteFlag {
   const v = (raw ?? '').trim().toLowerCase()
+  if (v === '') return 'on'
   return v === 'on' || v === 'testers' ? v : 'off'
 }
 
