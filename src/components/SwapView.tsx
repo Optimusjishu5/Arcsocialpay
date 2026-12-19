@@ -6,17 +6,21 @@ import { BestPriceView } from './swap/BestPriceView'
 import { AnyTokenView } from './swap/AnyTokenView'
 import { CircleSwap } from './swap/CircleSwap'
 import { toneVars } from './dashboard/ui'
+import { useAchswapAvailable } from '../hooks/useAchswapAvailable'
 
 type Mode = 'best' | 'any' | 'circle'
 
 const MODES: { id: Mode; title: string; hint: string }[] = [
-  { id: 'best', title: 'Best price', hint: 'Compare 3 routers' },
+  { id: 'best', title: 'Best price', hint: '' },
   { id: 'any', title: 'Any token', hint: 'LI.FI routing' },
   { id: 'circle', title: 'Circle swap', hint: 'Stablecoins' },
 ]
 
 export function SwapView() {
   const [mode, setMode] = useState<Mode>('best')
+  // The tab says how many routers are really compared: AchSwap counts only when it is set up on the server.
+  const achswap = useAchswapAvailable()
+  const hintFor = (m: { id: Mode; hint: string }) => (m.id === 'best' ? (achswap ? 'Compare 3 routers' : 'Compare 2 routers') : m.hint)
 
   return (
     <div className="tone-scope max-w-lg mx-auto px-4 pt-4 pb-8 space-y-4" style={toneVars('indigo')}>
@@ -46,7 +50,7 @@ export function SwapView() {
                 />
               )}
               <span className="relative max-w-full truncate text-[13px] sm:text-sm font-bold">{m.title}</span>
-              <span className="relative max-w-full truncate text-[10px] sm:text-[11px]" style={{ opacity: active ? 0.85 : 0.6 }}>{m.hint}</span>
+              <span className="relative max-w-full truncate text-[10px] sm:text-[11px]" style={{ opacity: active ? 0.85 : 0.6 }}>{hintFor(m)}</span>
             </button>
           )
         })}
