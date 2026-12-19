@@ -5,7 +5,8 @@
  */
 import { isAddress } from 'viem'
 
-export const ACHSWAP_EXECUTOR = '0xF69036De0e32566CfF7C79c29229D441cdE3e48E'
+/** AchRouteExecutorV3 on Arc, the active route executor in AchSwap's docs. Transactions and approvals may only target this contract. */
+export const ACHSWAP_EXECUTOR = '0xC78789b1c32DF7Dc2d92CE5795777AC5F3E0c1Cb'
 const DEFAULT_BASE = 'https://trade.achswap.app/api/v1'
 const ARC_CHAIN_ID = 5042
 

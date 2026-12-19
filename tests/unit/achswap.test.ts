@@ -114,3 +114,16 @@ describe('visitors', () => {
     expect(visitorAllowed('2.2.2.2', 40)).toBe(true)
   })
 })
+
+describe('AchSwap executor allowlist', () => {
+  test('the allowed executor is AchRouteExecutorV3, and the retired V2 address is refused', async () => {
+    const { ACHSWAP_EXECUTOR, cleanAchResponse } = await import('../../lib/achswap')
+    expect(ACHSWAP_EXECUTOR.toLowerCase()).toBe('0xc78789b1c32df7dc2d92ce5795777ac5f3e0c1cb')
+    const V2 = '0xF69036De0e32566CfF7C79c29229D441cdE3e48E'
+    const withTo = (to: string, spender: string) => ({ tx: { to, data: '0x1234', value: '0' }, approval: { token: '0x3600000000000000000000000000000000000000', spender, amount: '1' } })
+    expect(() => cleanAchResponse('swap', withTo(V2, V2))).toThrow()
+    expect(() => cleanAchResponse('swap', withTo(ACHSWAP_EXECUTOR, V2))).toThrow()
+    expect(() => cleanAchResponse('swap', withTo(V2, ACHSWAP_EXECUTOR))).toThrow()
+    expect(() => cleanAchResponse('swap', withTo(ACHSWAP_EXECUTOR, ACHSWAP_EXECUTOR))).not.toThrow()
+  })
+})

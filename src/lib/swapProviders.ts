@@ -167,8 +167,8 @@ async function quoteLifi(r: SwapQuoteRequest): Promise<SwapQuote> {
 
 // ── AchSwap ─────────────────────────────────────────────────────────────────
 
-/** AchRouteExecutorV2: the only contract an AchSwap transaction may call or be approved for. */
-export const ACHSWAP_EXECUTOR: Address = '0xF69036De0e32566CfF7C79c29229D441cdE3e48E'
+/** AchRouteExecutorV3 on Arc (per docs.achswap.app): the only contract an AchSwap transaction may call or be approved for. */
+export const ACHSWAP_EXECUTOR: Address = '0xC78789b1c32DF7Dc2d92CE5795777AC5F3E0c1Cb'
 
 interface AchResponse {
   amountOut: string; minAmountOut: string; grossAmountOut?: string; priceImpactBps?: number | null; gasEstimate?: string | null
