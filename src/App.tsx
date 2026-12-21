@@ -1,6 +1,6 @@
 'use client'
 
-import { Suspense, useState, useEffect, useRef } from 'react'
+import { Suspense, useEffect, useRef } from 'react'
 import { motion } from 'framer-motion'
 import { isAddress } from 'viem'
 import { useArcAccount, useUsdcBalance } from './hooks/useArcWallet'
@@ -18,7 +18,7 @@ import {
 } from './components/lazyViews'
 import type { PayMode } from './components/PayView'
 import { DesktopNav, DesktopTopBar, MobileNav, MobileTopBar } from './components/Navigation'
-import { parsePayPrefill } from './utils/payRequests'
+import { useAppRoute } from './hooks/useAppRoute'
 import { OPEN_CHAT_EVENT, OPEN_VIEW_EVENT } from './lib/incomingAlerts'
 import { OPEN_PAY_EVENT } from './lib/chatPayEvent'
 import { useAnalyticsSeen } from './hooks/useAnalyticsSeen'
@@ -52,37 +52,12 @@ function ViewSkeleton() {
   )
 }
 
-interface NavState {
-  view: NavView
-  extra?: Record<string, string>
-}
-
 export default function App() {
   const { theme } = useTheme()
   const { address, isConnected } = useArcAccount()
-  const [nav, setNav] = useState<NavState>({ view: 'home' })
-  const [payPrefillApplied, setPayPrefillApplied] = useState(false)
-
-  // Handle ?pay= query param for payment request links (client-only, SSR-safe).
-  // Validate with isAddress (checksummed, case-insensitive) before prefilling.
-  useEffect(() => {
-    if (payPrefillApplied || typeof window === 'undefined') return
-    try {
-      // Optional &amount= and &memo= are validated before they prefill the form.
-      const prefill = parsePayPrefill(window.location.search)
-      if (prefill.recipient) {
-        const extra: Record<string, string> = { mode: 'send', recipient: prefill.recipient }
-        if (prefill.amount) extra.amount = prefill.amount
-        if (prefill.memo) extra.memo = prefill.memo
-        if (prefill.expiresAt) extra.exp = String(prefill.expiresAt)
-        if (prefill.via) extra.via = prefill.via
-        setNav({ view: 'pay', extra })
-      }
-    } catch {
-      // ignore malformed URLs — fall through to home
-    }
-    setPayPrefillApplied(true)
-  }, [payPrefillApplied])
+  // The open screen comes from the address bar (/app/swap, /app/pay?... and so on), so a refresh, a shared
+  // link and the Back and Forward buttons all work, and changing screens never reloads the page.
+  const { route: nav, navigate: go } = useAppRoute()
 
   // Apply theme class to <html>
   useEffect(() => {
@@ -136,17 +111,17 @@ export default function App() {
   // Tapping a message alert (toast or system notification) opens that chat.
   useEffect(() => {
     const open = (convId: unknown) => {
-      if (typeof convId === 'string' && convId) { setNav({ view: 'messages', extra: { convId } }); window.scrollTo({ top: 0, behavior: 'auto' }) }
+      if (typeof convId === 'string' && convId) { go('messages', { convId }); window.scrollTo({ top: 0, behavior: 'auto' }) }
     }
     const onEvent = (e: Event) => open((e as CustomEvent<{ convId?: string }>).detail?.convId)
     const onView = (e: Event) => {
-      if ((e as CustomEvent<{ view?: string }>).detail?.view === 'notifications') { setNav({ view: 'notifications' }); window.scrollTo({ top: 0, behavior: 'auto' }) }
+      if ((e as CustomEvent<{ view?: string }>).detail?.view === 'notifications') { go('notifications'); window.scrollTo({ top: 0, behavior: 'auto' }) }
     }
     window.addEventListener(OPEN_VIEW_EVENT, onView)
     // A request card's Pay button opens the Pay screen with the recipient, amount and note filled in.
     const onPay = (e: Event) => {
       const extra = (e as CustomEvent<{ extra?: Record<string, string> }>).detail?.extra
-      if (extra?.recipient) { setNav({ view: 'pay', extra }); window.scrollTo({ top: 0, behavior: 'auto' }) }
+      if (extra?.recipient) { go('pay', extra); window.scrollTo({ top: 0, behavior: 'auto' }) }
     }
     window.addEventListener(OPEN_PAY_EVENT, onPay)
     const onProfile = (e: Event) => {
@@ -154,7 +129,7 @@ export default function App() {
       if (!who) return
       // Your own picture opens your own profile.
       const mine = !!addressRef.current && who.toLowerCase() === addressRef.current.toLowerCase()
-      setNav(mine ? { view: 'profile' } : { view: 'profile', extra: { address: who } })
+      go('profile', mine ? undefined : { address: who })
       window.scrollTo({ top: 0, behavior: 'auto' })
     }
     window.addEventListener(OPEN_PROFILE_EVENT, onProfile)
@@ -168,10 +143,10 @@ export default function App() {
       window.removeEventListener(OPEN_PROFILE_EVENT, onProfile)
       navigator.serviceWorker?.removeEventListener('message', onWorker)
     }
-  }, [])
+  }, [go])
 
   function navigate(view: NavView, extra?: Record<string, string>) {
-    setNav({ view, extra })
+    go(view, extra)
     // Jump to the top at once: a smooth scroll makes every tap feel slow.
     if (typeof window !== 'undefined') {
       window.scrollTo({ top: 0, behavior: 'auto' })
