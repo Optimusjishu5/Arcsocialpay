@@ -84,44 +84,49 @@ async function quoteUniswapProvider(r: SwapQuoteRequest): Promise<SwapQuote> {
 
 // ── KyberSwap aggregator ────────────────────────────────────────────────────
 
-const KYBER_BASE = 'https://aggregator-api.kyberswap.com/arc/api/v1'
-const KYBER_CLIENT = 'arcsocialpay'
 /** KyberSwap's MetaAggregationRouterV2. A response that points anywhere else is refused. */
 export const KYBER_ROUTER: Address = '0x6131B5fae19EA4f9D964eAc0408E4408b66337b5'
 
-interface KyberEnvelope<T> { code: number; message?: string; data: T }
+// Calls go through our own server (/api/kyber), which adds the API key and the x-client-id. No key lives in the browser.
 interface KyberRouteSummary {
   amountIn: string; amountInUsd?: string; amountOut: string; amountOutUsd?: string; gasUsd?: string
   route?: { exchange?: string }[][]
 }
 
+async function callKyber<T>(body: Record<string, unknown>): Promise<T> {
+  const res = await fetch('/api/kyber', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+  const json = (await res.json().catch(() => ({}))) as T & { error?: { code?: string; message?: string } }
+  if (res.status === 429) throw new Error('KyberSwap is busy right now. Wait a few seconds and try again.')
+  if (!res.ok) {
+    if (json.error?.code === 'NO_ROUTE') throw new Error('KyberSwap found no route for this pair and amount.')
+    throw new Error(json.error?.message ?? `KyberSwap request failed (${res.status})`)
+  }
+  return json
+}
+
 async function quoteKyber(r: SwapQuoteRequest): Promise<SwapQuote> {
-  const headers = { 'x-client-id': KYBER_CLIENT }
-  const qs = new URLSearchParams({ tokenIn: r.tokenIn.address, tokenOut: r.tokenOut.address, amountIn: r.amountIn.toString(), gasInclude: 'true' })
-  const routes = await getJson<KyberEnvelope<{ routeSummary: KyberRouteSummary; routerAddress: string }>>(`${KYBER_BASE}/routes?${qs}`, { headers })
-  if (routes.code !== 0 || !routes.data?.routeSummary) throw new Error(routes.message || 'KyberSwap found no route for this pair.')
-  if (routes.data.routerAddress.toLowerCase() !== KYBER_ROUTER.toLowerCase()) throw new Error('KyberSwap returned an unexpected router. Swap cancelled for your safety.')
+  const routes = await callKyber<{ routeSummary: KyberRouteSummary; routerAddress: string }>({
+    action: 'routes', tokenIn: r.tokenIn.address, tokenOut: r.tokenOut.address, amountIn: r.amountIn.toString(),
+  })
+  if (!routes.routeSummary) throw new Error('KyberSwap found no route for this pair and amount.')
+  if (routes.routerAddress?.toLowerCase() !== KYBER_ROUTER.toLowerCase()) throw new Error('KyberSwap returned an unexpected router. Swap cancelled for your safety.')
 
   const deadline = Math.floor(Date.now() / 1000) + DEADLINE_SECONDS
-  const built = await getJson<KyberEnvelope<{ amountOut: string; data: string; routerAddress: string; transactionValue?: string; gasUsd?: string }>>(`${KYBER_BASE}/route/build`, {
-    method: 'POST',
-    headers: { ...headers, 'content-type': 'application/json' },
-    body: JSON.stringify({
-      routeSummary: routes.data.routeSummary, sender: r.user, recipient: r.user,
-      slippageTolerance: r.slippageBps, deadline, source: KYBER_CLIENT,
-    }),
+  // routeSummary is sent back exactly as it came in: the build call needs it unmodified.
+  const built = await callKyber<{ amountOut: string; data: string; routerAddress: string; transactionValue?: string; gasUsd?: string }>({
+    action: 'build', routeSummary: routes.routeSummary, sender: r.user, recipient: r.user, slippageBps: r.slippageBps, deadline,
   })
-  if (built.code !== 0 || !built.data?.data) throw new Error(built.message || 'KyberSwap could not build this swap.')
+  if (!built.data) throw new Error('KyberSwap could not build this swap.')
 
-  const amountOut = bi(built.data.amountOut)
-  const venues = [...new Set((routes.data.routeSummary.route ?? []).flat().map((s) => s.exchange).filter(Boolean))] as string[]
+  const amountOut = bi(built.amountOut)
+  const venues = [...new Set((routes.routeSummary.route ?? []).flat().map((s) => s.exchange).filter(Boolean))] as string[]
   return {
     provider: 'kyber', amountIn: r.amountIn, amountOut, minOut: (amountOut * BigInt(10_000 - r.slippageBps)) / 10_000n,
-    spender: built.data.routerAddress as Address,
-    tx: { to: built.data.routerAddress as Address, data: built.data.data as Hex, value: bi(built.data.transactionValue) },
+    spender: built.routerAddress as Address,
+    tx: { to: built.routerAddress as Address, data: built.data as Hex, value: bi(built.transactionValue) },
     details: [
       ...(venues.length ? [{ label: 'Route', value: venues.slice(0, 3).join(', ') }] : []),
-      { label: 'Network fee (est.)', value: usd(built.data.gasUsd ?? routes.data.routeSummary.gasUsd) },
+      { label: 'Network fee (est.)', value: usd(built.gasUsd ?? routes.routeSummary.gasUsd) },
       { label: 'Expires', value: '20 minutes after you confirm' },
     ],
     fetchedAt: Date.now(),

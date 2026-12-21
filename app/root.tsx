@@ -8,7 +8,6 @@ import App from '@/App'
 // balance read, the first live update and the first price request.
 const WARM_HOSTS: { href: string; rel: 'preconnect' | 'dns-prefetch' }[] = [
   { href: 'https://rpc.mainnet.arc.io', rel: 'preconnect' },
-  { href: 'https://aggregator-api.kyberswap.com', rel: 'dns-prefetch' },
   { href: 'https://li.quest', rel: 'dns-prefetch' },
   { href: 'https://app.across.to', rel: 'dns-prefetch' },
   { href: 'https://api.relay.link', rel: 'dns-prefetch' },
