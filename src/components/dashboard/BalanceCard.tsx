@@ -1,11 +1,14 @@
 'use client'
 
+import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { Check, Copy, RefreshCw, Wifi } from 'lucide-react'
-import { TokenUSDC } from '@web3icons/react'
 import { Button } from '../ui/Button'
 import { NetworkBadge } from '../ui/NetworkBadge'
 import { formatAddress } from '../../utils/format'
+import { TokenPill, type MenuBalance } from './TokenPill'
+import { useArcTokenBalances } from '../../hooks/useArcTokenBalances'
+import { balanceToken, formatBalance, readTokenChoice, saveTokenChoice, type BalanceTokenSymbol } from '../../lib/balanceTokens'
 
 interface Props {
   address: string
@@ -23,8 +26,37 @@ interface Props {
   onSwitch: () => void
 }
 
-/** Debit-card style hero: live USDC balance, wallet address and network. */
+/** Debit-card style hero: live balance of the chosen token (USDC unless the device picked another), wallet address and network. */
 export function BalanceCard({ address, display, loading, unavailable = false, stale = false, copied, isArcChain, isSwitching, onCopy, onRefresh, onSwitch }: Props) {
+  // USDC for everyone until this device picks another token by hand.
+  const [selected, setSelected] = useState<BalanceTokenSymbol>(() => readTokenChoice())
+  const [menuOpen, setMenuOpen] = useState(false)
+  // EURC and cirBTC are only read once the picker opens or one of them is selected.
+  const others = useArcTokenBalances(address as `0x${string}`, menuOpen || selected !== 'USDC')
+
+  const token = balanceToken(selected)
+  const isUsdc = selected === 'USDC'
+  const read = isUsdc ? undefined : others.reads[selected]
+
+  const menuBalances = Object.fromEntries((['USDC', 'EURC', 'cirBTC'] as const).map((sym): [BalanceTokenSymbol, MenuBalance] => {
+    if (sym === 'USDC') return [sym, loading ? { text: '', state: 'loading' } : unavailable ? { text: '--', state: 'error' } : { text: display, state: 'ok' }]
+    const r = others.reads[sym]
+    if (r?.status === 'ok' && r.raw !== undefined) return [sym, { text: formatBalance(r.raw, balanceToken(sym)), state: 'ok' }]
+    if (r?.status === 'error') return [sym, { text: '--', state: 'error' }]
+    return [sym, { text: '', state: 'loading' }]
+  })) as Record<BalanceTokenSymbol, MenuBalance>
+
+  // What the big number shows. A failed read is "--", never a made-up 0.
+  const shownLoading = isUsdc ? loading : !read || read.status === 'loading' || read.status === 'idle'
+  const shownFailed = isUsdc ? unavailable : read?.status === 'error'
+  const shownText = isUsdc ? display : read?.status === 'ok' && read.raw !== undefined ? formatBalance(read.raw, token) : '--'
+  const retry = isUsdc ? onRefresh : others.refetch
+
+  function choose(sym: BalanceTokenSymbol) {
+    setSelected(sym)
+    saveTokenChoice(sym)
+  }
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 18, scale: 0.98 }}
@@ -67,22 +99,24 @@ export function BalanceCard({ address, display, loading, unavailable = false, st
           Available balance
         </p>
         <div className="flex items-center gap-3">
-          {loading ? (
+          {shownLoading ? (
             <div className="h-11 w-44 rounded-xl animate-pulse" style={{ background: 'rgba(255,255,255,0.18)' }} />
           ) : (
-            <span className="display font-bold tabnum" style={{ fontSize: '2.75rem', lineHeight: 1, letterSpacing: '-0.04em', textShadow: '0 2px 18px rgba(0,0,0,0.25)' }}>
-              {unavailable ? '--' : display}
+            <span className="display font-bold tabnum" style={{ fontSize: token.maxFraction > 2 ? '2.25rem' : '2.75rem', lineHeight: 1, letterSpacing: '-0.04em', textShadow: '0 2px 18px rgba(0,0,0,0.25)' }}>
+              {shownFailed ? '--' : shownText}
             </span>
           )}
-          <span className="inline-flex items-center gap-1.5 h-8 pl-1.5 pr-2.5 rounded-full text-sm font-semibold"
-            style={{ background: 'rgba(255,255,255,0.16)', border: '1px solid rgba(255,255,255,0.22)' }}>
-            <TokenUSDC variant="branded" size={20} />
-            USDC
-          </span>
+          <TokenPill selected={selected} balances={menuBalances} onSelect={choose} onOpenChange={setMenuOpen} />
         </div>
-        {(unavailable || stale) && (
-          <p className="mt-2 text-xs" style={{ color: 'rgba(255,255,255,0.72)' }} aria-live="polite">
-            {unavailable ? 'Could not read your balance. Retrying...' : 'Last known balance, updating...'}
+        {(shownFailed || (isUsdc && stale)) && (
+          <p className="mt-2 text-xs flex items-center gap-2" style={{ color: 'rgba(255,255,255,0.72)' }} aria-live="polite">
+            {shownFailed ? `Could not read your ${token.symbol} balance.` : 'Last known balance, updating...'}
+            {shownFailed && (
+              <button type="button" onClick={retry}
+                className="underline underline-offset-2 font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 rounded">
+                Retry
+              </button>
+            )}
           </p>
         )}
       </div>
@@ -95,10 +129,10 @@ export function BalanceCard({ address, display, loading, unavailable = false, st
           {formatAddress(address)}
           {copied ? <Check size={13} /> : <Copy size={13} />}
         </button>
-        <button onClick={onRefresh}
+        <button onClick={isUsdc ? onRefresh : others.refetch}
           className="w-9 h-9 rounded-full flex items-center justify-center transition-colors hover:bg-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
           style={{ background: 'rgba(255,255,255,0.14)', border: '1px solid rgba(255,255,255,0.2)' }}
-          title="Refresh balance" aria-label="Refresh balance">
+          title={`Refresh ${token.symbol} balance`} aria-label={`Refresh ${token.symbol} balance`}>
           <RefreshCw size={14} />
         </button>
       </div>
