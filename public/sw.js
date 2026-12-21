@@ -12,7 +12,7 @@ self.addEventListener('notificationclick', (event) => {
       await open.focus()
       open.postMessage({ type: 'socialpay:open-chat', convId })
     } else {
-      await self.clients.openWindow('/app')
+      await self.clients.openWindow('/home')
     }
   })())
 })

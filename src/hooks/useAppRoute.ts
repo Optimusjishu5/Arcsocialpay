@@ -16,7 +16,7 @@ export function useAppRoute(): { route: RouteState; navigate: (view: NavView, ex
   const key = useSyncExternalStore(
     (cb) => get().subscribe(cb),
     () => get().getKey(),
-    () => '/app',
+    () => '/home',
   )
   const route = useMemo(() => get().parseKey(key), [key])
   useEffect(() => { get().normalize() }, [])

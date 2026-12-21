@@ -1,13 +1,13 @@
 // The address of every screen in the app. Pure functions: no browser access, so they are easy to test.
 //
-//   /app            Home                /app/messages   Messages (?c=<conversation>)
-//   /app/pay        Pay                 /app/explore    Explore
-//   /app/send       Pay, Send mode      /app/alerts     Notifications
-//   /app/receive    Pay, Receive mode   /app/profile    Your profile (?a=<address> for someone else)
-//   /app/swap       Swap                /app/analytics  Analytics
-//   /app/bridge     Bridge              /app/settings   Settings
-//   /app/activity   Activity
+//   /home       Home                /messages   Messages (?c=<conversation>)
+//   /pay        Pay (?mode=send|receive|request|split|batch|schedule)
+//   /swap       Swap                /explore    Explore
+//   /bridge     Bridge              /alerts     Notifications
+//   /activity   Activity            /profile    Your profile (?a=<address> for someone else)
+//   /analytics  Analytics           /settings   Settings
 //
+// "/" is the landing page. The old /app/... addresses are redirected by the server (see next.config.mjs).
 // Everything a screen needs is in the address itself, so a refresh or a shared link opens the same thing.
 
 import { isAddress } from 'viem'
@@ -21,11 +21,10 @@ export interface RouteState {
   extra?: Record<string, string>
 }
 
-export const APP_BASE = '/app'
 export { APP_SEGMENTS, segmentOf } from './appRouteNames'
 
 const VIEW_TO_SEGMENT: Record<NavView, string> = {
-  home: '',
+  home: 'home',
   pay: 'pay',
   swap: 'swap',
   bridge: 'bridge',
@@ -42,9 +41,9 @@ const PAY_MODES = new Set(['send', 'batch', 'request', 'split', 'schedule', 'rec
 const CONV_ID = /^[\w:.-]{1,128}$/
 
 /** Reads a request-style link (?pay=0x...&amount=...) the same way payment links always were, validating each part. */
-function payExtra(path: string | null, params: URLSearchParams): Record<string, string> | undefined {
+function payExtra(params: URLSearchParams): Record<string, string> | undefined {
   const extra: Record<string, string> = {}
-  const mode = path === 'send' || path === 'receive' ? path : (params.get('mode') ?? '')
+  const mode = params.get('mode') ?? ''
   if (PAY_MODES.has(mode)) extra.mode = mode
   const recipient = (params.get('pay') ?? '').trim()
   if (recipient && isAddress(recipient)) {
@@ -62,20 +61,19 @@ function payExtra(path: string | null, params: URLSearchParams): Record<string, 
 }
 
 /**
- * The screen for an address, or null when it is not one of ours (the app then goes back to /app).
- * '/' is only valid with a payment link (/?pay=0x...), which opens Pay as it always did.
+ * The screen for an address, or null when it is not one of ours.
+ * '/' is only valid with a payment link (/?pay=0x...), which opens Pay as it always did; it is otherwise the landing page.
  */
 export function parseRoute(pathname: string, search = ''): RouteState | null {
   const params = new URLSearchParams(search)
   if (pathname === '/' || pathname === '') {
-    const extra = params.has('pay') ? payExtra(null, params) : undefined
-    return extra?.recipient ? { view: 'pay', extra } : { view: 'home' }
+    const extra = params.has('pay') ? payExtra(params) : undefined
+    return extra?.recipient ? { view: 'pay', extra } : null
   }
   const seg = segmentOf(pathname)
   if (seg === null) return null
-  if (seg === '') return { view: 'home' }
   const view = SEGMENT_TO_VIEW[seg]
-  if (view === 'pay') return { view: 'pay', extra: payExtra(seg, params) }
+  if (view === 'pay') return { view: 'pay', extra: payExtra(params) }
   if (view === 'messages') {
     const c = params.get('c') ?? ''
     return CONV_ID.test(c) ? { view, extra: { convId: c } } : { view }
@@ -90,26 +88,25 @@ export function parseRoute(pathname: string, search = ''): RouteState | null {
 /** The address for a screen, with what it needs in the query. The reverse of parseRoute. */
 export function buildUrl(state: RouteState): string {
   const { view, extra } = state
-  const seg = VIEW_TO_SEGMENT[view] ?? ''
+  const seg = VIEW_TO_SEGMENT[view] ?? 'home'
   const q = new URLSearchParams()
 
   if (view === 'pay') {
     const mode = extra?.mode && PAY_MODES.has(extra.mode) ? extra.mode : undefined
-    const path = mode === 'send' ? 'send' : mode === 'receive' ? 'receive' : 'pay'
-    if (path === 'pay' && mode) q.set('mode', mode)
+    if (mode) q.set('mode', mode)
     if (extra?.recipient && isAddress(extra.recipient)) q.set('pay', extra.recipient)
     if (extra?.amount && isValidUsdcAmount(extra.amount)) q.set('amount', extra.amount)
     if (extra?.memo) q.set('memo', extra.memo.slice(0, MAX_MEMO_LENGTH))
     const ms = Number(extra?.exp)
     if (Number.isFinite(ms) && ms > 0) q.set('exp', String(Math.floor(ms / 1000)))
     if (extra?.via === 'split') q.set('via', 'split')
-    const s = q.toString()
-    return `${APP_BASE}/${path}${s ? `?${s}` : ''}`
+  } else if (view === 'messages' && extra?.convId && CONV_ID.test(extra.convId)) {
+    q.set('c', extra.convId)
+  } else if (view === 'profile' && extra?.address && isAddress(extra.address)) {
+    q.set('a', extra.address)
   }
-  if (view === 'messages' && extra?.convId && CONV_ID.test(extra.convId)) q.set('c', extra.convId)
-  if (view === 'profile' && extra?.address && isAddress(extra.address)) q.set('a', extra.address)
   const s = q.toString()
-  return `${APP_BASE}${seg ? `/${seg}` : ''}${s ? `?${s}` : ''}`
+  return `/${seg}${s ? `?${s}` : ''}`
 }
 
 /** Two states that open the same thing (used to avoid pushing the same address twice). */

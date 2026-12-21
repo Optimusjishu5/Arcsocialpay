@@ -14,7 +14,7 @@ export const MAIL_URL = CONTACT_EMAIL ? `mailto:${CONTACT_EMAIL}` : ''
 export const CIRCLE_PARTNER_URL = 'https://partners.circle.com/partner/socialpay'
 export const GITHUB_ISSUES_URL = `${GITHUB_URL}/issues`
 export const GITHUB_CONTRACT_URL = `${GITHUB_URL}/blob/main/contracts/ArcSocialPay.sol`
-export const APP_URL = '/app'
+export const APP_URL = '/home'
 export const DOCS_URL = '/docs'
 
 export const EXPLORER_URL = 'https://explorer.arc.io'

@@ -55,7 +55,7 @@ function ViewSkeleton() {
 export default function App() {
   const { theme } = useTheme()
   const { address, isConnected } = useArcAccount()
-  // The open screen comes from the address bar (/app/swap, /app/pay?... and so on), so a refresh, a shared
+  // The open screen comes from the address bar (/swap, /pay?... and so on), so a refresh, a shared
   // link and the Back and Forward buttons all work, and changing screens never reloads the page.
   const { route: nav, navigate: go } = useAppRoute()
 

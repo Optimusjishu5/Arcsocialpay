@@ -47,13 +47,15 @@ export function createRouter(win: RouterWindow) {
     },
     /**
      * Tidies the bar on arrival, without adding a history entry:
-     * an unknown /app/... address goes to /app, and an old payment link (/?pay=...) becomes /app/pay?pay=...
+     * an old payment link (/?pay=...) becomes /pay?mode=send&pay=..., so a refresh keeps the request.
+     * (Old /app/... addresses are redirected by the server before the app opens.)
      */
     normalize(): void {
       const { pathname, search } = win.location
+      if (pathname !== '/' && pathname !== '') return
       const route = parseRoute(pathname, search)
-      const target = route ? buildUrl(route) : buildUrl(HOME)
-      if (pathname === '/' && !(route && route.view === 'pay')) return // the landing page's own address
+      if (!route || route.view !== 'pay') return // "/" is the landing page's own address
+      const target = buildUrl(route)
       if (target !== current()) { win.history.replaceState(null, '', target); notify() }
     },
   }

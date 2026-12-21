@@ -5,6 +5,18 @@ const nextConfig = {
   experimental: {
     optimizePackageImports: ['lucide-react', 'framer-motion', '@web3icons/react', 'viem', 'wagmi'],
   },
+  // The app used to live under /app. Old links and bookmarks go to the new top-level addresses for good (308),
+  // and any query string (?pay=..., ?c=...) is carried along.
+  async redirects() {
+    const screens = 'home|pay|swap|bridge|activity|messages|explore|alerts|profile|analytics|settings'
+    return [
+      { source: '/app', destination: '/home', permanent: true },
+      { source: '/app/send', destination: '/pay?mode=send', permanent: true },
+      { source: '/app/receive', destination: '/pay?mode=receive', permanent: true },
+      { source: `/app/:screen(${screens})`, destination: '/:screen', permanent: true },
+      { source: '/app/:rest*', destination: '/home', permanent: true },
+    ]
+  },
   // Logos, chain and token icons rarely change: keep them in the browser for a day and refresh quietly after.
   async headers() {
     const cache = [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }]
