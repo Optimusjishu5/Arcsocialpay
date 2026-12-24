@@ -14,7 +14,7 @@ describe('Integrations section', () => {
     expect(text).toContain('Integrations')
     expect(text).toContain('Built on Circle and Arc,')
     expect(text).toContain('open to the best routes')
-    expect(text).toContain('Each integration below is used in the app today. Third-party services are labelled as such. Mentioning a service does not imply a partnership.')
+    expect(text).toContain('Each integration below is used in the app today.')
   })
   test('the second headline line carries the gradient', () => {
     expect(html).toMatch(/int-grad-text">open to the best routes</)

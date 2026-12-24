@@ -31,14 +31,13 @@ function Row({ hidden }: { hidden?: boolean }) {
 
 export function Marquee() {
   return (
-    <section aria-label="Services SocialPay works with" className="mx-auto max-w-6xl px-4 pb-6 pt-8 sm:px-6">
+    <section aria-label="Services SocialPay works with" className="mx-auto max-w-6xl px-4 pb-2 pt-8 sm:px-6">
       <div className="lp-marquee">
         <div className="lp-marquee-track">
           <Row />
           <Row hidden />
         </div>
       </div>
-      <p className="int-muted mt-4 text-center text-sm">Third-party services are labelled as such. Mentioning a service does not imply a partnership.</p>
     </section>
   )
 }

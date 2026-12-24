@@ -40,7 +40,7 @@ export function Integrations() {
             <br />
             <span className="int-grad-text">open to the best routes</span>
           </h2>
-          <p className="int-muted mt-4 max-w-2xl text-pretty leading-relaxed">Each integration below is used in the app today. Third-party services are labelled as such. Mentioning a service does not imply a partnership.</p>
+          <p className="int-muted mt-4 max-w-2xl text-pretty leading-relaxed">Each integration below is used in the app today.</p>
         </div>
         <ul className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {INTEGRATIONS.map((i, n) => (
