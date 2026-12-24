@@ -2,10 +2,10 @@
 import { afterEach, beforeAll, describe, expect, test } from 'bun:test'
 
 const ME = '0x180D51df0C75495303095DF858874fCCBe487c61'
-const SECRET_KEY = 'sk-test-this-must-never-appear-in-a-response-0123456789'
+const SECRET_KEY = 'AIzaSyTestThisMustNeverAppearInAResponse0123456'
 
 process.env.CHAT_SESSION_SECRET = 'unit-test-session-secret-1234567890'
-delete process.env.OPENAI_API_KEY
+delete process.env.GEMINI_API_KEY
 
 let route: typeof import('../../app/api/ai/route')
 let mintSession: typeof import('../../lib/session').mintSession
@@ -15,7 +15,7 @@ beforeAll(async () => {
   mintSession = (await import('../../lib/session')).mintSession
 })
 
-afterEach(() => { delete process.env.OPENAI_API_KEY })
+afterEach(() => { delete process.env.GEMINI_API_KEY })
 
 const post = (body: unknown, token?: string) =>
   route.POST(new Request('http://localhost/api/ai', {
@@ -39,7 +39,7 @@ describe('POST /api/ai', () => {
     expect(((await res.json()) as { error: { code: string } }).error.code).toBe('not_configured')
   })
   test('a bad body is refused before any model call', async () => {
-    process.env.OPENAI_API_KEY = SECRET_KEY
+    process.env.GEMINI_API_KEY = SECRET_KEY
     const s = mintSession(ME)!
     const res = await post({ messages: [] }, s.token)
     expect(res.status).toBe(400)
@@ -47,7 +47,7 @@ describe('POST /api/ai', () => {
     expect(text).not.toContain(SECRET_KEY)
   })
   test('a private key in the message is refused and never echoed', async () => {
-    process.env.OPENAI_API_KEY = SECRET_KEY
+    process.env.GEMINI_API_KEY = SECRET_KEY
     const s = mintSession(ME)!
     const key = '0x' + 'cd'.repeat(32)
     const res = await post({ messages: [{ role: 'user', content: key }] }, s.token)
@@ -57,7 +57,7 @@ describe('POST /api/ai', () => {
     expect(text).not.toContain(SECRET_KEY)
   })
   test('the availability check never reveals the key', async () => {
-    process.env.OPENAI_API_KEY = SECRET_KEY
+    process.env.GEMINI_API_KEY = SECRET_KEY
     const text = await route.GET().text()
     expect(text).not.toContain(SECRET_KEY)
     expect(JSON.parse(text)).toEqual({ available: true })

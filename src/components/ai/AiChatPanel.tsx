@@ -105,7 +105,7 @@ function WalletChat({ address, compact }: { address: `0x${string}`; compact: boo
 
   // ── gates ──
   if (availability === 'off') {
-    return <Gate title="SocialPay AI is not switched on yet" text="The server needs an OpenAI key and wallet sign-in set up before the assistant can answer." />
+    return <Gate title="SocialPay AI is not switched on yet" text="The server needs an AI key and wallet sign-in set up before the assistant can answer." />
   }
   if (!session) {
     return (

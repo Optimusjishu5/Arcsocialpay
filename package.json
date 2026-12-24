@@ -23,11 +23,11 @@
   "dependencies": {
     "@circle-fin/adapter-viem-v2": "^1.20.7",
     "@circle-fin/app-kit": "^1.24.2",
+    "@google/genai": "^3.12.0",
     "@libsql/client": "^0.15.15",
     "@mysten/dapp-kit-core": "^2.0.6",
     "@mysten/dapp-kit-react": "^3.0.6",
     "@mysten/sui": "^3.2.0",
-    "@openai/agents": "^0.25.0",
     "@openzeppelin/contracts": "5.1.0",
     "@solana/kit": "^8.7.0",
     "@tanstack/react-query": "^5.108.9",

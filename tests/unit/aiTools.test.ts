@@ -1,7 +1,6 @@
 // SocialPay AI tools and request limits. The action tool only ever records a proposal; it cannot send money.
 import { describe, expect, test } from 'bun:test'
-import { RunContext } from '@openai/agents'
-import { prepareSend, getBalance, AI_TOOLS, type AiContext } from '../../src/server/ai/tools'
+import { prepareSend, getBalance, AI_TOOLS, runTool, type AiContext, type AiTool } from '../../src/server/ai/tools'
 import { INSTRUCTIONS } from '../../src/server/ai/agent'
 import { MAX_CHARS, MAX_TURNS, parseChatBody } from '../../src/server/ai/request'
 
@@ -9,9 +8,9 @@ const ME = '0x180D51df0C75495303095DF858874fCCBe487c61' as const
 const BOB = '0xff69c7Bcd38cA45D804c285b551C4988fB74463f'
 
 function ctx(): AiContext { return { address: ME, proposals: [] } }
-async function call(tool: typeof prepareSend, c: AiContext, args: unknown) {
-  const out = await tool.invoke(new RunContext(c), JSON.stringify(args))
-  return JSON.parse(String(out)) as Record<string, unknown>
+async function call(tool: AiTool, c: AiContext, args: unknown) {
+  const out = await runTool(tool.name, args, c)
+  return JSON.parse(out) as Record<string, unknown>
 }
 
 describe('prepare_send', () => {
@@ -54,7 +53,7 @@ describe('prepare_send', () => {
     expect(c.proposals.length).toBe(3)
   })
   test('the model cannot choose who is sending: the wallet comes only from the session context', () => {
-    const shape = JSON.stringify((prepareSend as unknown as { parameters: unknown }).parameters)
+    const shape = JSON.stringify(prepareSend.declaration.parameters)
     expect(shape).not.toContain('sender')
     expect(shape).not.toContain('from')
   })
@@ -63,10 +62,10 @@ describe('prepare_send', () => {
 describe('tools expose no way to move money or read other wallets', () => {
   test('only a balance read and a prepare tool exist, and the balance read takes no input', () => {
     expect(AI_TOOLS.map((t) => t.name).sort()).toEqual(['get_balance', 'prepare_send'])
-    expect(JSON.stringify((getBalance as unknown as { parameters: unknown }).parameters)).not.toContain('address')
+    expect(JSON.stringify(getBalance.declaration.parameters)).not.toContain('address')
   })
   test('the balance tool refuses without a signed-in wallet', async () => {
-    const out = await getBalance.invoke(new RunContext(undefined as unknown as AiContext), '{}')
+    const out = await getBalance.execute({}, undefined as unknown as AiContext)
     expect(JSON.parse(String(out)).status).toBe('error')
   })
 })
