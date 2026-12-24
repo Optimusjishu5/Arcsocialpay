@@ -12,8 +12,7 @@ import { BalanceCard } from './dashboard/BalanceCard'
 import { LandingHero } from './dashboard/LandingHero'
 import { RecentActivity } from './dashboard/RecentActivity'
 import { Typewriter } from './dashboard/Typewriter'
-import { ActionTile, EmptyRow, Section, StatCard } from './dashboard/ui'
-import { CATEGORY_META, countByFilter } from './activity/entries'
+import { ActionTile, EmptyRow, Section } from './dashboard/ui'
 import { formatAddress, formatTimestamp } from '../utils/format'
 import { copyText } from '../utils/copy'
 import type { NavView } from '../types/index'
@@ -38,7 +37,6 @@ export function Dashboard({ onNavigate }: Props) {
   useUsdcTransferWatcher(address, () => { void refetch() })
 
   // Counts per type, from the same list the Activity screen shows.
-  const counts = useMemo(() => countByFilter(entries), [entries])
   const recentConvs = useMemo(() => filterConversationsForAddress(conversations, address).slice(0, 3), [conversations, address])
   // Newest first, whatever order the list was merged in (own posts, other devices, the server).
   const recentPosts = useMemo(() => [...posts].sort((a, b) => b.createdAt - a.createdAt).slice(0, 3), [posts])
@@ -87,15 +85,6 @@ export function Dashboard({ onNavigate }: Props) {
           <ActionTile icon={ArrowLeftRight} tone="violet" label="Swap" onClick={() => onNavigate('swap')} />
           <ActionTile icon={Waypoints} tone="amber" label="Bridge" onClick={() => onNavigate('bridge')} />
         </motion.div>
-
-        {entries.length > 0 && (
-          <motion.div variants={item} className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <StatCard icon={CATEGORY_META.send.icon} tone={CATEGORY_META.send.tone} label={CATEGORY_META.send.label} value={counts.send.toLocaleString('en-US')} />
-            <StatCard icon={CATEGORY_META.receive.icon} tone={CATEGORY_META.receive.tone} label={CATEGORY_META.receive.label} value={counts.receive.toLocaleString('en-US')} />
-            <StatCard icon={CATEGORY_META.swap.icon} tone={CATEGORY_META.swap.tone} label={CATEGORY_META.swap.label} value={counts.swap.toLocaleString('en-US')} />
-            <StatCard icon={CATEGORY_META.bridge.icon} tone={CATEGORY_META.bridge.tone} label={CATEGORY_META.bridge.label} value={counts.bridge.toLocaleString('en-US')} />
-          </motion.div>
-        )}
 
         <motion.div variants={item}>
           <RecentActivity
