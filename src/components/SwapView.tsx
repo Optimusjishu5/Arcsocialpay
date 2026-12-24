@@ -6,6 +6,7 @@ import { BestPriceView } from './swap/BestPriceView'
 import { AnyTokenView } from './swap/AnyTokenView'
 import { CircleSwap } from './swap/CircleSwap'
 import { toneVars } from './dashboard/ui'
+import { PageHeader } from './ui/PageHeader'
 import { useAchswapAvailable } from '../hooks/useAchswapAvailable'
 
 type Mode = 'best' | 'any' | 'circle'
@@ -24,6 +25,7 @@ export function SwapView() {
 
   return (
     <div className="tone-scope max-w-lg mx-auto px-4 pt-4 pb-8 space-y-4" style={toneVars('indigo')}>
+      <PageHeader title="Swap" />
       <div
         role="tablist"
         aria-label="Swap mode"

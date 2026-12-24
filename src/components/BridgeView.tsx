@@ -6,6 +6,7 @@ import { CctpBridge } from './bridge/CctpBridge'
 import { RouteBridge } from './bridge/RouteBridge'
 import { LogoTile } from './ui/LogoTile'
 import { toneVars } from './dashboard/ui'
+import { PageHeader } from './ui/PageHeader'
 
 type TabId = 'routes' | 'circle'
 
@@ -28,6 +29,7 @@ export function BridgeView() {
   const [tab, setTab] = useState<TabId>('routes')
   return (
     <div className="tone-scope max-w-lg mx-auto px-4 pt-4 pb-8 space-y-4" style={toneVars('indigo')}>
+      <PageHeader title="Bridge" />
       <div
         role="tablist"
         aria-label="Bridge route"
