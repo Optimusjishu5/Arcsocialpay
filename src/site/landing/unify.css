@@ -1,0 +1,86 @@
+/* One visual language for the whole landing page (light mode).
+   The master is the first Payments card: a soft sky-blue gradient fading to white, a thin navy border,
+   28px corners and one soft shadow, with a light-blue illustrated panel inside it. Every card, panel and
+   row below reuses these tokens. Dark mode keeps its own colors and is not touched. */
+
+html:not(.dark) .landing-root {
+  /* Master card */
+  --lp-panel-bg: linear-gradient(180deg, #d9e8f6 0%, #eef5fb 38%, #ffffff 70%);
+  --lp-panel-border: 1px solid rgba(20, 33, 61, 0.12);
+  --lp-radius: 28px;
+  --lp-shadow: 0 24px 50px -36px rgba(20, 33, 61, 0.35);
+  /* Illustrated inner panel (behind a drawing) */
+  --lp-inner-art:
+    radial-gradient(40% 55% at 22% 78%, rgba(255, 255, 255, 0.95), transparent 72%),
+    radial-gradient(40% 50% at 82% 70%, rgba(255, 255, 255, 0.9), transparent 72%),
+    linear-gradient(180deg, #a9cdee 0%, #d4e6f6 100%);
+  /* Inner panel that carries text: the same sky, a little paler so words stay easy to read */
+  --lp-inner-soft:
+    radial-gradient(45% 60% at 18% 100%, rgba(255, 255, 255, 0.9), transparent 72%),
+    radial-gradient(40% 55% at 90% 0%, rgba(255, 255, 255, 0.7), transparent 72%),
+    linear-gradient(180deg, #d3e5f5 0%, #eaf3fa 100%);
+}
+
+/* ── Outer cards and panels: the master look ───────────────── */
+html:not(.dark) .landing-root .lp-card,
+html:not(.dark) .landing-root .int-panel,
+html:not(.dark) .landing-root .sec-card,
+html:not(.dark) .landing-root .road-card,
+html:not(.dark) .landing-root .road-card[data-kind='next'],
+html:not(.dark) .landing-root .lpf-card,
+html:not(.dark) .landing-root .lp-cert {
+  background: var(--lp-panel-bg) !important;
+  border: var(--lp-panel-border) !important;
+  border-radius: var(--lp-radius) !important;
+  box-shadow: var(--lp-shadow) !important;
+}
+/* The big panels drop their colored glows so every section sits on the same quiet sky. */
+html:not(.dark) .landing-root .int-panel::before,
+html:not(.dark) .landing-root .sec-card::before,
+html:not(.dark) .landing-root .road-card[data-kind='next']::before { display: none; }
+
+/* ── Inner panels ──────────────────────────────────────────── */
+html:not(.dark) .landing-root .lp-art-box { background: var(--lp-inner-art); border-radius: 22px; }
+html:not(.dark) .landing-root .int-card,
+html:not(.dark) .landing-root .int-card[data-kind='Circle'],
+html:not(.dark) .landing-root .int-card[data-kind='Arc'],
+html:not(.dark) .landing-root .int-card[data-kind='Third party'],
+html:not(.dark) .landing-root .sec-row,
+html:not(.dark) .landing-root .sec-verify,
+html:not(.dark) .landing-root .sec-address,
+html:not(.dark) .landing-root .lp-tabs,
+html:not(.dark) .landing-root .lp-connector {
+  background: var(--lp-inner-soft);
+  border: 1px solid rgba(20, 33, 61, 0.1);
+  border-style: solid;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html:not(.dark) .landing-root .int-card { border-radius: 22px; }
+html:not(.dark) .landing-root .sec-row { border-radius: 22px; }
+html:not(.dark) .landing-root .sec-verify,
+html:not(.dark) .landing-root .sec-address { border-radius: 18px; }
+
+/* Small labels sit on the same pale panel in every section. */
+html:not(.dark) .landing-root .int-tag,
+html:not(.dark) .landing-root .sec-chip,
+html:not(.dark) .landing-root .road-tag,
+html:not(.dark) .landing-root .lpf-arrow {
+  background: rgba(255, 255, 255, 0.75);
+  border: 1px solid rgba(20, 33, 61, 0.1);
+}
+html:not(.dark) .landing-root .int-pill { background: rgba(255, 255, 255, 0.8); border: 1px solid rgba(20, 33, 61, 0.1); }
+
+/* Dividers, numbers and sections: one navy hairline everywhere. */
+html:not(.dark) .landing-root .road-list,
+html:not(.dark) .landing-root .road-item { border-color: rgba(20, 33, 61, 0.1); }
+html:not(.dark) .landing-root .lpf-ground { background: #fff; border-top: 1px solid rgba(20, 33, 61, 0.12); }
+
+/* ── Page background: one canvas, with the same sky bookending the hero and the footer ───────── */
+html:not(.dark) .landing-root .lp-product-glow { background: radial-gradient(60% 60% at 50% 50%, rgba(169, 205, 238, 0.4), transparent 70%); }
+html:not(.dark) .landing-root .lpf-sky { background: linear-gradient(180deg, #fbf6ee 0%, #fbf6ee 30%, #eef5fb 100%); }
+
+/* Hover lifts use the same shadow family everywhere. */
+@media (hover: hover) {
+  html:not(.dark) .landing-root .lpf-card:hover { box-shadow: 0 28px 50px -30px rgba(228, 87, 46, 0.45) !important; }
+}

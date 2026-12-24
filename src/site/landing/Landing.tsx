@@ -11,6 +11,8 @@ import { Roadmap, Security } from './Trust'
 import { CircleCertified } from './CircleCertified'
 import { Hero } from './Hero'
 
+import './unify.css'
+
 /** Marketing homepage. Wrapped in .landing-root so a payment link (/?pay=...) can hide it while the app loads. */
 export function Landing() {
   return (

@@ -85,14 +85,6 @@ html:not(.dark) .lp-product-glow { background: radial-gradient(60% 60% at 50% 50
   padding: 0.5rem 0.75rem; border-radius: 22px;
   background: linear-gradient(180deg, rgba(124, 196, 242, 0.18), rgba(228, 87, 46, 0.05));
 }
-/* Feature cards: pale sky-blue tint, with a cloudy sky behind the illustration. */
-html:not(.dark) .lp-feature { background: linear-gradient(180deg, #d9e8f6 0%, #eef5fb 38%, #ffffff 70%); }
-html:not(.dark) .lp-feature .lp-art-box {
-  background:
-    radial-gradient(40% 55% at 22% 78%, rgba(255, 255, 255, 0.95), transparent 72%),
-    radial-gradient(40% 50% at 82% 70%, rgba(255, 255, 255, 0.9), transparent 72%),
-    linear-gradient(180deg, #a9cdee 0%, #d4e6f6 100%);
-}
 .lp-eyebrow { font-size: 0.78rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--int-muted); }
 .dark .lp-art-box { background: rgba(255, 255, 255, 0.05); }
 .dark .lp-art-box svg { opacity: 0.95; }
