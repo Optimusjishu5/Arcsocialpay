@@ -81,7 +81,7 @@ export const REFERENCE_PAGES: DocPage[] = [
         id: 'tests',
         title: 'Tests',
         blocks: [
-          { t: 'p', text: 'The Foundry suite has 74 tests: unit tests for payments, tips, reverts, pause, ownership, rescue and reentrancy, plus two invariants that run 256 randomised sequences each. The invariants check that the contract never holds USDC and that total USDC is conserved. All passed in the most recent run.' },
+          { t: 'p', text: 'The Foundry suite has 75 tests: unit tests for payments, tips, reverts, pause, ownership, rescue and reentrancy, plus two invariants that run 256 randomised sequences each. The invariants check that the contract never holds USDC and that total USDC is conserved. All passed in the most recent run.' },
           { t: 'code', lang: 'bash', text: 'forge build\nforge test' },
           { t: 'callout', tone: 'info', text: 'Tests are not an audit. See Security Documentation for what has and has not been reviewed.' },
         ],

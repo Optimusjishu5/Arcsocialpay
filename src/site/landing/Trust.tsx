@@ -1,18 +1,23 @@
 import Link from 'next/link'
 import { ArrowUpRight, Check, ShieldCheck } from 'lucide-react'
 import { SHIPPED, NEXT } from '../roadmap'
-import { GITHUB_CONTRACT_URL, OWN_CONTRACTS, explorerAddress } from '../links'
+import { GITHUB_CONTRACT_URL, GITHUB_URL, OWN_CONTRACTS, explorerAddress } from '../links'
 
 const SECURITY_POINTS = [
   'Your funds stay in your wallet. The contract pulls USDC only for the payment you sign and forwards it in the same call.',
   'The ArcSocialPay contract holds no funds, charges no fees, and has no upgrade or self-destruct path.',
   'A reentrancy lock, an owner pause switch and a two-step ownership transfer protect the contract.',
-  'The contract source is public, with a 74-test Foundry suite that includes invariants for USDC conservation.',
+  'The contract source is public, with a 75-test Foundry suite that includes invariants for USDC conservation.',
   'Amounts use exact integer math. Receipts are checked against the Arc node before they count as confirmed.',
   'Private chat data is tied to a wallet signature, never to an address typed into a request.',
 ]
 
-const CONTRACT_CHIPS = ['Holds no funds', 'No fees', '74 Foundry tests']
+const CONTRACT_CHIPS = ['Holds no funds', 'No fees', '75 Foundry tests']
+
+const VERIFICATION_FACTS = [
+  { value: '75/75', label: 'Foundry tests passing' },
+  { value: '100%', label: 'line, branch and function coverage of ArcSocialPay.sol' },
+]
 
 export function Security() {
   const contract = OWN_CONTRACTS[0]
@@ -43,6 +48,19 @@ export function Security() {
           <ul className="mt-5 flex flex-wrap gap-2">
             {CONTRACT_CHIPS.map((c) => <li key={c} className="sec-chip">{c}</li>)}
           </ul>
+          <div className="sec-verify" aria-labelledby="contract-verification-title">
+            <h3 id="contract-verification-title" className="display text-lg font-bold" style={{ color: 'var(--int-ink)' }}>Contract verification</h3>
+            <ul className="sec-verify-list">
+              {VERIFICATION_FACTS.map((f) => (
+                <li key={f.value} className="sec-verify-row">
+                  <span className="sec-verify-value display">{f.value}</span>
+                  <span className="int-muted text-sm leading-snug">{f.label}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="sec-verify-note">Internal verification, not an independent audit</p>
+            <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="sec-link site-focus mt-3 inline-block text-sm font-medium">View the repository on GitHub</a>
+          </div>
           <div className="mt-6 flex flex-wrap gap-3">
             <a href={explorerAddress(contract.address)} target="_blank" rel="noopener noreferrer" className="int-btn site-focus">View on Arc Explorer <ArrowUpRight size={16} aria-hidden /></a>
             <a href={GITHUB_CONTRACT_URL} target="_blank" rel="noopener noreferrer" className="sec-ghost site-focus">Read the source</a>

@@ -512,6 +512,14 @@ html[data-paylink='1'] .landing-root { display: none; }
   border: 1px solid var(--sec-address-border); transition: background 0.15s ease, transform 0.15s ease;
 }
 .sec-ghost:hover { transform: translateY(-1px); background: var(--int-pill-bg); }
+.sec-verify {
+  margin-top: 1.25rem; padding: 1rem 1.1rem; border-radius: 1rem;
+  background: var(--sec-address); border: 1px solid var(--sec-address-border);
+}
+.sec-verify-list { display: grid; gap: 0.6rem; margin-top: 0.75rem; }
+.sec-verify-row { display: flex; align-items: baseline; gap: 0.75rem; min-width: 0; }
+.sec-verify-value { flex: none; min-width: 3.9rem; font-size: 1.15rem; font-weight: 700; color: var(--int-ink); }
+.sec-verify-note { margin-top: 0.85rem; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.01em; color: var(--int-ink); opacity: 0.8; }
 .sec-link { color: var(--int-tag-circle); text-decoration: underline; text-decoration-color: currentColor; text-underline-offset: 5px; }
 
 /* ── Roadmap (landing) ──────────────────────────────────────
