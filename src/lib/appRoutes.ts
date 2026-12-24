@@ -6,6 +6,7 @@
 //   /bridge     Bridge              /alerts     Notifications
 //   /activity   Activity            /profile    Your profile (?a=<address> for someone else)
 //   /analytics  Analytics           /settings   Settings
+//   /ai         SocialPay AI
 //
 // "/" is the landing page. The old /app/... addresses are redirected by the server (see next.config.mjs).
 // Everything a screen needs is in the address itself, so a refresh or a shared link opens the same thing.
@@ -35,6 +36,7 @@ const VIEW_TO_SEGMENT: Record<NavView, string> = {
   profile: 'profile',
   analytics: 'analytics',
   settings: 'settings',
+  ai: 'ai',
 }
 
 const PAY_MODES = new Set(['send', 'batch', 'request', 'split', 'schedule', 'receive'])

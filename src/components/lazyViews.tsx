@@ -18,6 +18,7 @@ const loaders = {
   notifications: () => import('./NotificationsView'),
   profile: () => import('./ProfileView'),
   analytics: () => import('./AnalyticsView'),
+  ai: () => import('./AiView'),
 } as const
 
 export const MessagesView = lazy(() => loaders.messages().then((m) => ({ default: m.MessagesView })))
@@ -29,6 +30,7 @@ export const ActivityView = lazy(() => loaders.activity().then((m) => ({ default
 export const SettingsView = lazy(() => loaders.settings().then((m) => ({ default: m.SettingsView })))
 export const NotificationsView = lazy(() => loaders.notifications().then((m) => ({ default: m.NotificationsView })))
 export const AnalyticsView = lazy(() => loaders.analytics().then((m) => ({ default: m.AnalyticsView })))
+export const AiView = lazy(() => loaders.ai().then((m) => ({ default: m.AiView })))
 export const ProfileView = lazy(() => loaders.profile().then((m) => ({ default: m.ProfileView })))
 
 /** Start downloading one screen (safe to call many times; the browser keeps the result). */
@@ -38,7 +40,7 @@ export function prefetchView(view: NavView): void {
 }
 
 // Most used first, so they are ready earliest.
-const PREFETCH_ORDER: NavView[] = ['pay', 'messages', 'activity', 'explore', 'swap', 'bridge', 'profile', 'notifications', 'settings']
+const PREFETCH_ORDER: NavView[] = ['pay', 'messages', 'activity', 'explore', 'swap', 'bridge', 'profile', 'notifications', 'settings', 'ai']
 
 /** Download every screen one at a time while the browser is idle. Returns a function that stops it. */
 export function prefetchAllViews(): () => void {

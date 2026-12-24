@@ -27,6 +27,7 @@
     "@mysten/dapp-kit-core": "^2.0.6",
     "@mysten/dapp-kit-react": "^3.0.6",
     "@mysten/sui": "^3.2.0",
+    "@openai/agents": "^0.25.0",
     "@openzeppelin/contracts": "5.1.0",
     "@solana/kit": "^8.7.0",
     "@tanstack/react-query": "^5.108.9",
@@ -45,7 +46,8 @@
     "sonner": "^1.7.4",
     "tailwind-merge": "^2.6.2",
     "viem": "^2.58.15",
-    "wagmi": "^2.19.5"
+    "wagmi": "^2.19.5",
+    "zod": "^4"
   },
   "overrides": {
     "viem": "^2.56.3",

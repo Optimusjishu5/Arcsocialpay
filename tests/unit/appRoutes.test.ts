@@ -28,7 +28,7 @@ describe('every screen has its own top-level address', () => {
     }
   })
   test('the server knows exactly these words', () => {
-    expect([...APP_SEGMENTS].sort()).toEqual(['activity', 'alerts', 'analytics', 'bridge', 'explore', 'home', 'messages', 'pay', 'profile', 'settings', 'swap'])
+    expect([...APP_SEGMENTS].sort()).toEqual(['activity', 'ai', 'alerts', 'analytics', 'bridge', 'explore', 'home', 'messages', 'pay', 'profile', 'settings', 'swap'])
   })
 })
 

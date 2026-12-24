@@ -2,7 +2,7 @@ import { prefetchView } from './lazyViews'
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
-  LayoutDashboard, MessageSquare, DollarSign, Compass, Bell, User, Moon, Sun, Activity, Settings, ArrowLeftRight, Waypoints, Ellipsis, BarChart3,
+  LayoutDashboard, MessageSquare, DollarSign, Compass, Bell, User, Moon, Sun, Activity, Settings, ArrowLeftRight, Waypoints, Ellipsis, BarChart3, Sparkles,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { ConnectKitButton } from 'connectkit'
@@ -31,6 +31,7 @@ const NAV_ITEMS: { id: NavView; label: string; icon: LucideIcon; tone: Tone }[] 
   { id: 'notifications', label: 'Alerts', icon: Bell, tone: 'pink' },
   { id: 'profile', label: 'Profile', icon: User, tone: 'blue' },
   { id: 'analytics', label: 'Analytics', icon: BarChart3, tone: 'indigo' },
+  { id: 'ai', label: 'AI', icon: Sparkles, tone: 'violet' },
   { id: 'settings', label: 'Settings', icon: Settings, tone: 'indigo' },
 ]
 
@@ -127,7 +128,7 @@ export function DesktopTopBar() {
 
 // Five tabs stay in the bar; Messages, Explore and the rest open from "More".
 const MOBILE_TABS: NavView[] = ['home', 'pay', 'swap', 'bridge', 'activity']
-const MORE_ITEMS: NavView[] = ['messages', 'explore', 'notifications', 'profile', 'analytics', 'settings']
+const MORE_ITEMS: NavView[] = ['messages', 'explore', 'notifications', 'profile', 'analytics', 'ai', 'settings']
 
 export function MobileNav({ current, onNavigate }: Props) {
   const { theme } = useTheme()
