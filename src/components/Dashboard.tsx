@@ -12,7 +12,8 @@ import { BalanceCard } from './dashboard/BalanceCard'
 import { LandingHero } from './dashboard/LandingHero'
 import { RecentActivity } from './dashboard/RecentActivity'
 import { Typewriter } from './dashboard/Typewriter'
-import { ActionTile, EmptyRow, Section } from './dashboard/ui'
+import { ActionTile, EmptyRow, Section, StatCard } from './dashboard/ui'
+import { CATEGORY_META, countByFilter } from './activity/entries'
 import { formatAddress, formatTimestamp } from '../utils/format'
 import { copyText } from '../utils/copy'
 import type { NavView } from '../types/index'
@@ -36,6 +37,8 @@ export function Dashboard({ onNavigate }: Props) {
   useBackfillMissingTxRecords()
   useUsdcTransferWatcher(address, () => { void refetch() })
 
+  // Counts per type, from the same list the Activity screen shows.
+  const counts = useMemo(() => countByFilter(entries), [entries])
   const recentConvs = useMemo(() => filterConversationsForAddress(conversations, address).slice(0, 3), [conversations, address])
   // Newest first, whatever order the list was merged in (own posts, other devices, the server).
   const recentPosts = useMemo(() => [...posts].sort((a, b) => b.createdAt - a.createdAt).slice(0, 3), [posts])
@@ -63,7 +66,7 @@ export function Dashboard({ onNavigate }: Props) {
     <div className="relative">
       <Ambient />
       <motion.div variants={container} initial="hidden" animate="show"
-        className="relative z-10 flex flex-col gap-5 px-4 pt-4 pb-10 max-w-2xl mx-auto">
+        className="relative z-10 flex flex-col gap-5 px-4 pt-4 pb-10 max-w-3xl mx-auto">
         <BalanceCard
           address={address!}
           display={display}
@@ -85,6 +88,15 @@ export function Dashboard({ onNavigate }: Props) {
           <ActionTile icon={Waypoints} tone="amber" label="Bridge" onClick={() => onNavigate('bridge')} />
         </motion.div>
 
+        {entries.length > 0 && (
+          <motion.div variants={item} className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <StatCard icon={CATEGORY_META.send.icon} tone={CATEGORY_META.send.tone} label={CATEGORY_META.send.label} value={counts.send.toLocaleString('en-US')} />
+            <StatCard icon={CATEGORY_META.receive.icon} tone={CATEGORY_META.receive.tone} label={CATEGORY_META.receive.label} value={counts.receive.toLocaleString('en-US')} />
+            <StatCard icon={CATEGORY_META.swap.icon} tone={CATEGORY_META.swap.tone} label={CATEGORY_META.swap.label} value={counts.swap.toLocaleString('en-US')} />
+            <StatCard icon={CATEGORY_META.bridge.icon} tone={CATEGORY_META.bridge.tone} label={CATEGORY_META.bridge.label} value={counts.bridge.toLocaleString('en-US')} />
+          </motion.div>
+        )}
+
         <motion.div variants={item}>
           <RecentActivity
             entries={entries}
@@ -103,7 +115,7 @@ export function Dashboard({ onNavigate }: Props) {
                 const other = conv.participants.find((p) => !isSameAddress(p, address)) ?? conv.participants[0]
                 return (
                   <button key={conv.id} onClick={() => onNavigate('messages', { convId: conv.id })}
-                    className="flex items-center gap-3 w-full p-3 rounded-2xl text-left transition-colors hover:bg-[var(--surface-muted)]">
+                    className="flex items-center gap-3 w-full p-3 rounded-2xl text-left transition-colors hover:bg-[color-mix(in_srgb,var(--brand-orange)_6%,transparent)]">
                     <Avatar address={other} size={40} />
                     <div className="flex-1 min-w-0">
                       <div className="font-semibold text-sm truncate" style={{ color: 'var(--ink)' }}>{formatAddress(other)}</div>
@@ -130,7 +142,7 @@ export function Dashboard({ onNavigate }: Props) {
             ) : (
               recentPosts.map((post) => (
                 <button key={post.id} onClick={() => onNavigate('explore')}
-                  className="flex items-start gap-3 w-full p-3 rounded-2xl text-left transition-colors hover:bg-[var(--surface-muted)]">
+                  className="flex items-start gap-3 w-full p-3 rounded-2xl text-left transition-colors hover:bg-[color-mix(in_srgb,var(--brand-orange)_6%,transparent)]">
                   <Avatar address={post.authorAddress} size={36} />
                   <div className="flex-1 min-w-0">
                     <div className="text-xs font-medium mb-0.5" style={{ color: 'var(--muted)' }}>
@@ -183,7 +195,7 @@ function Landing() {
 
 function LinkButton({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
   return (
-    <button onClick={onClick} className="text-xs font-semibold px-3 h-8 rounded-full transition-colors hover:bg-[var(--surface-muted)]" style={{ color: 'var(--accent)' }}>
+    <button onClick={onClick} className="text-xs font-semibold px-3 h-8 rounded-full transition-colors hover:bg-[var(--surface-muted)]" style={{ color: 'var(--ink)', border: '1px solid var(--border)', background: 'var(--surface-strong)' }}>
       {children}
     </button>
   )

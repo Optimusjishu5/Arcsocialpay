@@ -785,3 +785,7 @@ html:not(.dark) .app-root {
   .app-skel, .app-rise { animation: none; }
   .app-seg-btn, .app-row { transition: none; }
 }
+
+/* Active pill of the segmented switches (Swap, Bridge, Analytics): navy on light, sky on dark. */
+.app-root { --pill-active: linear-gradient(135deg, #1f3260, #14213d); }
+.dark .app-root { --pill-active: linear-gradient(135deg, #5aa9e6, #2e84c8); }

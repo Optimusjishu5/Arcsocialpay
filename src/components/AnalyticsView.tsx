@@ -5,6 +5,7 @@ import { motion } from 'framer-motion'
 import { ArrowLeftRight, RefreshCw, Waypoints } from 'lucide-react'
 import { toneVars } from './dashboard/ui'
 import { StatCard } from './analytics/StatCard'
+import { PageHeader } from './ui/PageHeader'
 import { AnalyticsSkeleton, ChartsSkeleton } from './analytics/Skeletons'
 import { useAnalytics } from '../hooks/useAnalytics'
 import type { Range } from '../../lib/analyticsRange'
@@ -40,7 +41,8 @@ export function AnalyticsView() {
   const rangeText = RANGES.find((r) => r.id === range)?.text ?? ''
 
   return (
-    <div className="tone-scope mx-auto max-w-lg space-y-3 px-4 pb-8 pt-4" style={toneVars('indigo')}>
+    <div className="tone-scope mx-auto max-w-2xl space-y-3 px-4 pb-8 pt-4" style={toneVars('indigo')}>
+      <PageHeader title="Analytics" />
       <div className="relative flex items-center justify-center">
         <span className="inline-flex h-9 items-center gap-2 rounded-full px-4 text-sm font-semibold"
           style={{ background: 'var(--surface-strong)', border: '1px solid var(--border)', color: 'var(--tone-text, var(--ink))' }}>
@@ -64,7 +66,7 @@ export function AnalyticsView() {
               style={{ color: active ? '#fff' : 'var(--ink)' }}>
               {active && (
                 <motion.span layoutId="analytics-range-pill" className="absolute inset-0 rounded-full"
-                  style={{ background: 'linear-gradient(135deg, #4f6bff, #3b4fe8)', boxShadow: '0 10px 22px -10px rgba(59,79,232,0.7)' }}
+                  style={{ background: 'var(--pill-active, linear-gradient(135deg, #1f3260, #14213d))', boxShadow: '0 10px 22px -10px rgba(20,33,61,0.6)' }}
                   transition={{ type: 'spring', stiffness: 420, damping: 34 }} />
               )}
               <span className="relative">{r.label}</span>
