@@ -711,6 +711,19 @@ contract ArcSocialPayTest is Test {
         assertEq(t.balanceOf(carol), 5);
     }
 
+    function test_Reentrancy_RescueBlockedWhenCallerIsOwner() public {
+        for (uint8 mode = 2; mode <= 3; mode++) {
+            (ReentrantToken t, ArcSocialPay c2) = _reentrancyFixture(mode);
+            vm.prank(owner);
+            c2.proposeOwner(address(t));
+            vm.prank(address(t));
+            c2.acceptOwnership();
+            vm.prank(address(t));
+            c2.rescueERC20(address(t), bob, 1);
+            _assertBlocked(t);
+        }
+    }
+
     function test_Reentrancy_LockReleasedAfterCall() public {
         (ReentrantToken t, ArcSocialPay c2) = _reentrancyFixture(0);
         vm.prank(alice);
