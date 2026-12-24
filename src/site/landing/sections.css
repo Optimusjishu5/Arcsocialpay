@@ -82,9 +82,18 @@ html:not(.dark) .lp-product-glow { background: radial-gradient(60% 60% at 50% 50
   box-shadow: 0 24px 50px -36px rgba(20, 33, 61, 0.35);
 }
 .lp-art-box {
-  padding: 0.5rem 0.75rem; border-radius: 20px;
+  padding: 0.5rem 0.75rem; border-radius: 22px;
   background: linear-gradient(180deg, rgba(124, 196, 242, 0.18), rgba(228, 87, 46, 0.05));
 }
+/* Feature cards: pale sky-blue tint, with a cloudy sky behind the illustration. */
+html:not(.dark) .lp-feature { background: linear-gradient(180deg, #d9e8f6 0%, #eef5fb 38%, #ffffff 70%); }
+html:not(.dark) .lp-feature .lp-art-box {
+  background:
+    radial-gradient(40% 55% at 22% 78%, rgba(255, 255, 255, 0.95), transparent 72%),
+    radial-gradient(40% 50% at 82% 70%, rgba(255, 255, 255, 0.9), transparent 72%),
+    linear-gradient(180deg, #a9cdee 0%, #d4e6f6 100%);
+}
+.lp-eyebrow { font-size: 0.78rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--int-muted); }
 .dark .lp-art-box { background: rgba(255, 255, 255, 0.05); }
 .dark .lp-art-box svg { opacity: 0.95; }
 .lp-tile-sm { width: 36px; height: 36px; border-radius: 11px; }
@@ -104,7 +113,10 @@ html:not(.dark) .lp-product-glow { background: radial-gradient(60% 60% at 50% 50
 .lp-marquee-track { display: flex; width: max-content; animation: lp-marquee 38s linear infinite; }
 .lp-marquee:hover .lp-marquee-track { animation-play-state: paused; }
 .lp-marquee-row { display: flex; flex-shrink: 0; align-items: center; gap: 2.5rem; padding-right: 2.5rem; margin: 0; list-style: none; }
-.lp-marquee-item { display: inline-flex; align-items: center; gap: 0.6rem; white-space: nowrap; color: var(--int-ink); }
+.lp-marquee-item { display: inline-flex; align-items: center; gap: 0.6rem; white-space: nowrap; color: var(--int-muted); }
+.lp-marquee-item img { filter: grayscale(1); opacity: 0.8; transition: filter 0.2s ease, opacity 0.2s ease; }
+.lp-marquee-item:hover { color: var(--int-ink); }
+.lp-marquee-item:hover img { filter: none; opacity: 1; }
 .lp-marquee-chip {
   display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 9999px;
   background: #fff; border: 1px solid var(--int-border);

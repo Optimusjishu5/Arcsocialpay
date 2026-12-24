@@ -1,7 +1,6 @@
 import { Fragment, type CSSProperties } from 'react'
 import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
-import { LandingHero } from '@/components/dashboard/LandingHero'
 import { APP_URL, DOCS_URL } from '../links'
 import { HeroArt } from './HeroArt'
 import { HeroParallax } from './HeroParallax'
@@ -46,18 +45,12 @@ export function Hero() {
     <HeroParallax className="lp-hero relative overflow-hidden">
       <div className="site-grid-bg lp-grid pointer-events-none absolute inset-0" aria-hidden />
       <HeroArt />
-      <div className="relative z-10 mx-auto flex max-w-4xl flex-col items-center px-4 pb-48 pt-6 text-center sm:px-6 sm:pb-64 sm:pt-10">
-        {/* The box reserves the scaled size, because a transform does not change layout. */}
-        <div className="flex h-[230px] w-full items-center justify-center sm:h-[280px]">
-          <div className="origin-center scale-[0.9] sm:scale-[1.1]">
-            <LandingHero />
-          </div>
-        </div>
-        <div className="mt-4 flex flex-wrap justify-center gap-2">
+      <div className="relative z-10 mx-auto flex max-w-4xl flex-col items-center px-4 pb-56 pt-10 text-center sm:px-6 sm:pb-80 sm:pt-16">
+        <div className="flex flex-wrap justify-center gap-2">
           <Pill><img src="/chains/arc.svg" alt="" width={14} height={14} /> Built on Arc Mainnet</Pill>
           <Pill><img src="/tokens/usdc.png" alt="" width={14} height={14} className="rounded-full" /> USDC-powered</Pill>
         </div>
-        <h1 className="display lp-h1 mt-6 max-w-4xl font-bold uppercase">
+        <h1 className="display lp-h1 mt-7 max-w-4xl uppercase">
           <span className="sr-only">Social Payments. One Seamless Experience.</span>
           <span aria-hidden className="block">
             <Line text={HEADLINE[0]} start={0} tone="navy" />

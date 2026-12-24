@@ -38,10 +38,10 @@ export function Features() {
     <section id="features" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-16 sm:px-6 sm:py-24">
       <div className="mb-10 grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-10">
         <div>
-          <p className="int-pill"><span className="int-pill-dot" aria-hidden /> Key features</p>
+          <p className="lp-eyebrow">Key features</p>
         </div>
         <div className="max-w-3xl">
-          <h2 className="display text-3xl font-bold text-balance sm:text-4xl lg:text-5xl" style={{ color: 'var(--int-ink)' }}>
+          <h2 className="display text-3xl font-medium text-balance sm:text-4xl lg:text-[2.6rem] lg:leading-[1.1]" style={{ color: 'var(--int-ink)' }}>
             Everything a payment needs,
             <br />
             <span className="int-grad-text">and a way to talk about it</span>
@@ -52,7 +52,7 @@ export function Features() {
       <ul className="grid gap-5 lg:grid-cols-3">
         {FEATURE_GROUPS.map((g, gi) => (
           <Reveal key={g.label} tag="li" index={gi} className="min-w-0">
-            <section className="lp-card flex h-full flex-col p-5 sm:p-6" aria-label={g.label}>
+            <section className="lp-card lp-feature flex h-full flex-col p-5 sm:p-6" aria-label={g.label}>
               <div className="lp-art-box"><g.art /></div>
               <h3 className="display mt-5 text-2xl font-bold" style={{ color: 'var(--int-ink)' }}>{g.label}</h3>
               <ul className="mt-3 flex-1">
