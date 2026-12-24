@@ -63,7 +63,7 @@ export default function PostComposer() {
             style={{ pointerEvents: 'none' }}
           >
             <div
-              className="w-full max-w-lg rounded-t-2xl md:rounded-2xl p-5 shadow-2xl flex flex-col"
+              className="w-full max-w-lg rounded-t-[28px] md:rounded-[28px] p-5 shadow-2xl flex flex-col"
               style={{
                 background: 'var(--surface-strong)',
                 border: '1px solid var(--border)',

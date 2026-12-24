@@ -213,14 +213,14 @@ export function ProfileView({ viewAddress, onNavigate }: Props) {
         </div>
 
         {/* Tabs */}
-        <div className="flex gap-1 p-1 rounded-2xl mb-4" style={{ background: 'var(--surface-muted)' }}>
+        <div className="flex gap-1 p-1 rounded-full mb-4" style={{ background: 'var(--inner-soft, var(--surface-muted))', border: '1px solid var(--border)' }}>
           {(['posts', 'activity'] as const).map((t) => {
             const active = activeTab === t
             return (
               <button
                 key={t}
                 onClick={() => setActiveTab(t)}
-                className="flex-1 h-10 rounded-xl font-semibold text-sm capitalize transition-all inline-flex items-center justify-center gap-1.5"
+                className="flex-1 h-10 rounded-full font-semibold text-sm capitalize transition-all inline-flex items-center justify-center gap-1.5"
                 style={
                   active
                     ? { background: `linear-gradient(135deg, ${from}, ${to})`, color: '#fff', boxShadow: `0 8px 18px -10px ${to}` }

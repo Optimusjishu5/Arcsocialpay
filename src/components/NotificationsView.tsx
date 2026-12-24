@@ -53,9 +53,9 @@ export function NotificationsView() {
     <div className="max-w-xl mx-auto pb-8">
       <div className="sticky top-0 z-10 flex items-center justify-between px-4 py-3"
         style={{ background: 'var(--bg)', borderBottom: '1px solid var(--border)', backdropFilter: 'blur(12px)' }}>
-        <h2 className="display font-bold text-lg" style={{ color: 'var(--ink)', letterSpacing: '-0.02em' }}>Notifications</h2>
+        <h2 className="display font-semibold text-xl" style={{ color: 'var(--ink)', letterSpacing: '-0.03em' }}>Notifications</h2>
         {myNotifs.some((n) => !n.read) && (
-          <button className="text-xs font-medium" style={{ color: 'var(--accent)' }}
+          <button className="text-xs font-semibold px-3 h-8 rounded-full" style={{ color: 'var(--ink)', border: '1px solid var(--border)', background: 'var(--surface-strong)' }}
             onClick={() => appStore.markNotificationsRead()}>
             Mark all read
           </button>
