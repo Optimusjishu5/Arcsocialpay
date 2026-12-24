@@ -114,13 +114,15 @@ html:not(.dark) .lp-feature .lp-art-box {
 .lp-marquee:hover .lp-marquee-track { animation-play-state: paused; }
 .lp-marquee-row { display: flex; flex-shrink: 0; align-items: center; gap: 2.5rem; padding-right: 2.5rem; margin: 0; list-style: none; }
 .lp-marquee-item { display: inline-flex; align-items: center; gap: 0.6rem; white-space: nowrap; color: var(--int-muted); }
-.lp-marquee-item img { filter: grayscale(1); opacity: 0.8; transition: filter 0.2s ease, opacity 0.2s ease; }
+/* Partner marks are always flat grey, like a row of wordmarks: no colour, not even on hover. */
+.lp-marquee-item img { filter: grayscale(1) contrast(0.9); opacity: 0.72; }
 .lp-marquee-item:hover { color: var(--int-ink); }
-.lp-marquee-item:hover img { filter: none; opacity: 1; }
+.lp-marquee-item:hover img { opacity: 1; }
 .lp-marquee-chip {
   display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 9999px;
   background: #fff; border: 1px solid var(--int-border);
 }
+html:not(.dark) .lp-marquee-chip { background: transparent; border-color: transparent; }
 @keyframes lp-marquee { to { transform: translateX(-50%); } }
 
 /* ── Inside the app: tabs and panels ───────────────────────── */
