@@ -200,11 +200,11 @@ export default function App() {
 
   return (
     <div
-      className="min-h-dvh"
+      className="app-root min-h-dvh"
       style={{
         background: theme === 'dark'
           ? 'linear-gradient(180deg, #0d1b2f 0%, #0d1b2f 58%, #122d45 100%)'
-          : 'linear-gradient(180deg, #f9f9fc 0%, #fffcf7 52%, #fbf7f2 100%)',
+          : '#fbf6ee',
         color: 'var(--ink)',
       }}
     >

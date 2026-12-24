@@ -111,7 +111,7 @@ export function Dashboard({ onNavigate }: Props) {
                     </div>
                     {conv.unreadCount > 0 && (
                       <span className="min-w-[22px] h-[22px] rounded-full text-xs font-bold flex items-center justify-center px-1.5 text-white"
-                        style={{ background: 'linear-gradient(135deg,#af8ff4,#6d28d9)' }}>
+                        style={{ background: 'linear-gradient(135deg,#f7a37c,#e4572e)' }}>
                         {conv.unreadCount}
                       </span>
                     )}
@@ -156,9 +156,9 @@ export function Dashboard({ onNavigate }: Props) {
 function Ambient() {
   return (
     <div aria-hidden className="fixed inset-0 pointer-events-none overflow-hidden">
-      <div style={{ position: 'absolute', top: '-6%', left: '-8%', width: 380, height: 380, borderRadius: '50%', background: 'radial-gradient(circle, rgba(59,130,246,0.30) 0%, transparent 70%)', filter: 'blur(70px)' }} />
-      <div style={{ position: 'absolute', top: '34%', right: '-10%', width: 340, height: 340, borderRadius: '50%', background: 'radial-gradient(circle, rgba(168,85,247,0.24) 0%, transparent 70%)', filter: 'blur(70px)' }} />
-      <div style={{ position: 'absolute', bottom: '-8%', left: '18%', width: 320, height: 320, borderRadius: '50%', background: 'radial-gradient(circle, rgba(251,146,60,0.18) 0%, transparent 70%)', filter: 'blur(70px)' }} />
+      <div style={{ position: 'absolute', top: '-6%', left: '-8%', width: 380, height: 380, borderRadius: '50%', background: 'radial-gradient(circle, rgba(124,196,242,0.32) 0%, transparent 70%)', filter: 'blur(70px)' }} />
+      <div style={{ position: 'absolute', top: '34%', right: '-10%', width: 340, height: 340, borderRadius: '50%', background: 'radial-gradient(circle, rgba(228,87,46,0.14) 0%, transparent 70%)', filter: 'blur(70px)' }} />
+      <div style={{ position: 'absolute', bottom: '-8%', left: '18%', width: 320, height: 320, borderRadius: '50%', background: 'radial-gradient(circle, rgba(255,194,122,0.22) 0%, transparent 70%)', filter: 'blur(70px)' }} />
     </div>
   )
 }

@@ -647,3 +647,67 @@ html[data-paylink='1'] .landing-root { display: none; }
   font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1;
   color: #fff; background: linear-gradient(90deg, #3b82f6, #8b5cf6);
 }
+
+/* ── App dashboard: SocialPay brand ─────────────────────────────────────────
+   The signed-in app wears the same look as the landing page: warm off-white canvas, white cards on a soft
+   sky-blue wash, navy ink and buttons, sky-blue and orange accents. Everything is scoped to .app-root, so the
+   landing page, docs and legal pages keep their own tokens. */
+.app-root {
+  --brand-orange: #e4572e;
+  --tone-from: #7cc4f2;
+  --tone-to: #2e84c8;
+  --tone-glow: rgba(46, 132, 200, 0.35);
+}
+.dark .app-root { --brand-orange: #ff8a62; }
+
+html:not(.dark) .app-root {
+  --bg: #fbf6ee;
+  --bg-gradient: linear-gradient(180deg, #fbf6ee 0%, #fbf6ee 100%);
+  --surface: rgba(255, 255, 255, 0.92);
+  --surface-strong: #ffffff;
+  --sheet-bg: #ffffff;
+  --bar-bg: rgba(251, 246, 238, 0.94);
+  --surface-muted: #eef3f8;
+  --ink: #14213d;
+  --ink-2: #34425e;
+  --muted: #4a5670;
+  --subtle: #7a8499;
+  --border: rgba(20, 33, 61, 0.12);
+  --border-strong: rgba(20, 33, 61, 0.3);
+  --accent: #14213d;
+  --accent-hover: #1f3260;
+  --focus: #7cc4f2;
+}
+
+/* Colorful pages: the same sky card as the landing page, with a sky-to-orange top edge. */
+html:not(.dark) .app-root .tone-scope [data-tc] {
+  background: linear-gradient(180deg, #e0edf8 0%, #f1f7fc 36%, #ffffff 72%);
+  border: 1px solid rgba(20, 33, 61, 0.12);
+  box-shadow: 0 24px 50px -36px rgba(20, 33, 61, 0.35);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html:not(.dark) .app-root .tone-scope [data-tc]::before { background: linear-gradient(90deg, #7cc4f2, #e4572e); }
+html:not(.dark) .app-root .tone-scope [data-tp] { background: #eef5fb; border: 1px solid rgba(20, 33, 61, 0.1); }
+html:not(.dark) .app-root .tone-scope [data-ti] { background: #ffffff; border: 1px solid rgba(20, 33, 61, 0.16); }
+html:not(.dark) .app-root .tone-scope [data-ti]:focus { border-color: #2e84c8; box-shadow: 0 0 0 3px rgba(124, 196, 242, 0.45); }
+html:not(.dark) .app-root .tone-scope [data-chip] { background: #eef5fb; border: 1px solid rgba(20, 33, 61, 0.12); color: var(--ink); }
+html:not(.dark) .app-root .tone-scope [data-chip]:hover { background: #dcebf7; }
+html:not(.dark) .app-root .tone-scope label { color: var(--muted) !important; }
+
+/* Buttons: navy, like the landing page. */
+html:not(.dark) .app-root .tone-scope [data-variant='primary']:not(:disabled) {
+  background: #14213d;
+  color: #fff;
+  box-shadow: 0 14px 26px -14px rgba(20, 33, 61, 0.55);
+}
+html:not(.dark) .app-root .tone-scope [data-variant='primary']:not(:disabled):hover { background: #1f3260; filter: none; }
+html:not(.dark) .app-root .tone-scope [data-variant='secondary'] { border-color: rgba(20, 33, 61, 0.28); color: #14213d; }
+
+/* Dark mode keeps its navy canvas and takes the same sky and orange accents. */
+.dark .app-root .tone-scope [data-tc]::before { background: linear-gradient(90deg, #7cc4f2, #ff8a62); }
+
+/* Messages: sky-blue instead of violet. */
+.app-root .chat-ui { --c-accent: #1f6fb5; --c-link: #1d6aa8; }
+html:not(.dark) .app-root .chat-ui { --c-bg: #fbf6ee; --c-chip: #eaf2f9; --c-border: #dde5ee; --c-ink: #14213d; }
+.dark .app-root .chat-ui { --c-accent: #2e84c8; --c-link: #9fd0f4; }

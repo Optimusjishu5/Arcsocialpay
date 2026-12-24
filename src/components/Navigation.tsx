@@ -51,8 +51,10 @@ export function DesktopNav({ current, onNavigate }: Props) {
       }}>
       {/* Logo */}
       <div className="px-5 py-5">
-        <img src="/logofull-320.png" alt="SocialPay" width={120} height={48}
-          style={{ height: 32, width: 'auto', objectFit: 'contain', objectPosition: 'left center' }} />
+        <span className="inline-flex items-center gap-2.5">
+          <img src="/logo-96.png" alt="" width={32} height={32} className="flex-shrink-0 rounded-lg" style={{ width: 32, height: 32 }} />
+          <span className="display text-lg font-bold" style={{ color: 'var(--ink)' }}>SocialPay</span>
+        </span>
       </div>
 
       {/* Nav items */}
@@ -67,8 +69,8 @@ export function DesktopNav({ current, onNavigate }: Props) {
               onClick={() => onNavigate(id)} onPointerEnter={() => prefetchView(id)} onPointerDown={() => prefetchView(id)}
               className="flex items-center gap-3 w-full h-11 px-3 rounded-xl transition-all relative"
               style={{
-                background: isActive ? 'var(--surface-muted)' : 'transparent',
-                color: isActive ? 'var(--accent)' : 'var(--muted)',
+                background: isActive ? 'color-mix(in srgb, var(--brand-orange) 9%, transparent)' : 'transparent',
+                color: isActive ? 'var(--ink)' : 'var(--muted)',
                 fontWeight: isActive ? 600 : 500,
               }}>
               <div className="relative">
@@ -85,7 +87,7 @@ export function DesktopNav({ current, onNavigate }: Props) {
                 <motion.div
                   layoutId="nav-indicator"
                   className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-full"
-                  style={{ background: 'var(--accent)' }}
+                  style={{ background: 'var(--brand-orange)' }}
                 />
               )}
             </button>

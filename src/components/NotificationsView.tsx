@@ -164,7 +164,7 @@ function getNotifMeta(notif: Notification): { icon: React.ReactNode; color: stri
     case 'repost':
       return { icon: <Repeat2 size={10} />, color: 'var(--success)', text: 'reposted your post' }
     case 'follow':
-      return { icon: <UserPlus size={10} />, color: '#7c3aed', text: 'started following you' }
+      return { icon: <UserPlus size={10} />, color: '#e4572e', text: 'started following you' }
     case 'payment':
       return { icon: <DollarSign size={10} />, color: 'var(--accent)', text: 'sent you USDC' }
     case 'mention':

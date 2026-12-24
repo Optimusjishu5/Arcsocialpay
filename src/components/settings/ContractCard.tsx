@@ -47,7 +47,7 @@ export function ContractCard() {
       aria-label="SocialPay contract"
       className="relative rounded-3xl p-[1.5px]"
       style={{
-        background: 'linear-gradient(135deg, #5fbeff, #6d28d9 55%, #c026d3)',
+        background: 'linear-gradient(135deg, #7cc4f2, #2e84c8 55%, #e4572e)',
         boxShadow: '0 22px 44px -26px rgba(79,70,229,0.75)',
       }}
     >
@@ -69,7 +69,7 @@ export function ContractCard() {
           onClick={copy}
           aria-label="Copy contract address"
           className="w-full text-left rounded-2xl p-3 transition-colors hover:brightness-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)]"
-          style={{ background: 'color-mix(in srgb, #6d28d9 7%, var(--surface-muted))', border: '1px solid color-mix(in srgb, #6d28d9 22%, var(--border))' }}
+          style={{ background: 'color-mix(in srgb, #2e84c8 7%, var(--surface-muted))', border: '1px solid color-mix(in srgb, #2e84c8 22%, var(--border))' }}
         >
           <span className="block text-[10px] font-semibold uppercase tracking-wider mb-1" style={{ color: 'var(--muted)' }}>Contract address</span>
           <span className="flex items-start gap-2">

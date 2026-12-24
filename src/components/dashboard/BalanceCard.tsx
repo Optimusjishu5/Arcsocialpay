@@ -65,11 +65,11 @@ export function BalanceCard({ address, display, loading, unavailable = false, st
       className="relative overflow-hidden rounded-[28px] p-6"
       style={{
         background:
-          'radial-gradient(120% 130% at 0% 0%, rgba(59,130,246,0.95) 0%, transparent 52%),' +
-          'radial-gradient(90% 100% at 100% 100%, rgba(124,58,237,0.85) 0%, transparent 55%),' +
-          'radial-gradient(60% 70% at 85% 5%, rgba(244,114,182,0.45) 0%, transparent 60%),' +
-          'linear-gradient(135deg, #0b1f3a 0%, #122d45 100%)',
-        boxShadow: '0 28px 60px -22px rgba(37,99,235,0.65), inset 0 1px 0 rgba(255,255,255,0.28)',
+          'radial-gradient(120% 130% at 0% 0%, rgba(124,196,242,0.9) 0%, transparent 55%),' +
+          'radial-gradient(90% 100% at 100% 100%, rgba(228,87,46,0.75) 0%, transparent 58%),' +
+          'radial-gradient(60% 70% at 85% 5%, rgba(255,194,122,0.4) 0%, transparent 60%),' +
+          'linear-gradient(135deg, #0b1f3a 0%, #14213d 100%)',
+        boxShadow: '0 28px 60px -22px rgba(46,132,200,0.6), inset 0 1px 0 rgba(255,255,255,0.28)',
         color: '#fff',
       }}
     >

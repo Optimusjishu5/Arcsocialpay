@@ -3,7 +3,7 @@
 export function AppLoading() {
   const block = { background: 'var(--surface-muted)' }
   return (
-    <div className="min-h-dvh" style={{ background: 'var(--bg)' }} aria-busy="true" aria-label="Loading SocialPay">
+    <div className="app-root min-h-dvh" style={{ background: 'var(--bg)' }} aria-busy="true" aria-label="Loading SocialPay">
       <div className="flex h-14 items-center gap-2.5 px-4" style={{ background: 'var(--bar-bg)', borderBottom: '1px solid var(--border)' }}>
         <div className="h-[30px] w-[30px] rounded-lg" style={block} />
         <div className="h-4 w-24 rounded-full" style={block} />

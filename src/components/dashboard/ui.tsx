@@ -4,16 +4,17 @@ import type { CSSProperties, ReactNode } from 'react'
 import { motion } from 'framer-motion'
 import type { LucideIcon } from 'lucide-react'
 
-// Colorful icon palette (from the Arc spectral accents, pushed a bit deeper so white icons stay readable).
+// SocialPay brand palette: sky blues and warm oranges only, the same colors as the landing page.
+// The tone names stay (screens and saved profile colors refer to them); each name maps to a sky or an orange.
 export const TONES = {
-  blue: ['#5fbeff', '#2563eb'],
-  green: ['#7ef1b3', '#059669'],
-  violet: ['#af8ff4', '#6d28d9'],
-  amber: ['#ffcd83', '#ea580c'],
-  rose: ['#ff8a9b', '#e11d48'],
-  teal: ['#5eead4', '#0f766e'],
-  indigo: ['#a5b4fc', '#4338ca'],
-  pink: ['#f9a8d4', '#c026d3'],
+  blue: ['#7cc4f2', '#2e84c8'],
+  green: ['#8fd0f4', '#2f8fc9'],
+  violet: ['#f7a37c', '#e4572e'],
+  amber: ['#ffc27a', '#ea7a1e'],
+  rose: ['#ff9a7a', '#d9441c'],
+  teal: ['#9bd3f2', '#3a95c9'],
+  indigo: ['#5aa9e6', '#1d6aa8'],
+  pink: ['#ffb08f', '#f0803c'],
 } as const
 
 export type Tone = keyof typeof TONES
