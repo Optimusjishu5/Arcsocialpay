@@ -31,3 +31,6 @@ contracts/.compass-verify/
 
 # Temporary staging folder for Vercel uploads
 .vercel-src/
+
+# Accidental nested clone of this repo; never commit it
+/Arcsocialpay/
