@@ -13,13 +13,14 @@ import { NOTIF_RULES, useSettings } from '../hooks/useSettings'
 import { useTheme } from '../store/appStore'
 import { formatAddress } from '../utils/format'
 import { ARC_EXPLORERS } from '../lib/arcExplorers'
+import { PageHeader } from './ui/PageHeader'
 import { useOnchainStatus } from '../hooks/useOnchainActivity'
 
 const LOCAL_KEYS = ['arc-socialpay-v1', 'socialpay:scheduled:v1', 'socialpay:settings:v1', 'socialpay:bridge-checks:v1']
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-2xl overflow-hidden" style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}>
+    <section className="rounded-[28px] overflow-hidden" style={{ background: 'var(--card-bg, var(--surface))', border: '1px solid var(--border)', boxShadow: 'var(--card-shadow, none)' }}>
       <div className="px-4 py-3" style={{ borderBottom: '1px solid var(--border)' }}>
         <h3 className="display font-semibold text-sm" style={{ color: 'var(--ink)' }}>{title}</h3>
       </div>
@@ -67,8 +68,8 @@ export function SettingsView() {
   }
 
   return (
-    <div className="max-w-xl mx-auto px-4 pt-4 pb-8 space-y-4">
-      <h2 className="display font-bold text-lg" style={{ color: 'var(--ink)', letterSpacing: '-0.02em' }}>Settings</h2>
+    <div className="max-w-2xl mx-auto px-4 pt-4 pb-8 space-y-4">
+      <PageHeader title="Settings" />
 
       <ContractCard />
 
