@@ -45,6 +45,11 @@ describe('classifyAiError (Gemini)', () => {
     expect(f.status).toBe(503)
     expect(f.code).toBe('ai_busy')
   })
+  test('a timeout from the model also says busy', () => {
+    const f = classifyAiError(api(504, 'DEADLINE_EXCEEDED: The request timed out.'))
+    expect(f.code).toBe('ai_busy')
+    expect(f.log).toContain('overloaded')
+  })
   test('anything else is a generic failure', () => {
     expect(classifyAiError(new Error('boom')).code).toBe('ai_failed')
     expect(classifyAiError(null).status).toBe(502)

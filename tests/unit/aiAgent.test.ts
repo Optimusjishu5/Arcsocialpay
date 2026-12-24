@@ -2,7 +2,7 @@
 // so the loop can be checked without the network. A real answer needs a real GEMINI_API_KEY.
 import { afterEach, describe, expect, test } from 'bun:test'
 import type { Content } from '@google/genai'
-import { DEFAULT_MODEL, INSTRUCTIONS, aiConfigured, aiModel, runAgent, toContents, type GeminiClient, type GeminiResponse } from '../../src/server/ai/agent'
+import { DEFAULT_MODEL, FALLBACK_MODEL, INSTRUCTIONS, aiConfigured, aiModel, runAgent, toContents, type GeminiClient, type GeminiResponse } from '../../src/server/ai/agent'
 import { AI_TOOLS, type AiContext } from '../../src/server/ai/tools'
 
 const ME = '0x180D51df0C75495303095DF858874fCCBe487c61' as const
@@ -163,5 +163,76 @@ describe('agent loop', () => {
     const { client, seen } = scripted([])
     await expect(runAgent([{ role: 'assistant', content: 'only me' }], ctx(), client)).rejects.toThrow('empty_conversation')
     expect(seen.length).toBe(0)
+  })
+})
+
+describe('overloaded model', () => {
+  const overloaded = () => Object.assign(new Error('The model is overloaded'), { name: 'ApiError', status: 503 })
+  /** Fails for one model, answers for the other, and records which models were asked. */
+  function modelAware(failFor: string, error: Error) {
+    const asked: string[] = []
+    const client: GeminiClient = {
+      models: {
+        async generateContent(p) {
+          asked.push(p.model)
+          if (p.model === failFor) throw error
+          return { text: 'Hello from the fallback.' }
+        },
+      },
+    }
+    return { client, asked }
+  }
+
+  test('retries once on the fallback model when the preferred one is overloaded or times out', async () => {
+    process.env.GEMINI_API_KEY = 'AIzaSyTest'
+    delete process.env.GEMINI_MODEL
+    for (const status of [503, 504]) {
+      const { client, asked } = modelAware(DEFAULT_MODEL, Object.assign(new Error('slow'), { name: 'ApiError', status }))
+      const c = ctx()
+      expect(await runAgent([{ role: 'user', content: 'hi' }], c, client)).toBe('Hello from the fallback.')
+      expect(asked).toEqual([DEFAULT_MODEL, FALLBACK_MODEL])
+    }
+  })
+  test('does not retry when the problem is the key or the request', async () => {
+    process.env.GEMINI_API_KEY = 'AIzaSyTest'
+    delete process.env.GEMINI_MODEL
+    for (const status of [400, 401, 403, 404, 429]) {
+      const { client, asked } = modelAware(DEFAULT_MODEL, Object.assign(new Error('no'), { name: 'ApiError', status }))
+      await expect(runAgent([{ role: 'user', content: 'hi' }], ctx(), client)).rejects.toMatchObject({ status })
+      expect(asked).toEqual([DEFAULT_MODEL])
+    }
+  })
+  test('never switches model when GEMINI_MODEL was chosen on purpose', async () => {
+    process.env.GEMINI_API_KEY = 'AIzaSyTest'
+    process.env.GEMINI_MODEL = 'gemini-3.5-flash-lite'
+    const { client, asked } = modelAware('gemini-3.5-flash-lite', overloaded())
+    await expect(runAgent([{ role: 'user', content: 'hi' }], ctx(), client)).rejects.toMatchObject({ status: 503 })
+    expect(asked).toEqual(['gemini-3.5-flash-lite'])
+  })
+  test('if the fallback fails too, the failure is reported, not hidden', async () => {
+    process.env.GEMINI_API_KEY = 'AIzaSyTest'
+    delete process.env.GEMINI_MODEL
+    const client: GeminiClient = { models: { generateContent: () => Promise.reject(overloaded()) } }
+    await expect(runAgent([{ role: 'user', content: 'hi' }], ctx(), client)).rejects.toMatchObject({ status: 503 })
+  })
+  test('a payment prepared in a failed first attempt is dropped before the retry', async () => {
+    process.env.GEMINI_API_KEY = 'AIzaSyTest'
+    delete process.env.GEMINI_MODEL
+    let calls = 0
+    const client: GeminiClient = {
+      models: {
+        async generateContent(p) {
+          calls++
+          if (calls === 1) {
+            return { functionCalls: [{ id: 'a', name: 'prepare_send', args: { recipient: BOB, amount: '1', memo: null } }], candidates: [{ content: { role: 'model', parts: [{ functionCall: { id: 'a', name: 'prepare_send', args: { recipient: BOB, amount: '1' } } }] } }] }
+          }
+          if (p.model === DEFAULT_MODEL) throw overloaded()
+          return { text: 'Nothing was prepared. What would you like to send?' }
+        },
+      },
+    }
+    const c = ctx()
+    await runAgent([{ role: 'user', content: 'send 1 USDC' }], c, client)
+    expect(c.proposals.length).toBe(0)
   })
 })

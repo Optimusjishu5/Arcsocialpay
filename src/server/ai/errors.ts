@@ -30,7 +30,7 @@ function categorise(status: number, text: string): Category {
     if (says(text, /quota/)) return 'quota'
     return 'rate_limit'
   }
-  if (status === 503 || says(text, /\bunavailable\b|overloaded/)) return 'overloaded'
+  if (status === 503 || status === 504 || says(text, /\bunavailable\b|overloaded|deadline_exceeded|timed out|timeout/)) return 'overloaded'
   return 'other'
 }
 

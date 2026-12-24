@@ -8,7 +8,11 @@ import { GoogleGenAI, type Content, type FunctionDeclaration, type Part } from '
 import { AI_TOOLS, runTool, type AiContext } from './tools'
 
 export const DEFAULT_MODEL = 'gemini-3.8-flash'
+/** Used only when the preferred model is overloaded or times out and GEMINI_MODEL is not set. */
+export const FALLBACK_MODEL = 'gemini-3.5-flash-lite'
 const MAX_TURNS = 6
+/** One model call may take this long. The route allows 60 seconds in total. */
+const CALL_TIMEOUT_MS = 20_000
 
 export const INSTRUCTIONS = `You are SocialPay AI, the assistant inside SocialPay on Arc Mainnet (chain 5042). Money here is USDC. On Arc, USDC is also the gas token, so there is one USDC balance.
 
@@ -36,7 +40,7 @@ export interface GeminiClient {
     generateContent(params: {
       model: string
       contents: Content[]
-      config?: { systemInstruction?: string; tools?: { functionDeclarations: FunctionDeclaration[] }[] }
+      config?: { systemInstruction?: string; tools?: { functionDeclarations: FunctionDeclaration[] }[]; httpOptions?: { timeout?: number } }
     }): Promise<GeminiResponse>
   }
 }
@@ -86,18 +90,42 @@ function asObject(result: string): Record<string, unknown> {
   }
 }
 
+/** The model is overloaded or too slow right now (not a problem with the key or the request). */
+export function isOverload(e: unknown): boolean {
+  const err = (e ?? {}) as { status?: unknown; name?: unknown }
+  return err.status === 503 || err.status === 504 || err.name === 'TimeoutError' || err.name === 'AbortError'
+}
+
+/**
+ * Answers one conversation. The preferred model is tried first; if it is overloaded or times out, the same request
+ * is retried once on the fallback model (never when GEMINI_MODEL was set on purpose). Anything else is not retried.
+ */
 export async function runAgent(history: ChatTurn[], ctx: AiContext, client?: GeminiClient): Promise<string> {
   const gemini = client ?? realClient()
+  const explicit = !!process.env.GEMINI_MODEL?.trim()
+  const models = explicit ? [aiModel()] : [DEFAULT_MODEL, FALLBACK_MODEL]
+  for (let i = 0; i < models.length; i++) {
+    try {
+      return await runWithModel(models[i], history, ctx, gemini)
+    } catch (e) {
+      if (i === models.length - 1 || !isOverload(e)) throw e
+      // Nothing from the failed attempt may reach the user: start the retry clean.
+      ctx.proposals.length = 0
+    }
+  }
+  throw new Error('no_model')
+}
+
+async function runWithModel(model: string, history: ChatTurn[], ctx: AiContext, gemini: GeminiClient): Promise<string> {
   const contents = toContents(history)
   if (contents.length === 0) throw new Error('empty_conversation')
-  const model = aiModel()
   const tools = [{ functionDeclarations: AI_TOOLS.map((t) => t.declaration) }]
 
   for (let turn = 0; turn < MAX_TURNS; turn++) {
     const response = await gemini.models.generateContent({
       model,
       contents,
-      config: { systemInstruction: INSTRUCTIONS, tools },
+      config: { systemInstruction: INSTRUCTIONS, tools, httpOptions: { timeout: CALL_TIMEOUT_MS } },
     })
     const calls = response.functionCalls ?? []
     if (calls.length === 0) return typeof response.text === 'string' ? response.text : ''
