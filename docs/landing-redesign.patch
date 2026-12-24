@@ -1,0 +1,1456 @@
+diff --git a/docs/landing-redesign-checklist.md b/docs/landing-redesign-checklist.md
+new file mode 100644
+index 0000000..f469f14
+--- /dev/null
++++ b/docs/landing-redesign-checklist.md
+@@ -0,0 +1,77 @@
++# Landing page ("/") content checklist
++
++Source: `src/site/landing/*`, `src/site/SiteHeader.tsx`, `src/site/SiteFooter.tsx`, `src/site/links.ts`, `src/site/roadmap.ts`, `app/layout.tsx`, checked against https://www.socialpay.online/ (live text matches the repo).
++
++Every line below must survive the redesign word for word.
++
++## Page meta (app/layout.tsx, unchanged)
++- Title: SocialPay | Social Payments on Arc
++- Description, Open Graph and Twitter tags, canonical, Organization schema (X, GitHub, Circle partner page)
++
++## Nav
++- Brand: SocialPay (logo)
++- Links: Features (/#features), Security (/#security), Roadmap (/#roadmap), Docs (/docs)
++- Icon links: GitHub (https://github.com/Optimusjishu5/Arcsocialpay), X (https://x.com/SocialPayHQ), Email (mailto, only when NEXT_PUBLIC_CONTACT_EMAIL is set)
++- Theme toggle
++- Launch App (/home); "Launch" on small screens
++- Mobile menu: Features, Security, Roadmap, Docs, GitHub, X (Twitter), Email us, Launch App
++
++## Hero
++- Badges: "Built on Arc Mainnet", "USDC-powered"
++- Headline: "Social Payments. One Seamless Experience."
++- Paragraph: "SocialPay brings messaging, a social feed and native USDC payments into one app on Arc. Our mission: make sending money as easy and as personal as sending a message, without giving up control of your funds."
++- Animated mark with USDC, EURC and cirBTC coins
++- Currently no Launch App / Docs buttons in the hero (they are in the nav)
++
++## Circle Alliance Program card
++- "Circle Alliance Program", "Certified Member", "SocialPay is a certified member of the Circle Alliance Program."
++- "Verified" pill, "View certificate" link and certificate image (https://partners.circle.com/partner/socialpay)
++
++## Inside the app (#product)
++- "Inside the app", "Swap, bridge, and message from one place. Preview screens use demo values."
++- Swap (Arc Mainnet): You pay 100.00 USDC, You receive 92.41 EURC, Rate "1 USDC ≈ 0.92 EURC", "Review swap"
++- Bridge (Circle CCTP): From Arc, To Base, Amount 50.00 USDC, "Burn on Arc", "Attestation received", "Mint on Base", "Bridge USDC"
++- Messages (Onchain): "Can you cover the tickets? I'll pay you back.", "Done. Sending 40 USDC.", "40.00 USDC sent", "Settled onchain", "Got it. Thanks!", "Message or send USDC…"
++- Screen-reader summaries for each demo screen
++
++## Key features (#features)
++- Label "Key features"; title "Everything a payment needs, and a way to talk about it"; "Pay, split, chat and move money, all from your wallet."
++- Payments: Send and receive USDC (/docs/send-receive-usdc), Batch and split (/docs/batch-split-payments), Requests and reminders (/docs/requests-scheduling); connector "talk about every payment"
++- Social: Chat with in-chat pay (/docs/messaging-social), Social feed and tips (/docs/messaging-social), Full activity history (/docs/user-guide); connector "move money across tokens and chains"
++- Swap and bridge: Swap on Arc (/docs/swap-integration), Bridge USDC with "New" badge (/docs/bridge-integration)
++- All item descriptions as in `Sections.tsx`
++
++## Integrations (#integrations)
++- Label "Integrations"; title "Built on Circle and Arc, open to the best routes"
++- Note: "Each integration below is used in the app today. Third-party services are labelled as such. Mentioning a service does not imply a partnership."
++- Six cards: USDC, EURC and cirBTC (Circle); Circle App Kit: CCTP bridge (Circle); Circle App Kit: swap (Circle); Arc Mainnet (Arc); Uniswap v3, KyberSwap and AchSwap (Third party); LI.FI, Across and Relay (Third party)
++- Link: "Read the Circle integration guide" (/docs/circle-integrations)
++
++## Security and transparency (#security)
++- Title "Open source, minimal contract, honest limits"; six security points (exact text in `Trust.tsx`)
++- Contract on Arc Mainnet: ArcSocialPay, 0x3b61FC789342B02Ae9DA3Bcece910AFaAd40bf54
++- Chips: Holds no funds, No fees, 75 Foundry tests
++- Contract verification: 75/75 "Foundry tests passing"; 100% "line, branch and function coverage of ArcSocialPay.sol"
++- "Internal verification, not an independent audit"
++- Links: View the repository on GitHub, View on Arc Explorer, Read the source, Security documentation (/docs/security)
++- Currently no copy button on the address
++
++## Roadmap (#roadmap)
++- Title "What exists today, and where it can go"; "Shipped items are live in the app. The next list holds goals, not dated promises."
++- Shipped (Live): Payments on Arc Mainnet, ArcSocialPay contract, Messaging and social feed, Swap, Bridge, Full activity history
++- Next (Goals): Circle Gateway (Up next), Escrow payments (Up next), Automated recurring payments, More bridge recognition
++- Item text exactly as in `src/site/roadmap.ts`
++
++## Community and footer
++- "Community", "Build and talk with us"
++- Cards: Documentation ("Guides and reference"), GitHub ("Open-source code"), Follow on X ("News and updates"), Contact ("Email the team", only when email env is set)
++- Footer: "SocialPay | Built on Arc"; links Website, Arc Explorer, Circle Alliance, Terms of Service, Privacy Policy
++
++## In your brief but NOT on the page today
++These do not exist in the repo or on the live page, so I will not invent copy for them without your direction:
++1. Marquee of Circle, Arc, Uniswap v3, KyberSwap, AchSwap, LI.FI, Across, Relay. I can build it from the integration names only, with the existing no-partnership note below it.
++2. Big number cards ("50", "75/75", "100%", "No fees"). The facts exist (50 recipients, 75/75, 100%, no fees) but their labels would be new. I will reuse existing phrases only.
++3. Hero Launch App and Docs buttons (they exist only in the nav).
++4. Tabs in "Inside the app" (today three phones side by side).
++5. Copy button on the contract address.
++6. Section order: today the certificate card follows the hero and "Inside the app" comes before features.
+diff --git a/src/site/landing/AppTabs.tsx b/src/site/landing/AppTabs.tsx
+new file mode 100644
+index 0000000..66e4282
+--- /dev/null
++++ b/src/site/landing/AppTabs.tsx
+@@ -0,0 +1,58 @@
++'use client'
++
++import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
++
++export interface AppTab { id: string; label: string; panel: ReactNode }
++
++/**
++ * Tabs for the "Inside the app" screens. Every panel stays in the page (inactive ones are hidden), so the
++ * words stay readable without scripts. Arrow keys, Home and End move between tabs.
++ */
++export function AppTabs({ tabs }: { tabs: AppTab[] }) {
++  const [active, setActive] = useState(tabs[0]?.id ?? '')
++  const buttons = useRef<Array<HTMLButtonElement | null>>([])
++
++  const move = (e: KeyboardEvent, from: number) => {
++    const last = tabs.length - 1
++    const next = e.key === 'ArrowRight' ? (from === last ? 0 : from + 1)
++      : e.key === 'ArrowLeft' ? (from === 0 ? last : from - 1)
++      : e.key === 'Home' ? 0
++      : e.key === 'End' ? last
++      : -1
++    if (next < 0) return
++    e.preventDefault()
++    setActive(tabs[next].id)
++    buttons.current[next]?.focus()
++  }
++
++  return (
++    <div>
++      <div role="tablist" aria-label="Inside the app" className="lp-tabs">
++        {tabs.map((t, i) => (
++          <button
++            key={t.id}
++            ref={(el) => { buttons.current[i] = el }}
++            type="button"
++            role="tab"
++            id={`tab-${t.id}`}
++            aria-selected={active === t.id}
++            aria-controls={`panel-${t.id}`}
++            tabIndex={active === t.id ? 0 : -1}
++            onClick={() => setActive(t.id)}
++            onKeyDown={(e) => move(e, i)}
++            className="lp-tab site-focus"
++          >
++            {t.label}
++          </button>
++        ))}
++      </div>
++      <div className="mt-8">
++        {tabs.map((t) => (
++          <div key={t.id} role="tabpanel" id={`panel-${t.id}`} aria-labelledby={`tab-${t.id}`} hidden={active !== t.id} className="lp-panel">
++            {t.panel}
++          </div>
++        ))}
++      </div>
++    </div>
++  )
++}
+diff --git a/src/site/landing/CircleCertified.tsx b/src/site/landing/CircleCertified.tsx
+index 183fde2..7fea3b8 100644
+--- a/src/site/landing/CircleCertified.tsx
++++ b/src/site/landing/CircleCertified.tsx
+@@ -28,7 +28,7 @@ function VerifiedSeal({ size = 30 }: { size?: number }) {
+  */
+ export function CircleCertified() {
+   return (
+-    <section aria-label="Circle Alliance Program certification" className="mx-auto max-w-6xl px-4 pb-4 sm:px-6">
++    <section aria-label="Circle Alliance Program certification" className="mx-auto max-w-6xl px-4 pb-12 sm:px-6 sm:pb-16">
+       <div
+         className="mx-auto w-full max-w-xl rounded-[32px] p-6 sm:p-8"
+         style={{ background: '#fdfcfa', border: '1px solid rgba(20,27,56,0.08)', boxShadow: '0 28px 60px -28px rgba(20,27,56,0.45), 0 2px 0 rgba(255,255,255,0.6) inset' }}
+diff --git a/src/site/landing/CopyButton.tsx b/src/site/landing/CopyButton.tsx
+new file mode 100644
+index 0000000..a22b82d
+--- /dev/null
++++ b/src/site/landing/CopyButton.tsx
+@@ -0,0 +1,30 @@
++'use client'
++
++import { useEffect, useRef, useState } from 'react'
++import { Check, Copy } from 'lucide-react'
++
++/** Copies a public value (such as a contract address) to the clipboard and confirms it. */
++export function CopyButton({ value, label }: { value: string; label: string }) {
++  const [copied, setCopied] = useState(false)
++  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
++
++  useEffect(() => () => clearTimeout(timer.current), [])
++
++  const copy = async () => {
++    try {
++      await navigator.clipboard.writeText(value)
++      setCopied(true)
++      clearTimeout(timer.current)
++      timer.current = setTimeout(() => setCopied(false), 1800)
++    } catch {
++      setCopied(false)
++    }
++  }
++
++  return (
++    <button type="button" onClick={copy} className="lp-copy site-focus" aria-label={label}>
++      {copied ? <Check size={15} strokeWidth={2.6} aria-hidden /> : <Copy size={15} aria-hidden />}
++      <span aria-live="polite">{copied ? 'Copied' : 'Copy'}</span>
++    </button>
++  )
++}
+diff --git a/src/site/landing/CountUp.tsx b/src/site/landing/CountUp.tsx
+new file mode 100644
+index 0000000..9350251
+--- /dev/null
++++ b/src/site/landing/CountUp.tsx
+@@ -0,0 +1,43 @@
++'use client'
++
++import { useEffect, useRef, useState } from 'react'
++
++/**
++ * A whole number that counts up from 0 the first time it scrolls into view. The final value is in the
++ * page from the start (and read out by screen readers); with reduced motion it simply stays there.
++ */
++export function CountUp({ to, suffix = '' }: { to: number; suffix?: string }) {
++  const ref = useRef<HTMLSpanElement>(null)
++  const [value, setValue] = useState(to)
++
++  useEffect(() => {
++    const el = ref.current
++    if (!el || !('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
++    let frame = 0
++    setValue(0)
++    const io = new IntersectionObserver(([entry]) => {
++      if (!entry?.isIntersecting) return
++      io.disconnect()
++      const start = performance.now()
++      const duration = 1300
++      const tick = (now: number) => {
++        const t = Math.min(1, (now - start) / duration)
++        setValue(Math.round(to * (1 - Math.pow(1 - t, 3))))
++        if (t < 1) frame = requestAnimationFrame(tick)
++      }
++      frame = requestAnimationFrame(tick)
++    }, { threshold: 0.4 })
++    io.observe(el)
++    return () => {
++      io.disconnect()
++      cancelAnimationFrame(frame)
++    }
++  }, [to])
++
++  return (
++    <span ref={ref}>
++      <span className="sr-only">{to}{suffix}</span>
++      <span aria-hidden className="tabnum">{value}{suffix}</span>
++    </span>
++  )
++}
+diff --git a/src/site/landing/FeatureArt.tsx b/src/site/landing/FeatureArt.tsx
+new file mode 100644
+index 0000000..7d275e2
+--- /dev/null
++++ b/src/site/landing/FeatureArt.tsx
+@@ -0,0 +1,55 @@
++// Small original illustrations for the three feature cards: thin orange outlines with soft sky-blue and
++// navy accents. Decorative only (aria-hidden).
++
++const O = '#E4572E'
++const N = '#14213D'
++const S = '#BFE0F7'
++
++const line = { stroke: O, strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round', vectorEffect: 'non-scaling-stroke' } as const
++
++export function PaymentsArt() {
++  return (
++    <svg viewBox="0 0 280 130" aria-hidden focusable="false" className="h-auto w-full">
++      <circle cx="70" cy="70" r="34" fill={S} fillOpacity=".7" {...line} />
++      <circle cx="70" cy="70" r="24" fill="none" {...line} strokeDasharray="3 5" />
++      <path d="M62 70 H78 M70 62 V78" stroke={N} strokeWidth="2.2" strokeLinecap="round" />
++      <circle cx="212" cy="70" r="34" fill="#fff" fillOpacity=".85" {...line} />
++      <circle cx="212" cy="70" r="24" fill="none" {...line} strokeDasharray="3 5" />
++      <path d="M204 72 L210 78 L222 63" stroke={N} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
++      <path d="M112 54 C132 28 152 28 172 54" fill="none" {...line} />
++      <path d="M164 46 L173 55 L161 58" fill="none" {...line} />
++      <path d="M170 90 C150 112 130 112 110 90" fill="none" {...line} strokeOpacity=".5" strokeDasharray="2 6" />
++    </svg>
++  )
++}
++
++export function SocialArt() {
++  return (
++    <svg viewBox="0 0 280 130" aria-hidden focusable="false" className="h-auto w-full">
++      <path d="M40 30 H140 a14 14 0 0 1 14 14 V70 a14 14 0 0 1 -14 14 H80 L58 102 V84 H54 a14 14 0 0 1 -14 -14 V44 a14 14 0 0 1 14 -14 Z" fill="#fff" fillOpacity=".9" {...line} />
++      {[72, 92, 112].map((x) => <circle key={x} cx={x} cy="57" r="4" fill={O} fillOpacity=".7" />)}
++      <path d="M232 52 H150 a14 14 0 0 0 -14 14 V90 a14 14 0 0 0 14 14 H200 L222 120 V104 H232 a14 14 0 0 0 14 -14 V66 a14 14 0 0 0 -14 -14 Z" fill={N} />
++      <circle cx="170" cy="78" r="10" fill={S} />
++      <path d="M190 74 H226 M190 84 H212" stroke="#fff" strokeOpacity=".75" strokeWidth="2.4" strokeLinecap="round" />
++      <path d="M236 22 c-6 -9 -18 -2 -10 7 l10 9 l10 -9 c8 -9 -4 -16 -10 -7 Z" fill="none" {...line} />
++    </svg>
++  )
++}
++
++export function SwapArt() {
++  return (
++    <svg viewBox="0 0 280 130" aria-hidden focusable="false" className="h-auto w-full">
++      <circle cx="84" cy="48" r="26" fill={S} fillOpacity=".75" {...line} />
++      <circle cx="84" cy="48" r="17" fill="none" {...line} strokeDasharray="3 5" />
++      <circle cx="196" cy="48" r="26" fill="#fff" fillOpacity=".9" {...line} />
++      <circle cx="196" cy="48" r="17" fill="none" {...line} strokeDasharray="3 5" />
++      <path d="M118 38 H162 M154 31 L162 38 L154 45" stroke={N} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
++      <path d="M162 58 H118 M126 51 L118 58 L126 65" stroke={N} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
++      <path d="M24 122 C70 84 210 84 256 122" fill="none" {...line} />
++      <path d="M24 122 H256" stroke={N} strokeOpacity=".35" strokeWidth="1.4" />
++      {[70, 110, 140, 170, 210].map((x, i) => (
++        <path key={x} d={`M${x} ${[104, 96, 94, 96, 104][i]} V122`} stroke={N} strokeOpacity=".4" strokeWidth="1.4" />
++      ))}
++    </svg>
++  )
++}
+diff --git a/src/site/landing/Features.tsx b/src/site/landing/Features.tsx
+new file mode 100644
+index 0000000..a1b4e2a
+--- /dev/null
++++ b/src/site/landing/Features.tsx
+@@ -0,0 +1,81 @@
++import Link from 'next/link'
++import { ArrowDown, ArrowLeftRight, CalendarClock, CircleDollarSign, Compass, History, MessageSquare, SplitSquareHorizontal, Waypoints } from 'lucide-react'
++import type { LucideIcon } from 'lucide-react'
++import { PaymentsArt, SocialArt, SwapArt } from './FeatureArt'
++import { Reveal } from './Reveal'
++
++interface Feature { icon: LucideIcon; title: string; text: string; href: string; /** Small label next to the title. */ badge?: string }
++interface FeatureGroup { label: string; art: () => React.JSX.Element; items: Feature[]; /** Connector pill shown after the group. */ connector?: string }
++
++const FEATURE_GROUPS: FeatureGroup[] = [
++  {
++    label: 'Payments', art: PaymentsArt, connector: 'talk about every payment',
++    items: [
++      { icon: CircleDollarSign, title: 'Send and receive USDC', text: 'Pay any address in USDC. Add a memo that is recorded onchain with the payment.', href: '/docs/send-receive-usdc' },
++      { icon: SplitSquareHorizontal, title: 'Batch and split', text: 'Pay up to 50 recipients from a CSV, or split a bill into shareable payment links.', href: '/docs/batch-split-payments' },
++      { icon: CalendarClock, title: 'Requests and reminders', text: 'Share a payment request link with an optional amount, note and expiry. Set recurring reminders.', href: '/docs/requests-scheduling' },
++    ],
++  },
++  {
++    label: 'Social', art: SocialArt, connector: 'move money across tokens and chains',
++    items: [
++      { icon: MessageSquare, title: 'Chat with in-chat pay', text: 'Direct messages and groups where a payment is one tap away. Private chats are protected by wallet signatures.', href: '/docs/messaging-social' },
++      { icon: Compass, title: 'Social feed and tips', text: 'Posts, likes, comments, reposts and follows, with USDC tips sent to authors.', href: '/docs/messaging-social' },
++      { icon: History, title: 'Full activity history', text: 'Your complete Arc history in one searchable list, with day groups and CSV export.', href: '/docs/user-guide' },
++    ],
++  },
++  {
++    label: 'Swap and bridge', art: SwapArt,
++    items: [
++      { icon: ArrowLeftRight, title: 'Swap on Arc', text: 'Compare Uniswap v3, KyberSwap and the new AchSwap, route any token with LI.FI, or swap stablecoins with Circle App Kit.', href: '/docs/swap-integration' },
++      { icon: Waypoints, title: 'Bridge USDC', badge: 'New', text: 'Move native USDC with Circle CCTP V2 between Arc and other networks, and from Arc to Sui, or compare Across, Relay and LI.FI routes side by side.', href: '/docs/bridge-integration' },
++    ],
++  },
++]
++
++export function Features() {
++  return (
++    <section id="features" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-16 sm:px-6 sm:py-24">
++      <div className="mb-10 grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-10">
++        <div>
++          <p className="int-pill"><span className="int-pill-dot" aria-hidden /> Key features</p>
++        </div>
++        <div className="max-w-3xl">
++          <h2 className="display text-3xl font-bold text-balance sm:text-4xl lg:text-5xl" style={{ color: 'var(--int-ink)' }}>
++            Everything a payment needs,
++            <br />
++            <span className="int-grad-text">and a way to talk about it</span>
++          </h2>
++          <p className="int-muted mt-4 text-pretty text-lg leading-relaxed">Pay, split, chat and move money, all from your wallet.</p>
++        </div>
++      </div>
++      <ul className="grid gap-5 lg:grid-cols-3">
++        {FEATURE_GROUPS.map((g, gi) => (
++          <Reveal key={g.label} tag="li" index={gi} className="min-w-0">
++            <section className="lp-card flex h-full flex-col p-5 sm:p-6" aria-label={g.label}>
++              <div className="lp-art-box"><g.art /></div>
++              <h3 className="display mt-5 text-2xl font-bold" style={{ color: 'var(--int-ink)' }}>{g.label}</h3>
++              <ul className="mt-3 flex-1">
++                {g.items.map((f) => (
++                  <li key={f.title} className="lp-feat-row">
++                    <Link href={f.href} className="site-focus group block rounded-2xl p-3 -mx-3 transition-colors hover:bg-[var(--lp-hover)]">
++                      <span className="flex items-center gap-3">
++                        <span className="int-tile lp-tile-sm" aria-hidden><f.icon size={18} strokeWidth={2.2} /></span>
++                        <span className="display text-base font-bold leading-snug" style={{ color: 'var(--int-ink)' }}>{f.title}</span>
++                        {f.badge && <span className="feat-badge">{f.badge}</span>}
++                      </span>
++                      <span className="int-muted mt-2 block text-[0.93rem] leading-relaxed">{f.text}</span>
++                    </Link>
++                  </li>
++                ))}
++              </ul>
++              {g.connector && (
++                <p className="lp-connector"><ArrowDown size={15} aria-hidden /> {g.connector}</p>
++              )}
++            </section>
++          </Reveal>
++        ))}
++      </ul>
++    </section>
++  )
++}
+diff --git a/src/site/landing/Hero.tsx b/src/site/landing/Hero.tsx
+new file mode 100644
+index 0000000..7ebae92
+--- /dev/null
++++ b/src/site/landing/Hero.tsx
+@@ -0,0 +1,77 @@
++import { Fragment, type CSSProperties } from 'react'
++import Link from 'next/link'
++import { ArrowUpRight } from 'lucide-react'
++import { LandingHero } from '@/components/dashboard/LandingHero'
++import { APP_URL, DOCS_URL } from '../links'
++import { HeroArt } from './HeroArt'
++import { HeroParallax } from './HeroParallax'
++import './landing.css'
++
++const HEADLINE = ['Social Payments.', 'One Seamless Experience.'] as const
++
++function Pill({ children }: { children: React.ReactNode }) {
++  return (
++    <span className="lp-pill inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold site-ink" style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}>
++      {children}
++    </span>
++  )
++}
++
++/** One headline line, revealed letter by letter. Words never break across lines. */
++function Line({ text, start, tone }: { text: string; start: number; tone: 'navy' | 'orange' }) {
++  let n = start
++  return (
++    <span className={`lp-line lp-${tone} block`}>
++      {text.split(' ').map((word, wi) => (
++        <Fragment key={wi}>
++          {wi > 0 && ' '}
++          <span className="lp-word">
++            {[...word].map((ch, ci) => (
++              <span key={ci} className="lp-letter" style={{ '--i': n++ } as CSSProperties}>{ch}</span>
++            ))}
++          </span>
++        </Fragment>
++      ))}
++    </span>
++  )
++}
++
++function ArrowSquare() {
++  return <span className="lp-btn-arrow" aria-hidden><ArrowUpRight size={16} strokeWidth={2.4} /></span>
++}
++
++export function Hero() {
++  const firstLength = HEADLINE[0].replace(/ /g, '').length
++  return (
++    <HeroParallax className="lp-hero relative overflow-hidden">
++      <div className="site-grid-bg lp-grid pointer-events-none absolute inset-0" aria-hidden />
++      <HeroArt />
++      <div className="relative z-10 mx-auto flex max-w-4xl flex-col items-center px-4 pb-48 pt-6 text-center sm:px-6 sm:pb-64 sm:pt-10">
++        {/* The box reserves the scaled size, because a transform does not change layout. */}
++        <div className="flex h-[230px] w-full items-center justify-center sm:h-[280px]">
++          <div className="origin-center scale-[0.9] sm:scale-[1.1]">
++            <LandingHero />
++          </div>
++        </div>
++        <div className="mt-4 flex flex-wrap justify-center gap-2">
++          <Pill><img src="/chains/arc.svg" alt="" width={14} height={14} /> Built on Arc Mainnet</Pill>
++          <Pill><img src="/tokens/usdc.png" alt="" width={14} height={14} className="rounded-full" /> USDC-powered</Pill>
++        </div>
++        <h1 className="display lp-h1 mt-6 max-w-4xl font-bold uppercase">
++          <span className="sr-only">Social Payments. One Seamless Experience.</span>
++          <span aria-hidden className="block">
++            <Line text={HEADLINE[0]} start={0} tone="navy" />
++            <Line text={HEADLINE[1]} start={firstLength} tone="orange" />
++          </span>
++        </h1>
++        <p className="lp-lead site-muted mx-auto mt-5 max-w-2xl text-pretty text-base leading-relaxed sm:text-lg">
++          SocialPay brings messaging, a social feed and native USDC payments into one app on Arc. Our mission: make sending money as easy and as personal as sending a message, without giving up control of your funds.
++        </p>
++        <div className="mt-8 flex flex-wrap justify-center gap-3">
++          <Link href={APP_URL} className="lp-btn site-btn site-focus">Launch App <ArrowSquare /></Link>
++          <Link href={DOCS_URL} className="lp-btn lp-btn-docs site-btn-ghost site-focus">Docs <ArrowSquare /></Link>
++        </div>
++      </div>
++    </HeroParallax>
++  )
++}
+diff --git a/src/site/landing/HeroArt.tsx b/src/site/landing/HeroArt.tsx
+new file mode 100644
+index 0000000..807e46d
+--- /dev/null
++++ b/src/site/landing/HeroArt.tsx
+@@ -0,0 +1,123 @@
++import type { CSSProperties } from 'react'
++
++// Original SocialPay hero artwork: hand-drawn clouds with thin orange outlines, soft green hills, a small
++// city, floating Circle token coins and chat bubbles. It is purely decorative (aria-hidden) and shown in
++// light mode only. Each .lp-layer drifts at its own --lp-speed while the page scrolls.
++
++const ORANGE = '#E4572E'
++
++const vars = (o: Record<string, string | number>) => o as CSSProperties
++
++function Cloud({ className, style }: { className?: string; style?: CSSProperties }) {
++  return (
++    <svg viewBox="0 0 240 110" fill="none" aria-hidden focusable="false" className={className} style={style}>
++      <path
++        d="M34 94 C10 94 4 66 28 60 C24 38 52 24 72 40 C82 14 122 10 134 36 C150 22 184 30 186 54 C212 50 232 70 214 88 C208 95 198 95 190 94 Z"
++        fill="#fff" fillOpacity=".78" stroke={ORANGE} strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke"
++      />
++      <path d="M58 76 C66 66 80 66 88 74" stroke={ORANGE} strokeOpacity=".55" strokeWidth="1.2" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
++      <path d="M130 66 C139 58 152 60 158 67" stroke={ORANGE} strokeOpacity=".55" strokeWidth="1.2" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
++    </svg>
++  )
++}
++
++// x, width, height of each building on a 150px baseline.
++const BUILDINGS: ReadonlyArray<readonly [number, number, number]> = [
++  [20, 46, 70], [74, 36, 100], [116, 54, 60], [176, 40, 120], [222, 58, 84], [286, 34, 64], [326, 50, 110],
++  [382, 40, 78], [428, 56, 128], [490, 38, 90], [534, 52, 66], [592, 40, 104], [638, 46, 72], [690, 26, 56],
++]
++
++function City() {
++  return (
++    <svg viewBox="0 0 720 150" aria-hidden focusable="false" className="h-auto w-full" preserveAspectRatio="xMidYMax meet">
++      <defs>
++        <pattern id="lp-win" width="12" height="16" patternUnits="userSpaceOnUse">
++          <rect x="3" y="4" width="5" height="7" rx="1" fill="#fff" fillOpacity=".85" />
++        </pattern>
++      </defs>
++      {BUILDINGS.map(([x, w, h], i) => (
++        <g key={x}>
++          <rect x={x} y={150 - h} width={w} height={h} fill={i % 2 ? '#CFE3F3' : '#DDEBF6'} stroke="rgba(20,33,61,.28)" strokeWidth="1" vectorEffect="non-scaling-stroke" />
++          <rect x={x + 5} y={150 - h + 6} width={w - 10} height={h - 12} fill="url(#lp-win)" />
++        </g>
++      ))}
++      {/* Two rooftop accents in the brand orange. */}
++      <path d="M196 30 V12 M428 22 V4" stroke={ORANGE} strokeWidth="1.5" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
++    </svg>
++  )
++}
++
++function Coin({ src, className, delay }: { src: string; className: string; delay: string }) {
++  return (
++    <span className={`lp-float absolute ${className}`} style={vars({ '--d': delay })}>
++      <img
++        src={src} alt="" width={44} height={44} loading="lazy" decoding="async"
++        className="h-9 w-9 rounded-full bg-white p-1 sm:h-11 sm:w-11"
++        style={{ boxShadow: '0 10px 22px -8px rgba(20,33,61,.35), 0 0 0 1px rgba(20,33,61,.08)' }}
++      />
++    </span>
++  )
++}
++
++/** A chat bubble with typing dots and a token coin. It carries no words: it only hints at chat. */
++function Bubble({ className, delay, out }: { className: string; delay: string; out?: boolean }) {
++  return (
++    <span
++      className={`lp-float absolute items-center gap-1.5 px-3 py-2.5 ${className}`}
++      style={vars({
++        '--d': delay,
++        background: out ? '#14213d' : '#fff',
++        borderRadius: out ? '18px 18px 4px 18px' : '18px 18px 18px 4px',
++        boxShadow: '0 12px 26px -12px rgba(20,33,61,.4), 0 0 0 1px rgba(20,33,61,.08)',
++      })}
++    >
++      <img src="/tokens/usdc.png" alt="" width={18} height={18} loading="lazy" decoding="async" className="h-[18px] w-[18px] rounded-full" />
++      {[0, 1, 2].map((i) => (
++        <i key={i} className="h-1.5 w-1.5 rounded-full" style={{ background: out ? 'rgba(255,255,255,.7)' : 'rgba(20,33,61,.35)' }} />
++      ))}
++    </span>
++  )
++}
++
++export function HeroArt() {
++  return (
++    <div className="lp-art pointer-events-none absolute inset-0 z-0" aria-hidden>
++      {/* Far clouds */}
++      <div className="lp-layer absolute inset-0" style={vars({ '--lp-speed': 0.1 })}>
++        <Cloud className="absolute -left-10 top-[5%] w-[46%] max-w-[300px] sm:left-[3%]" />
++        <Cloud className="absolute -right-12 top-[15%] w-[42%] max-w-[260px] sm:right-[2%]" />
++        <Cloud className="absolute left-[4%] top-[48%] hidden w-[22%] max-w-[200px] opacity-80 lg:block" />
++        <Cloud className="absolute right-[6%] top-[58%] hidden w-[18%] max-w-[170px] opacity-80 lg:block" />
++      </div>
++
++      {/* Soft green hills behind the city */}
++      <div className="lp-layer absolute inset-0" style={vars({ '--lp-speed': 0.16 })}>
++        <div className="absolute -bottom-24 -left-[20%] h-64 w-[80%] rounded-[50%] bg-[#BFE3B1] opacity-80 blur-[14px]" />
++        <div className="absolute -bottom-28 -right-[15%] h-60 w-[75%] rounded-[50%] bg-[#A9D79B] opacity-80 blur-[14px]" />
++        <div className="absolute -bottom-20 left-[20%] h-48 w-[70%] rounded-[50%] bg-[#CBEABF] opacity-90 blur-[12px]" />
++      </div>
++
++      {/* City */}
++      <div className="lp-layer absolute inset-0" style={vars({ '--lp-speed': 0.22 })}>
++        <div className="absolute inset-x-0 bottom-5 mx-auto w-full max-w-[900px] px-2 sm:bottom-8">
++          <City />
++        </div>
++      </div>
++
++      {/* Front hill */}
++      <div className="lp-layer absolute inset-0" style={vars({ '--lp-speed': 0.3 })}>
++        <div className="absolute -inset-x-[10%] -bottom-36 h-56 rounded-[50%] bg-[#9ACD8C] blur-[10px]" />
++      </div>
++
++      {/* Floating coins and chat bubbles */}
++      <div className="lp-layer absolute inset-0" style={vars({ '--lp-speed': 0.42 })}>
++        <Coin src="/tokens/usdc.png" className="left-3 top-[9%] sm:left-[8%] sm:top-[10%]" delay="0s" />
++        <Coin src="/tokens/eurc.png" className="right-3 top-[20%] sm:right-[8%] sm:top-[22%]" delay="-2s" />
++        <Coin src="/tokens/cirbtc.png" className="left-[18%] top-[30%] hidden sm:block" delay="-4s" />
++        <Bubble className="bottom-[118px] right-5 flex lg:hidden" delay="-1s" out />
++        <Bubble className="left-[5%] top-[44%] hidden lg:flex" delay="-3s" />
++        <Bubble className="right-[6%] top-[56%] hidden lg:flex" delay="-5s" out />
++      </div>
++    </div>
++  )
++}
+diff --git a/src/site/landing/HeroParallax.tsx b/src/site/landing/HeroParallax.tsx
+new file mode 100644
+index 0000000..62a4353
+--- /dev/null
++++ b/src/site/landing/HeroParallax.tsx
+@@ -0,0 +1,35 @@
++'use client'
++
++import { useEffect, useRef, type ReactNode } from 'react'
++
++/**
++ * Hero wrapper that publishes how far the page has scrolled past the hero as the CSS variable --lp-y.
++ * Layers inside (.lp-layer) multiply it by their own --lp-speed, so the art drifts at different rates.
++ * Nothing runs for people who ask their device to reduce motion: the variable simply stays at 0.
++ */
++export function HeroParallax({ children, className }: { children: ReactNode; className?: string }) {
++  const ref = useRef<HTMLElement>(null)
++
++  useEffect(() => {
++    const el = ref.current
++    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
++    let frame = 0
++    const update = () => {
++      frame = 0
++      const rect = el.getBoundingClientRect()
++      if (rect.bottom < 0) return
++      el.style.setProperty('--lp-y', String(Math.max(0, Math.min(-rect.top, rect.height))))
++    }
++    const onScroll = () => {
++      if (!frame) frame = requestAnimationFrame(update)
++    }
++    update()
++    window.addEventListener('scroll', onScroll, { passive: true })
++    return () => {
++      window.removeEventListener('scroll', onScroll)
++      if (frame) cancelAnimationFrame(frame)
++    }
++  }, [])
++
++  return <section ref={ref} className={className}>{children}</section>
++}
+diff --git a/src/site/landing/Landing.tsx b/src/site/landing/Landing.tsx
+index be7b97c..0c00edb 100644
+--- a/src/site/landing/Landing.tsx
++++ b/src/site/landing/Landing.tsx
+@@ -1,46 +1,15 @@
+-import { LandingHero } from '@/components/dashboard/LandingHero'
+ import { SiteHeader } from '../SiteHeader'
+ import { SiteFooter } from '../SiteFooter'
+ import { ProductPreview } from './ProductPreview'
+-import { Features, Integrations } from './Sections'
++import { Integrations } from './Sections'
++import { Features } from './Features'
++import { Marquee } from './Marquee'
++import { Numbers } from './Numbers'
++import { Reveal } from './Reveal'
++import './sections.css'
+ import { Roadmap, Security } from './Trust'
+ import { CircleCertified } from './CircleCertified'
+-
+-function Pill({ children }: { children: React.ReactNode }) {
+-  return (
+-    <span className="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold site-ink" style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}>
+-      {children}
+-    </span>
+-  )
+-}
+-
+-function Hero() {
+-  return (
+-    <section className="relative overflow-hidden">
+-      <div className="site-grid-bg pointer-events-none absolute inset-0" aria-hidden />
+-      {/* One centered column: the animated mark sits on the exact middle line of the page, with the
+-          headline and text centered beneath it. */}
+-      <div className="relative mx-auto flex max-w-4xl flex-col items-center px-4 pb-16 pt-10 text-center sm:px-6 sm:pb-24 sm:pt-14">
+-        {/* The box reserves the scaled size, because a transform does not change layout. */}
+-        <div className="flex h-[260px] w-full items-center justify-center sm:h-[300px]">
+-          <div className="origin-center scale-100 sm:scale-[1.15]">
+-            <LandingHero />
+-          </div>
+-        </div>
+-        <div className="mt-6 flex flex-wrap justify-center gap-2">
+-          <Pill><img src="/chains/arc.svg" alt="" width={14} height={14} /> Built on Arc Mainnet</Pill>
+-          <Pill><img src="/tokens/usdc.png" alt="" width={14} height={14} className="rounded-full" /> USDC-powered</Pill>
+-        </div>
+-        <h1 className="display mt-6 max-w-3xl text-4xl font-bold leading-[1.05] site-ink text-balance sm:text-6xl">
+-          Social Payments. One Seamless Experience.
+-        </h1>
+-        <p className="site-muted mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-pretty">
+-          SocialPay brings messaging, a social feed and native USDC payments into one app on Arc. Our mission: make sending money as easy and as personal as sending a message, without giving up control of your funds.
+-        </p>
+-      </div>
+-    </section>
+-  )
+-}
++import { Hero } from './Hero'
+ 
+ /** Marketing homepage. Wrapped in .landing-root so a payment link (/?pay=...) can hide it while the app loads. */
+ export function Landing() {
+@@ -49,14 +18,16 @@ export function Landing() {
+       <SiteHeader />
+       <main>
+         <Hero />
+-        <CircleCertified />
+-        <ProductPreview />
++        <Reveal><Marquee /></Reveal>
+         <Features />
++        <ProductPreview />
+         <Integrations />
+         <Security />
++        <Reveal><CircleCertified /></Reveal>
++        <Numbers />
+         <Roadmap />
+       </main>
+-      <SiteFooter />
++      <Reveal><SiteFooter /></Reveal>
+     </div>
+   )
+ }
+diff --git a/src/site/landing/Marquee.tsx b/src/site/landing/Marquee.tsx
+new file mode 100644
+index 0000000..8a148c4
+--- /dev/null
++++ b/src/site/landing/Marquee.tsx
+@@ -0,0 +1,44 @@
++// An endless row of the services SocialPay uses. Names only: no claims, no partner logos beyond the
++// marks already in /public. The second copy is hidden from assistive technology.
++
++interface Item { name: string; logo: string }
++
++const ITEMS: Item[] = [
++  { name: 'Circle', logo: '/circle-mark.svg' },
++  { name: 'Arc', logo: '/chains/arc.svg' },
++  { name: 'Uniswap v3', logo: '/routers/uniswap.webp' },
++  { name: 'KyberSwap', logo: '/routers/kyberswap.webp' },
++  { name: 'AchSwap', logo: '/routers/achswap.webp' },
++  { name: 'LI.FI', logo: '/routers/lifi.webp' },
++  { name: 'Across', logo: '/routers/across.webp' },
++  { name: 'Relay', logo: '/routers/relay.webp' },
++]
++
++function Row({ hidden }: { hidden?: boolean }) {
++  return (
++    <ul className="lp-marquee-row" aria-hidden={hidden || undefined}>
++      {ITEMS.map((i) => (
++        <li key={i.name} className="lp-marquee-item">
++          <span className="lp-marquee-chip">
++            <img src={i.logo} alt="" width={22} height={22} loading="lazy" decoding="async" className="h-[22px] w-[22px] rounded-full object-contain" />
++          </span>
++          <span className="display text-base font-bold sm:text-lg">{i.name}</span>
++        </li>
++      ))}
++    </ul>
++  )
++}
++
++export function Marquee() {
++  return (
++    <section aria-label="Services SocialPay works with" className="mx-auto max-w-6xl px-4 pb-6 sm:px-6">
++      <div className="lp-marquee">
++        <div className="lp-marquee-track">
++          <Row />
++          <Row hidden />
++        </div>
++      </div>
++      <p className="int-muted mt-4 text-center text-sm">Third-party services are labelled as such. Mentioning a service does not imply a partnership.</p>
++    </section>
++  )
++}
+diff --git a/src/site/landing/Numbers.tsx b/src/site/landing/Numbers.tsx
+new file mode 100644
+index 0000000..8636eef
+--- /dev/null
++++ b/src/site/landing/Numbers.tsx
+@@ -0,0 +1,31 @@
++import { CountUp } from './CountUp'
++import { Reveal } from './Reveal'
++
++// Every figure and every label below already appears elsewhere on this page (features and security).
++
++interface Stat { big: React.ReactNode; label: string }
++
++const STATS: Stat[] = [
++  { big: <CountUp to={50} />, label: 'Pay up to 50 recipients from a CSV' },
++  { big: <><CountUp to={75} />/75</>, label: 'Foundry tests passing' },
++  { big: <CountUp to={100} suffix="%" />, label: 'line, branch and function coverage of ArcSocialPay.sol' },
++  { big: 'No fees', label: 'The ArcSocialPay contract charges no fees' },
++]
++
++export function Numbers() {
++  return (
++    <section aria-label="ArcSocialPay in numbers" className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 sm:pb-24">
++      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
++        {STATS.map((s, i) => (
++          <Reveal key={s.label} tag="li" index={i} className="min-w-0">
++            <div className="lp-card lp-stat">
++              <p className="display lp-stat-big">{s.big}</p>
++              <p className="int-muted mt-3 text-[0.95rem] leading-snug">{s.label}</p>
++            </div>
++          </Reveal>
++        ))}
++      </ul>
++      <p className="int-muted mt-5 text-center text-sm font-medium">Internal verification, not an independent audit</p>
++    </section>
++  )
++}
+diff --git a/src/site/landing/ProductPreview.tsx b/src/site/landing/ProductPreview.tsx
+index 9cc6726..f35d016 100644
+--- a/src/site/landing/ProductPreview.tsx
++++ b/src/site/landing/ProductPreview.tsx
+@@ -1,4 +1,6 @@
+ import { ArrowRight, ArrowUpDown, Check } from 'lucide-react'
++import { AppTabs } from './AppTabs'
++import { Reveal } from './Reveal'
+ 
+ // "Inside the app": three phone-style mockups of the real screens. Every number and name here is a
+ // fixed demo value, and the section says so. Nothing is read from a wallet and nothing is clickable.
+@@ -71,7 +73,7 @@ function Cta({ children }: { children: React.ReactNode }) {
+ /** The phone: a dark navy frame with a soft blue glow, around a light screen. */
+ function Phone({ title, label, summary, children }: { title: string; label: string; summary: string; children: React.ReactNode }) {
+   return (
+-    <figure className="mx-auto w-full max-w-[380px] lg:max-w-none">
++    <figure className="mx-auto w-full max-w-[380px]">
+       <div
+         className="rounded-[32px] p-3 transition-transform duration-300 motion-safe:hover:-translate-y-1"
+         style={{
+@@ -88,7 +90,7 @@ function Phone({ title, label, summary, children }: { title: string; label: stri
+           {children}
+         </div>
+       </div>
+-      <figcaption className="sr-only">{summary}</figcaption>
++      <figcaption className="lp-demo-cap">{summary}</figcaption>
+     </figure>
+   )
+ }
+@@ -183,17 +185,20 @@ function MessagesScreen() {
+ export function ProductPreview() {
+   return (
+     <section id="product" className="relative mx-auto max-w-6xl scroll-mt-20 px-4 py-16 sm:px-6 sm:py-24">
+-      <div className="pointer-events-none absolute inset-x-0 top-1/3 -z-10 mx-auto h-[420px] max-w-4xl opacity-60" aria-hidden
+-        style={{ background: 'radial-gradient(60% 60% at 50% 50%, rgba(59,91,219,0.22), transparent 70%)' }} />
++      <div className="lp-product-glow pointer-events-none absolute inset-x-0 top-1/3 -z-10 mx-auto h-[420px] max-w-4xl opacity-60" aria-hidden />
+       <div className="mx-auto max-w-2xl text-center">
+         <h2 className="display text-3xl font-bold site-ink text-balance sm:text-5xl">Inside the app</h2>
+         <p className="site-muted mt-3 text-pretty text-base sm:text-lg">Swap, bridge, and message from one place. Preview screens use demo values.</p>
+       </div>
+-      <div className="mt-12 grid grid-cols-1 gap-8 lg:grid-cols-3 lg:gap-6">
+-        <SwapScreen />
+-        <BridgeScreen />
+-        <MessagesScreen />
+-      </div>
++      <Reveal className="mt-10">
++        <AppTabs
++          tabs={[
++            { id: 'swap', label: 'Swap', panel: <SwapScreen /> },
++            { id: 'bridge', label: 'Bridge', panel: <BridgeScreen /> },
++            { id: 'messages', label: 'Messages', panel: <MessagesScreen /> },
++          ]}
++        />
++      </Reveal>
+     </section>
+   )
+ }
+diff --git a/src/site/landing/Reveal.tsx b/src/site/landing/Reveal.tsx
+new file mode 100644
+index 0000000..f19687c
+--- /dev/null
++++ b/src/site/landing/Reveal.tsx
+@@ -0,0 +1,40 @@
++'use client'
++
++import { useEffect, useRef, type CSSProperties, type ReactNode, type RefObject } from 'react'
++
++/**
++ * Fades and slides its children up the first time they scroll into view. `index` staggers siblings.
++ * The content is fully visible until the page has loaded in the browser, so nothing is lost without
++ * JavaScript. Elements already on screen stay as they are, and nothing moves for people who ask
++ * their device to reduce motion.
++ */
++export function Reveal({ children, className, index = 0, tag = 'div' }: {
++  children: ReactNode
++  className?: string
++  index?: number
++  tag?: 'div' | 'li' | 'section'
++}) {
++  const ref = useRef<HTMLElement>(null)
++
++  useEffect(() => {
++    const el = ref.current
++    if (!el || !('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
++    if (el.getBoundingClientRect().top < window.innerHeight * 0.95) return
++    el.dataset.rv = 'wait'
++    const io = new IntersectionObserver(([entry]) => {
++      if (entry?.isIntersecting) {
++        el.dataset.rv = 'in'
++        io.disconnect()
++      }
++    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 })
++    io.observe(el)
++    return () => io.disconnect()
++  }, [])
++
++  const Tag = tag as 'div'
++  return (
++    <Tag ref={ref as RefObject<HTMLDivElement>} className={className} style={{ '--k': index } as CSSProperties}>
++      {children}
++    </Tag>
++  )
++}
+diff --git a/src/site/landing/Sections.tsx b/src/site/landing/Sections.tsx
+index e0b3b3e..cc0f71b 100644
+--- a/src/site/landing/Sections.tsx
++++ b/src/site/landing/Sections.tsx
+@@ -1,82 +1,8 @@
+ import Link from 'next/link'
+-import { ArrowDown, ArrowLeftRight, CalendarClock, CircleDollarSign, Compass, FileText, History, MessageSquare, Route, SplitSquareHorizontal, Waypoints } from 'lucide-react'
++import { ArrowLeftRight, FileText, Route } from 'lucide-react'
++import { Reveal } from './Reveal'
+ import type { LucideIcon } from 'lucide-react'
+ 
+-interface Feature { icon: LucideIcon; title: string; text: string; href: string; /** Small label next to the title. */ badge?: string }
+-interface FeatureGroup { label: string; tone: 'device' | 'services' | 'arc'; items: Feature[]; /** Connector pill shown after the group. */ connector?: string }
+-
+-const FEATURE_GROUPS: FeatureGroup[] = [
+-  {
+-    label: 'Payments', tone: 'device', connector: 'talk about every payment',
+-    items: [
+-      { icon: CircleDollarSign, title: 'Send and receive USDC', text: 'Pay any address in USDC. Add a memo that is recorded onchain with the payment.', href: '/docs/send-receive-usdc' },
+-      { icon: SplitSquareHorizontal, title: 'Batch and split', text: 'Pay up to 50 recipients from a CSV, or split a bill into shareable payment links.', href: '/docs/batch-split-payments' },
+-      { icon: CalendarClock, title: 'Requests and reminders', text: 'Share a payment request link with an optional amount, note and expiry. Set recurring reminders.', href: '/docs/requests-scheduling' },
+-    ],
+-  },
+-  {
+-    label: 'Social', tone: 'services', connector: 'move money across tokens and chains',
+-    items: [
+-      { icon: MessageSquare, title: 'Chat with in-chat pay', text: 'Direct messages and groups where a payment is one tap away. Private chats are protected by wallet signatures.', href: '/docs/messaging-social' },
+-      { icon: Compass, title: 'Social feed and tips', text: 'Posts, likes, comments, reposts and follows, with USDC tips sent to authors.', href: '/docs/messaging-social' },
+-      { icon: History, title: 'Full activity history', text: 'Your complete Arc history in one searchable list, with day groups and CSV export.', href: '/docs/user-guide' },
+-    ],
+-  },
+-  {
+-    label: 'Swap and bridge', tone: 'arc',
+-    items: [
+-      { icon: ArrowLeftRight, title: 'Swap on Arc', text: 'Compare Uniswap v3, KyberSwap and the new AchSwap, route any token with LI.FI, or swap stablecoins with Circle App Kit.', href: '/docs/swap-integration' },
+-      { icon: Waypoints, title: 'Bridge USDC', badge: 'New', text: 'Move native USDC with Circle CCTP V2 between Arc and other networks, and from Arc to Sui, or compare Across, Relay and LI.FI routes side by side.', href: '/docs/bridge-integration' },
+-    ],
+-  },
+-]
+-
+-export function Features() {
+-  return (
+-    <section id="features" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-16 sm:px-6 sm:py-24">
+-      <div className="mb-10 max-w-3xl">
+-        <p className="int-pill"><span className="int-pill-dot" aria-hidden /> Key features</p>
+-        <h2 className="display mt-5 text-3xl font-bold text-balance sm:text-4xl lg:text-5xl" style={{ color: 'var(--int-ink)' }}>
+-          Everything a payment needs,
+-          <br />
+-          <span className="int-grad-text">and a way to talk about it</span>
+-        </h2>
+-        <p className="int-muted mt-4 text-pretty text-lg leading-relaxed">Pay, split, chat and move money, all from your wallet.</p>
+-      </div>
+-      <div className="arch-shell">
+-        {FEATURE_GROUPS.map((g) => (
+-          <div key={g.label}>
+-            <section className="arch-lane" data-tone={g.tone} aria-label={g.label}>
+-              <h3 className="arch-label"><i aria-hidden /> {g.label}</h3>
+-              <ul className={`mt-4 grid gap-4 ${g.items.length === 2 ? 'lg:grid-cols-2' : 'lg:grid-cols-3'}`}>
+-                {g.items.map((f) => (
+-                  <li key={f.title}>
+-                    <Link href={f.href} className="arch-node feat-card site-focus block h-full">
+-                      <span className="flex items-center gap-3">
+-                        <span className="int-tile arch-tile" aria-hidden><f.icon size={20} strokeWidth={2.2} /></span>
+-                        <span className="display text-lg font-bold leading-snug" style={{ color: 'var(--int-ink)' }}>{f.title}</span>
+-                        {f.badge && <span className="feat-badge">{f.badge}</span>}
+-                      </span>
+-                      <span className="int-muted mt-4 block text-[0.95rem] leading-relaxed">{f.text}</span>
+-                    </Link>
+-                  </li>
+-                ))}
+-              </ul>
+-            </section>
+-            {g.connector && (
+-              <div className="arch-connector" aria-hidden>
+-                <span className="arch-rule" />
+-                <span className="arch-pill"><ArrowDown size={15} /> {g.connector}</span>
+-                <span className="arch-rule" />
+-              </div>
+-            )}
+-          </div>
+-        ))}
+-      </div>
+-    </section>
+-  )
+-}
+-
+ type IntegrationKind = 'Circle' | 'Arc' | 'Third party'
+ /** The tile shows an official logo inside a white chip, or a plain icon for services with no single logo. */
+ type IntegrationMark = { logo: string } | { icon: LucideIcon }
+@@ -117,8 +43,8 @@ export function Integrations() {
+           <p className="int-muted mt-4 max-w-2xl text-pretty leading-relaxed">Each integration below is used in the app today. Third-party services are labelled as such. Mentioning a service does not imply a partnership.</p>
+         </div>
+         <ul className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+-          {INTEGRATIONS.map((i) => (
+-            <li key={i.name}>
++          {INTEGRATIONS.map((i, n) => (
++            <Reveal key={i.name} tag="li" index={n % 3}>
+               <div className="int-card" data-kind={i.kind}>
+                 <div className="flex items-start justify-between gap-3">
+                   <Tile mark={i.mark} />
+@@ -129,7 +55,7 @@ export function Integrations() {
+                   <p className="int-muted mt-1.5 text-sm leading-relaxed">{i.text}</p>
+                 </div>
+               </div>
+-            </li>
++            </Reveal>
+           ))}
+         </ul>
+         <Link href="/docs/circle-integrations" className="int-btn site-focus mt-8">
+diff --git a/src/site/landing/Trust.tsx b/src/site/landing/Trust.tsx
+index 53688a8..becb4ff 100644
+--- a/src/site/landing/Trust.tsx
++++ b/src/site/landing/Trust.tsx
+@@ -1,6 +1,8 @@
+ import Link from 'next/link'
+ import { ArrowUpRight, Check, ShieldCheck } from 'lucide-react'
+ import { SHIPPED, NEXT } from '../roadmap'
++import { CopyButton } from './CopyButton'
++import { Reveal } from './Reveal'
+ import { GITHUB_CONTRACT_URL, GITHUB_URL, OWN_CONTRACTS, explorerAddress } from '../links'
+ 
+ const SECURITY_POINTS = [
+@@ -32,19 +34,20 @@ export function Security() {
+             <span className="int-grad-text">contract, honest limits</span>
+           </h2>
+           <ul className="mt-8 space-y-3">
+-            {SECURITY_POINTS.map((p) => (
+-              <li key={p} className="sec-row">
++            {SECURITY_POINTS.map((p, n) => (
++              <Reveal key={p} tag="li" index={n} className="sec-row">
+                 <span className="sec-check" aria-hidden><Check size={15} strokeWidth={2.6} /></span>
+                 <span className="int-muted text-base leading-relaxed">{p}</span>
+-              </li>
++              </Reveal>
+             ))}
+           </ul>
+         </div>
+-        <div className="sec-card lg:mt-10">
++        <Reveal className="sec-card lg:mt-10">
+           <span className="int-tile sec-shield" aria-hidden><ShieldCheck size={26} strokeWidth={2} /></span>
+           <p className="int-muted mt-5 text-base">Contract on Arc Mainnet</p>
+           <p className="display mt-1 text-3xl font-bold sm:text-4xl" style={{ color: 'var(--int-ink)' }}>{contract.name}</p>
+           <p className="sec-address mono">{contract.address}</p>
++          <CopyButton value={contract.address} label="Copy the ArcSocialPay contract address" />
+           <ul className="mt-5 flex flex-wrap gap-2">
+             {CONTRACT_CHIPS.map((c) => <li key={c} className="sec-chip">{c}</li>)}
+           </ul>
+@@ -66,7 +69,7 @@ export function Security() {
+             <a href={GITHUB_CONTRACT_URL} target="_blank" rel="noopener noreferrer" className="sec-ghost site-focus">Read the source</a>
+           </div>
+           <Link href="/docs/security" className="sec-link site-focus mt-6 inline-block text-base font-medium">Security documentation</Link>
+-        </div>
++        </Reveal>
+       </div>
+     </section>
+   )
+@@ -85,7 +88,8 @@ export function Roadmap() {
+         <p className="int-muted mt-4 text-pretty text-lg leading-relaxed">Shipped items are live in the app. The next list holds goals, not dated promises.</p>
+       </div>
+       <div className="mt-10 grid gap-5 lg:grid-cols-2 lg:gap-6">
+-        <div className="road-card" data-kind="shipped">
++        <Reveal index={0}>
++        <div className="road-card h-full" data-kind="shipped">
+           <div className="flex items-center gap-3">
+             <h3 className="display text-2xl font-bold sm:text-3xl" style={{ color: 'var(--int-ink)' }}>Shipped</h3>
+             <span className="road-tag">Live</span>
+@@ -102,7 +106,9 @@ export function Roadmap() {
+             ))}
+           </ul>
+         </div>
+-        <div className="road-card" data-kind="next">
++        </Reveal>
++        <Reveal index={1}>
++        <div className="road-card h-full" data-kind="next">
+           <div className="flex items-center gap-3">
+             <h3 className="display text-2xl font-bold sm:text-3xl" style={{ color: 'var(--int-ink)' }}>Next</h3>
+             <span className="road-tag">Goals</span>
+@@ -122,6 +128,7 @@ export function Roadmap() {
+             ))}
+           </ul>
+         </div>
++        </Reveal>
+       </div>
+     </section>
+   )
+diff --git a/src/site/landing/landing.css b/src/site/landing/landing.css
+new file mode 100644
+index 0000000..7aee673
+--- /dev/null
++++ b/src/site/landing/landing.css
+@@ -0,0 +1,110 @@
++/* Landing page redesign. Everything here is scoped to the landing page.
++   The warm look applies in light mode only: dark mode keeps the existing colors, and the hero art is hidden there. */
++
++/* ── Light mode: warm off-white canvas ─────────────────────── */
++html:not(.dark) .landing-root {
++  --bg: #fbf6ee;
++  --bg-gradient: linear-gradient(180deg, #fbf6ee 0%, #fbf6ee 100%);
++}
++
++/* ── Hero ──────────────────────────────────────────────────── */
++.lp-hero {
++  --lp-navy: #14213d;
++  --lp-orange: #e4572e;
++  --lp-sky: #38bdf8;
++  --lp-blue: #3b6df0;
++}
++html.dark .lp-hero {
++  --lp-navy: var(--ink);
++  --lp-orange: var(--ink);
++}
++html:not(.dark) .lp-hero {
++  background: linear-gradient(180deg, #fbf6ee 0%, #fbf6ee 38%, #eaf4fb 80%, #e3f1e4 100%);
++}
++/* A soft fade into the next section so the landscape does not end on a hard line. */
++html:not(.dark) .lp-hero::after {
++  content: '';
++  position: absolute;
++  inset: auto 0 0 0;
++  height: 56px;
++  background: linear-gradient(180deg, transparent, #fbf6ee);
++  z-index: 5;
++  pointer-events: none;
++}
++html:not(.dark) .lp-grid { display: none; }
++html.dark .lp-art { display: none; }
++
++.lp-layer {
++  transform: translate3d(0, calc(var(--lp-y, 0) * var(--lp-speed, 0) * 1px), 0);
++  will-change: transform;
++}
++
++/* Headline: large uppercase, revealed one letter at a time, then a blue sweep runs along each line. */
++.lp-h1 {
++  font-size: clamp(1.9rem, 8.4vw, 4.6rem);
++  line-height: 1.04;
++  letter-spacing: -0.03em;
++}
++.lp-navy { --c: var(--lp-navy); }
++.lp-orange { --c: var(--lp-orange); }
++.lp-word { display: inline-block; white-space: nowrap; }
++.lp-letter {
++  display: inline-block;
++  color: var(--c);
++  animation:
++    lp-letter-in 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both,
++    lp-sweep 1.3s ease-in-out both;
++  animation-delay:
++    calc(var(--i) * 34ms + 150ms),
++    calc(var(--i) * 34ms + 1500ms);
++}
++html.dark .lp-letter { animation: none; }
++
++@keyframes lp-letter-in {
++  from { opacity: 0; transform: translateY(0.45em); }
++  to { opacity: 1; transform: none; }
++}
++@keyframes lp-sweep {
++  0%, 100% { color: var(--c); }
++  35% { color: var(--lp-sky); }
++  65% { color: var(--lp-blue); }
++}
++
++html:not(.dark) .lp-lead { color: #3d4a66; }
++
++/* Buttons: small dark buttons with an orange arrow square. */
++.lp-hero .lp-btn {
++  min-height: 48px;
++  gap: 0.85rem;
++  padding: 0 0.5rem 0 1.15rem;
++  border-radius: 14px;
++}
++.lp-btn-arrow {
++  display: inline-grid;
++  place-items: center;
++  width: 32px;
++  height: 32px;
++  border-radius: 9px;
++  background: #e4572e;
++  color: #fff;
++  transition: transform 0.15s ease;
++}
++.lp-hero .lp-btn:hover .lp-btn-arrow { transform: translate(1px, -1px); }
++html:not(.dark) .lp-hero .lp-btn { background: #14213d; color: #fff; }
++html:not(.dark) .lp-hero .lp-btn:hover { background: #1f3260; }
++html:not(.dark) .lp-hero .lp-btn-docs { background: transparent; color: #14213d; border-color: rgba(20, 33, 61, 0.28); }
++html:not(.dark) .lp-hero .lp-btn-docs:hover { background: rgba(20, 33, 61, 0.06); }
++
++/* Floating coins and bubbles. */
++.lp-float { animation: lp-float 6s ease-in-out infinite; animation-delay: var(--d, 0s); }
++@keyframes lp-float {
++  0%, 100% { transform: translateY(0); }
++  50% { transform: translateY(-9px); }
++}
++
++@media (prefers-reduced-motion: reduce) {
++  .lp-letter { animation: none; opacity: 1; }
++  .lp-float { animation: none; }
++  .lp-layer { transform: none; will-change: auto; }
++  .lp-btn-arrow { transition: none; }
++}
+diff --git a/src/site/landing/sections.css b/src/site/landing/sections.css
+new file mode 100644
+index 0000000..23fb570
+--- /dev/null
++++ b/src/site/landing/sections.css
+@@ -0,0 +1,151 @@
++/* Landing sections below the hero. Light mode takes the warm SocialPay palette by overriding the design
++   tokens the existing section classes already use. Dark mode keeps its current tokens untouched. */
++
++.landing-root {
++  --lp-card: rgba(255, 255, 255, 0.05);
++  --lp-hover: rgba(255, 255, 255, 0.06);
++  --lp-accent: #ff8a62;
++}
++
++html:not(.dark) .landing-root {
++  --lp-card: #ffffff;
++  --lp-hover: rgba(228, 87, 46, 0.06);
++  --lp-accent: #e4572e;
++
++  --int-bg: linear-gradient(180deg, #ffffff 0%, #fff7ee 100%);
++  --int-border: rgba(20, 33, 61, 0.12);
++  --int-ink: #14213d;
++  --int-muted: #4a5670;
++  --int-glow-a: rgba(124, 196, 242, 0.3);
++  --int-glow-b: rgba(228, 87, 46, 0.12);
++  --int-pill-bg: rgba(228, 87, 46, 0.08);
++  --int-circle-bg: rgba(124, 196, 242, 0.16);
++  --int-circle-border: rgba(46, 132, 200, 0.4);
++  --int-arc-bg: rgba(228, 87, 46, 0.07);
++  --int-arc-border: rgba(228, 87, 46, 0.4);
++  --int-third-bg: rgba(255, 255, 255, 0.75);
++  --int-third-border: rgba(20, 33, 61, 0.28);
++  --int-tag-circle: #1d6aa8;
++  --int-tag-arc: #c2410c;
++  --int-tag-third: #4a5670;
++  --int-grad-text: linear-gradient(90deg, #e4572e 0%, #f0803c 100%);
++
++  --sec-row: rgba(255, 255, 255, 0.9);
++  --sec-row-border: rgba(20, 33, 61, 0.1);
++  --sec-check: #1a8047;
++  --sec-card: linear-gradient(160deg, #ffffff 0%, #fff3e6 100%);
++  --sec-card-border: rgba(228, 87, 46, 0.3);
++  --sec-card-glow: 0 30px 70px -34px rgba(228, 87, 46, 0.4);
++  --sec-address: #fbf6ee;
++  --sec-address-border: rgba(20, 33, 61, 0.12);
++  --sec-chip: rgba(20, 33, 61, 0.05);
++  --sec-ring: rgba(228, 87, 46, 0.07);
++
++  --road-card: rgba(255, 255, 255, 0.9);
++  --road-card-border: rgba(20, 33, 61, 0.1);
++  --road-next: linear-gradient(160deg, rgba(124, 196, 242, 0.22) 0%, rgba(228, 87, 46, 0.06) 100%);
++  --road-next-border: rgba(46, 132, 200, 0.35);
++  --road-next-glow: rgba(124, 196, 242, 0.45);
++  --road-divider: rgba(20, 33, 61, 0.1);
++  --road-dot: #e4572e;
++
++  --foot-card: rgba(255, 255, 255, 0.9);
++  --foot-card-border: rgba(20, 33, 61, 0.1);
++  --foot-glow: rgba(228, 87, 46, 0.1);
++}
++
++html:not(.dark) .landing-root .int-tile { background: linear-gradient(135deg, #f6764a 0%, #e4572e 100%); box-shadow: 0 12px 24px -10px rgba(228, 87, 46, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
++html:not(.dark) .landing-root .int-pill-dot { background: #e4572e; box-shadow: 0 0 0 3px rgba(228, 87, 46, 0.2); }
++html:not(.dark) .landing-root .int-btn { background: #14213d; box-shadow: none; }
++html:not(.dark) .landing-root .int-btn:hover { background: #1f3260; filter: none; }
++html:not(.dark) .landing-root .road-badge { background: #e4572e; }
++html:not(.dark) .landing-root .feat-badge { background: #e4572e; }
++html:not(.dark) .landing-root .sec-link { color: #c2410c; }
++html:not(.dark) .landing-root .sec-verify-note { opacity: 1; }
++html:not(.dark) .landing-root .foot-root::before { background: radial-gradient(closest-side, var(--foot-glow), transparent); }
++
++/* Section blobs behind "Inside the app". */
++.lp-product-glow { background: radial-gradient(60% 60% at 50% 50%, rgba(59, 91, 219, 0.22), transparent 70%); }
++html:not(.dark) .lp-product-glow { background: radial-gradient(60% 60% at 50% 50%, rgba(124, 196, 242, 0.4), transparent 70%); }
++
++/* ── Scroll reveal ─────────────────────────────────────────── */
++[data-rv='wait'] { opacity: 0; transform: translateY(26px); }
++[data-rv='in'] {
++  opacity: 1; transform: none;
++  transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
++  transition-delay: calc(var(--k, 0) * 120ms);
++}
++
++/* ── Cards ─────────────────────────────────────────────────── */
++.lp-card {
++  background: var(--lp-card); border: 1px solid var(--int-border); border-radius: 28px;
++  box-shadow: 0 24px 50px -36px rgba(20, 33, 61, 0.35);
++}
++.lp-art-box {
++  padding: 0.5rem 0.75rem; border-radius: 20px;
++  background: linear-gradient(180deg, rgba(124, 196, 242, 0.18), rgba(228, 87, 46, 0.05));
++}
++.dark .lp-art-box { background: rgba(255, 255, 255, 0.05); }
++.dark .lp-art-box svg { opacity: 0.95; }
++.lp-tile-sm { width: 36px; height: 36px; border-radius: 11px; }
++.lp-feat-row + .lp-feat-row { border-top: 1px solid var(--int-border); }
++.lp-connector {
++  display: flex; align-items: center; gap: 0.5rem; margin-top: 1rem; padding: 0.55rem 0.9rem; border-radius: 9999px;
++  font-size: 0.85rem; color: var(--int-muted); background: var(--int-pill-bg); border: 1px solid var(--int-border);
++}
++.lp-connector svg { color: var(--lp-accent); flex-shrink: 0; }
++
++/* ── Marquee ───────────────────────────────────────────────── */
++.lp-marquee {
++  overflow: hidden;
++  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
++  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
++}
++.lp-marquee-track { display: flex; width: max-content; animation: lp-marquee 38s linear infinite; }
++.lp-marquee:hover .lp-marquee-track { animation-play-state: paused; }
++.lp-marquee-row { display: flex; flex-shrink: 0; align-items: center; gap: 2.5rem; padding-right: 2.5rem; margin: 0; list-style: none; }
++.lp-marquee-item { display: inline-flex; align-items: center; gap: 0.6rem; white-space: nowrap; color: var(--int-ink); }
++.lp-marquee-chip {
++  display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 9999px;
++  background: #fff; border: 1px solid var(--int-border);
++}
++@keyframes lp-marquee { to { transform: translateX(-50%); } }
++
++/* ── Inside the app: tabs and panels ───────────────────────── */
++.lp-tabs {
++  display: flex; width: fit-content; max-width: 100%; margin: 0 auto; padding: 5px; gap: 4px; border-radius: 9999px;
++  background: var(--lp-card); border: 1px solid var(--int-border);
++}
++.lp-tab {
++  min-height: 44px; padding: 0 1.25rem; border-radius: 9999px; font-weight: 600; font-size: 0.95rem;
++  color: var(--int-muted); background: transparent; border: 0; cursor: pointer; transition: background 0.2s ease, color 0.2s ease;
++}
++.lp-tab:hover { color: var(--int-ink); }
++.lp-tab[aria-selected='true'] { background: #14213d; color: #fff; }
++.dark .lp-tab[aria-selected='true'] { background: var(--accent); color: #0d1b2f; }
++.lp-panel:not([hidden]) { animation: lp-panel-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
++@keyframes lp-panel-in { from { opacity: 0; transform: translateY(18px) scale(0.98); } to { opacity: 1; transform: none; } }
++.lp-demo-cap { margin: 1rem auto 0; max-width: 34ch; text-align: center; font-size: 0.85rem; line-height: 1.5; color: var(--int-muted); }
++
++/* ── Copy button ───────────────────────────────────────────── */
++.lp-copy {
++  display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; margin-top: 0.75rem; padding: 0 1rem;
++  border-radius: 9999px; font-size: 0.85rem; font-weight: 600; cursor: pointer;
++  color: var(--int-ink); background: var(--sec-chip); border: 1px solid var(--sec-address-border);
++  transition: background 0.15s ease;
++}
++.lp-copy:hover { background: var(--int-pill-bg); }
++
++/* ── Number cards ──────────────────────────────────────────── */
++.lp-stat { height: 100%; padding: 1.6rem; position: relative; overflow: hidden; }
++.lp-stat::before { content: ''; position: absolute; left: 1.6rem; top: 0; width: 36px; height: 4px; border-radius: 0 0 4px 4px; background: var(--lp-accent); }
++.lp-stat-big { margin-top: 0.5rem; font-size: clamp(2.4rem, 7vw, 3.3rem); font-weight: 700; line-height: 1; color: var(--int-ink); letter-spacing: -0.03em; }
++
++@media (prefers-reduced-motion: reduce) {
++  .lp-marquee-track { animation: none; flex-wrap: wrap; width: auto; justify-content: center; }
++  .lp-marquee-row[aria-hidden='true'] { display: none; }
++  .lp-marquee-row { flex-wrap: wrap; justify-content: center; padding-right: 0; row-gap: 1rem; }
++  .lp-marquee { mask-image: none; -webkit-mask-image: none; }
++  .lp-panel:not([hidden]) { animation: none; }
++  [data-rv] { transition: none !important; }
++}
+diff --git a/tests/unit/featuresSection.test.ts b/tests/unit/featuresSection.test.ts
+index 2d89155..d7df558 100644
+--- a/tests/unit/featuresSection.test.ts
++++ b/tests/unit/featuresSection.test.ts
+@@ -2,7 +2,7 @@
+ import { describe, expect, test } from 'bun:test'
+ import { renderToStaticMarkup } from 'react-dom/server'
+ import { createElement } from 'react'
+-import { Features } from '../../src/site/landing/Sections'
++import { Features } from '../../src/site/landing/Features'
+ 
+ const html = renderToStaticMarkup(createElement(Features))
+ const text = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')
+@@ -15,14 +15,11 @@ describe('Key features section', () => {
+     expect(html).toMatch(/int-grad-text">and a way to talk about it</)
+     expect(text).toContain('Pay, split, chat and move money, all from your wallet.')
+   })
+-  test('three groups: Payments (3), Social (3), Swap and bridge (2), in the three tints', () => {
+-    expect(html.match(/data-tone="device"/g)?.length).toBe(1)
+-    expect(html.match(/data-tone="services"/g)?.length).toBe(1)
+-    expect(html.match(/data-tone="arc"/g)?.length).toBe(1)
++  test('three illustrated cards: Payments (3), Social (3), Swap and bridge (2)', () => {
+     for (const g of ['Payments', 'Social', 'Swap and bridge']) expect(text).toContain(g)
+-    expect(html.match(/class="arch-node feat-card/g)?.length).toBe(8)
+-    expect(html.match(/lg:grid-cols-3/g)?.length).toBe(2)
+-    expect(html.match(/lg:grid-cols-2/g)?.length).toBe(1)
++    expect(html.match(/class="lp-card /g)?.length).toBe(3)
++    expect(html.match(/class="lp-art-box"/g)?.length).toBe(3)
++    expect(html.match(/class="lp-feat-row"/g)?.length).toBe(8)
+   })
+   test('every card keeps its title and text', () => {
+     for (const t of [
+@@ -36,8 +33,8 @@ describe('Key features section', () => {
+       'Bridge USDC', 'Move native USDC with Circle CCTP V2 between Arc and other networks, and from Arc to Sui, or compare Across, Relay and LI.FI routes side by side.',
+     ]) expect(text).toContain(t)
+   })
+-  test('the two connector pills sit between the groups', () => {
+-    expect(html.match(/class="arch-pill"/g)?.length).toBe(2)
++  test('the two connector pills close the Payments and Social cards', () => {
++    expect(html.match(/class="lp-connector"/g)?.length).toBe(2)
+     expect(html.indexOf('talk about every payment')).toBeLessThan(html.indexOf('Chat with in-chat pay'))
+     expect(html.indexOf('move money across tokens and chains')).toBeLessThan(html.indexOf('Swap on Arc'))
+   })
+diff --git a/tests/unit/integrationsSection.test.ts b/tests/unit/integrationsSection.test.ts
+index 0b4a357..9236f6e 100644
+--- a/tests/unit/integrationsSection.test.ts
++++ b/tests/unit/integrationsSection.test.ts
+@@ -28,7 +28,7 @@ describe('Integrations section', () => {
+       'Uniswap v3, KyberSwap and AchSwap', 'Best-price swap quotes and execution on Arc.',
+       'LI.FI, Across and Relay', 'Cross-chain routes and any-token swap routing, compared before you sign.',
+     ]) expect(text).toContain(t)
+-    expect(html.match(/<li>/g)?.length).toBe(6)
++    expect(html.match(/<li[\s>]/g)?.length).toBe(6)
+   })
+   test('cards are tinted by kind: three Circle, one Arc, two Third party', () => {
+     expect(html.match(/data-kind="Circle"/g)?.length).toBe(3)
+diff --git a/tests/unit/landingPreview.test.ts b/tests/unit/landingPreview.test.ts
+index 0bf1a07..adedbf5 100644
+--- a/tests/unit/landingPreview.test.ts
++++ b/tests/unit/landingPreview.test.ts
+@@ -30,15 +30,18 @@ describe('Inside the app', () => {
+     for (const f of ['/tokens/usdc.png', '/tokens/eurc.png', '/chains/arc.svg', '/chains/base.svg']) expect(html).toContain(`src="${f}"`)
+   })
+ 
+-  test('is one column on mobile and three on desktop, and the old preview cards are gone', () => {
+-    expect(html).toContain('grid-cols-1')
+-    expect(html).toContain('lg:grid-cols-3')
++  test('is a tab set (Swap, Bridge, Messages), and the old preview cards are gone', () => {
++    expect(html).toContain('role="tablist"')
++    expect(html.match(/role="tab"/g)?.length).toBe(3)
++    expect(html.match(/role="tabpanel"/g)?.length).toBe(3)
++    // Only the first panel is open; the others stay in the page, hidden.
++    expect(html.match(/ hidden=""/g)?.length).toBe(2)
+     for (const old of ['USDC payment card', 'Your balance', 'Review payment', 'Optional memo']) expect(text).not.toContain(old)
+   })
+ 
+-  test('screens are hidden from screen readers and described instead', () => {
++  test('screens are hidden from screen readers and described by a visible demo caption', () => {
+     expect(html.match(/aria-hidden="true"/g)?.length ?? 0).toBeGreaterThanOrEqual(3)
+-    expect(html.match(/<figcaption class="sr-only">/g)?.length).toBe(3)
++    expect(html.match(/<figcaption class="lp-demo-cap">/g)?.length).toBe(3)
+   })
+ 
+   test('no emoji', () => {

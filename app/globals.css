@@ -648,35 +648,147 @@ html[data-paylink='1'] .landing-root { display: none; }
   color: #fff; background: linear-gradient(90deg, #3b82f6, #8b5cf6);
 }
 
-/* ── SocialPay AI floating button ─────────────────────────────
-   Round 56px, white, thin blue-to-violet gradient border. The button itself is the hit area and is lifted
-   out of the way of action buttons (--ai-fab-lift); the body inside floats and the eyes blink. */
-.ai-fab {
-  position: fixed; z-index: 50; right: 1rem; width: 56px; height: 56px; padding: 0; border: 0; background: transparent;
-  border-radius: 9999px; cursor: pointer; -webkit-tap-highlight-color: transparent;
-  bottom: calc(var(--bottomnav-h) + 12px);
-  transform: translateY(calc(-1 * var(--ai-fab-lift, 0px)));
-  transition: transform 0.18s ease-out;
+/* ── App dashboard: SocialPay brand ─────────────────────────────────────────
+   The signed-in app wears the same look as the landing page: warm off-white canvas, white cards on a soft
+   sky-blue wash, navy ink and buttons, sky-blue and orange accents. Everything is scoped to .app-root, so the
+   landing page, docs and legal pages keep their own tokens. */
+.app-root {
+  --brand-orange: #e4572e;
+  --tone-from: #7cc4f2;
+  --tone-to: #2e84c8;
+  --tone-glow: rgba(46, 132, 200, 0.35);
 }
-@media (min-width: 768px) { .ai-fab { right: 1.5rem; bottom: 1.5rem; } }
-.ai-fab:focus-visible { outline: 3px solid #7c3aed; outline-offset: 3px; }
-.ai-fab-body {
-  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; border-radius: 9999px;
-  border: 2px solid transparent;
-  background: linear-gradient(#ffffff, #ffffff) padding-box, linear-gradient(135deg, #3b82f6 0%, #7c3aed 100%) border-box;
-  box-shadow: 0 10px 24px -8px rgba(76, 29, 149, 0.38), 0 2px 6px rgba(15, 23, 42, 0.14);
-  animation: ai-fab-float 3.6s ease-in-out infinite;
+.dark .app-root { --brand-orange: #ff8a62; }
+
+html:not(.dark) .app-root {
+  --bg: #fbf6ee;
+  --bg-gradient: linear-gradient(180deg, #fbf6ee 0%, #fbf6ee 100%);
+  --surface: rgba(255, 255, 255, 0.92);
+  --surface-strong: #ffffff;
+  --sheet-bg: #ffffff;
+  --bar-bg: rgba(251, 246, 238, 0.94);
+  --surface-muted: #eef3f8;
+  --ink: #14213d;
+  --ink-2: #34425e;
+  --muted: #4a5670;
+  --subtle: #7a8499;
+  --border: rgba(20, 33, 61, 0.12);
+  --border-strong: rgba(20, 33, 61, 0.3);
+  --accent: #14213d;
+  --accent-hover: #1f3260;
+  --focus: #7cc4f2;
 }
-.ai-fab:active .ai-fab-body { filter: brightness(0.97); }
-.ai-eye { transform-box: fill-box; transform-origin: center; animation: ai-blink 5s ease-in-out infinite; }
-.ai-fab--intro .ai-fab-body { animation: ai-fab-float 3.6s ease-in-out infinite, ai-fab-pulse 1.3s ease-out 0.5s 2; }
-@keyframes ai-fab-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
-@keyframes ai-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
-@keyframes ai-fab-pulse {
-  0% { box-shadow: 0 10px 24px -8px rgba(76, 29, 149, 0.38), 0 2px 6px rgba(15, 23, 42, 0.14), 0 0 0 0 rgba(124, 58, 237, 0.55); }
-  100% { box-shadow: 0 10px 24px -8px rgba(76, 29, 149, 0.38), 0 2px 6px rgba(15, 23, 42, 0.14), 0 0 0 14px rgba(124, 58, 237, 0); }
+
+/* Colorful pages: the same sky card as the landing page, with a sky-to-orange top edge. */
+html:not(.dark) .app-root .tone-scope [data-tc] {
+  background: linear-gradient(180deg, #e0edf8 0%, #f1f7fc 36%, #ffffff 72%);
+  border: 1px solid rgba(20, 33, 61, 0.12);
+  box-shadow: 0 24px 50px -36px rgba(20, 33, 61, 0.35);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
+html:not(.dark) .app-root .tone-scope [data-tc]::before { background: linear-gradient(90deg, #7cc4f2, #e4572e); }
+html:not(.dark) .app-root .tone-scope [data-tp] { background: #eef5fb; border: 1px solid rgba(20, 33, 61, 0.1); }
+html:not(.dark) .app-root .tone-scope [data-ti] { background: #ffffff; border: 1px solid rgba(20, 33, 61, 0.16); }
+html:not(.dark) .app-root .tone-scope [data-ti]:focus { border-color: #2e84c8; box-shadow: 0 0 0 3px rgba(124, 196, 242, 0.45); }
+html:not(.dark) .app-root .tone-scope [data-chip] { background: #eef5fb; border: 1px solid rgba(20, 33, 61, 0.12); color: var(--ink); }
+html:not(.dark) .app-root .tone-scope [data-chip]:hover { background: #dcebf7; }
+html:not(.dark) .app-root .tone-scope label { color: var(--muted) !important; }
+
+/* Buttons: navy, like the landing page. */
+html:not(.dark) .app-root .tone-scope [data-variant='primary']:not(:disabled) {
+  background: #14213d;
+  color: #fff;
+  box-shadow: 0 14px 26px -14px rgba(20, 33, 61, 0.55);
+}
+html:not(.dark) .app-root .tone-scope [data-variant='primary']:not(:disabled):hover { background: #1f3260; filter: none; }
+html:not(.dark) .app-root .tone-scope [data-variant='secondary'] { border-color: rgba(20, 33, 61, 0.28); color: #14213d; }
+
+/* Dark mode keeps its navy canvas and takes the same sky and orange accents. */
+.dark .app-root .tone-scope [data-tc]::before { background: linear-gradient(90deg, #7cc4f2, #ff8a62); }
+
+/* Messages: sky-blue instead of violet. */
+.app-root .chat-ui { --c-accent: #1f6fb5; --c-link: #1d6aa8; }
+html:not(.dark) .app-root .chat-ui { --c-bg: #fbf6ee; --c-chip: #eaf2f9; --c-border: #dde5ee; --c-ink: #14213d; }
+.dark .app-root .chat-ui { --c-accent: #2e84c8; --c-link: #9fd0f4; }
+
+/* ── App design layer (stage 1) ─────────────────────────────────────────────
+   Shared tokens and classes every app screen builds on: the master sky card, the illustrated inner panel,
+   page headers, segmented controls, rows, sheets and loading states. Scoped to .app-root. */
+.app-root {
+  --card-bg: var(--surface);
+  --card-shadow: 0 10px 30px -12px rgba(8, 20, 40, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --card-blur: blur(18px) saturate(160%);
+  --inner-art: var(--surface-muted);
+  --inner-soft: var(--surface-muted);
+  --overlay: rgba(8, 20, 40, 0.55);
+}
+html:not(.dark) .app-root {
+  --card-bg: linear-gradient(180deg, #e0edf8 0%, #f1f7fc 36%, #ffffff 72%);
+  --card-shadow: 0 24px 50px -36px rgba(20, 33, 61, 0.35);
+  --card-blur: none;
+  --inner-art:
+    radial-gradient(40% 55% at 22% 78%, rgba(255, 255, 255, 0.95), transparent 72%),
+    radial-gradient(40% 50% at 82% 70%, rgba(255, 255, 255, 0.9), transparent 72%),
+    linear-gradient(180deg, #a9cdee 0%, #d4e6f6 100%);
+  --inner-soft:
+    radial-gradient(45% 60% at 18% 100%, rgba(255, 255, 255, 0.9), transparent 72%),
+    linear-gradient(180deg, #d3e5f5 0%, #eaf3fa 100%);
+  --overlay: rgba(20, 33, 61, 0.45);
+}
+
+/* Page header: a large quiet title, an optional line under it, actions on the right, a small cloud drawing. */
+.app-page-head { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 0.75rem; padding: 0.25rem 0.25rem 0; }
+.app-page-title { font-size: clamp(1.6rem, 5vw, 2.1rem); font-weight: 600; line-height: 1.1; letter-spacing: -0.035em; color: var(--ink); }
+.app-page-sub { margin-top: 0.3rem; font-size: 0.9rem; color: var(--muted); }
+.app-page-art { position: absolute; right: 0; top: -6px; width: 120px; opacity: 0.9; pointer-events: none; }
+.dark .app-page-art { opacity: 0.35; }
+@media (max-width: 639px) { .app-page-art { display: none; } }
+
+/* Small label above a group of fields or rows. */
+.app-eyebrow { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--subtle); }
+
+/* Segmented control: a pill track with a navy selected segment. */
+.app-seg { display: flex; gap: 4px; padding: 5px; border-radius: 9999px; background: var(--surface-strong); border: 1px solid var(--border); }
+.app-seg-btn {
+  flex: 1; min-height: 44px; padding: 0 0.9rem; border-radius: 9999px; font-size: 0.9rem; font-weight: 600; white-space: nowrap;
+  color: var(--muted); background: transparent; border: 0; cursor: pointer; transition: background 0.2s ease, color 0.2s ease;
+}
+.app-seg-btn:hover { color: var(--ink); }
+.app-seg-btn[aria-selected='true'], .app-seg-btn[aria-pressed='true'] { background: var(--accent); color: #fff; }
+.dark .app-seg-btn[aria-selected='true'], .dark .app-seg-btn[aria-pressed='true'] { color: #0d1b2f; }
+
+/* Table rows: soft hover and a hairline between rows. */
+.app-row { transition: background 0.15s ease; }
+.app-row:hover { background: color-mix(in srgb, var(--brand-orange) 6%, transparent); }
+.app-row + .app-row { border-top: 1px solid var(--border); }
+
+/* Illustrated inner panel (behind a drawing) and a paler panel for text. */
+.app-inner-art { background: var(--inner-art); border-radius: 22px; }
+.app-inner-soft { background: var(--inner-soft); border: 1px solid var(--border); border-radius: 22px; }
+
+/* Focus ring for fields. */
+.app-root :is(input, textarea, select):focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 55%, transparent); }
+
+/* Loading skeleton with a soft shimmer. */
+@keyframes app-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.app-skel {
+  background: linear-gradient(90deg, var(--surface-muted) 25%, color-mix(in srgb, var(--surface-muted) 55%, #fff) 50%, var(--surface-muted) 75%);
+  background-size: 200% 100%; animation: app-shimmer 1.8s linear infinite;
+}
+
+/* Screens fade and rise in. */
+@keyframes app-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.app-rise { animation: app-rise 0.28s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+
 @media (prefers-reduced-motion: reduce) {
-  .ai-fab { transition: none; }
-  .ai-fab-body, .ai-fab--intro .ai-fab-body, .ai-eye { animation: none; }
+  .app-skel, .app-rise { animation: none; }
+  .app-seg-btn, .app-row { transition: none; }
 }
+
+/* Active pill of the segmented switches (Swap, Bridge, Analytics): navy on light, sky on dark. */
+.app-root { --pill-active: linear-gradient(135deg, #1f3260, #14213d); }
+.dark .app-root { --pill-active: linear-gradient(135deg, #5aa9e6, #2e84c8); }
+
+/* Form fields on the colorful pages: white with a navy hairline (light), tinted glass (dark, unchanged). */
+html:not(.dark) .app-root { --field-bg: #ffffff; --field-border: rgba(20, 33, 61, 0.16); }

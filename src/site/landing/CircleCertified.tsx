@@ -28,9 +28,9 @@ function VerifiedSeal({ size = 30 }: { size?: number }) {
  */
 export function CircleCertified() {
   return (
-    <section aria-label="Circle Alliance Program certification" className="mx-auto max-w-6xl px-4 pb-4 sm:px-6">
+    <section aria-label="Circle Alliance Program certification" className="mx-auto max-w-6xl px-4 pb-12 sm:px-6 sm:pb-16">
       <div
-        className="mx-auto w-full max-w-xl rounded-[32px] p-6 sm:p-8"
+        className="lp-cert mx-auto w-full max-w-xl rounded-[32px] p-6 sm:p-8"
         style={{ background: '#fdfcfa', border: '1px solid rgba(20,27,56,0.08)', boxShadow: '0 28px 60px -28px rgba(20,27,56,0.45), 0 2px 0 rgba(255,255,255,0.6) inset' }}
       >
         <p className="text-base" style={{ color: '#5b6275' }}>Circle Alliance Program</p>

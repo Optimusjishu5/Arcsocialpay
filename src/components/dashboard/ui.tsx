@@ -4,16 +4,17 @@ import type { CSSProperties, ReactNode } from 'react'
 import { motion } from 'framer-motion'
 import type { LucideIcon } from 'lucide-react'
 
-// Colorful icon palette (from the Arc spectral accents, pushed a bit deeper so white icons stay readable).
+// SocialPay brand palette: sky blues and warm oranges only, the same colors as the landing page.
+// The tone names stay (screens and saved profile colors refer to them); each name maps to a sky or an orange.
 export const TONES = {
-  blue: ['#5fbeff', '#2563eb'],
-  green: ['#7ef1b3', '#059669'],
-  violet: ['#af8ff4', '#6d28d9'],
-  amber: ['#ffcd83', '#ea580c'],
-  rose: ['#ff8a9b', '#e11d48'],
-  teal: ['#5eead4', '#0f766e'],
-  indigo: ['#a5b4fc', '#4338ca'],
-  pink: ['#f9a8d4', '#c026d3'],
+  blue: ['#7cc4f2', '#2e84c8'],
+  green: ['#8fd0f4', '#2f8fc9'],
+  violet: ['#f7a37c', '#e4572e'],
+  amber: ['#ffc27a', '#ea7a1e'],
+  rose: ['#ff9a7a', '#d9441c'],
+  teal: ['#9bd3f2', '#3a95c9'],
+  indigo: ['#5aa9e6', '#1d6aa8'],
+  pink: ['#ffb08f', '#f0803c'],
 } as const
 
 export type Tone = keyof typeof TONES
@@ -55,11 +56,11 @@ export function toneStyle(tone: Tone): CSSProperties {
 }
 
 export const glassCard: CSSProperties = {
-  background: 'var(--surface)',
+  background: 'var(--card-bg, var(--surface))',
   border: '1px solid var(--border)',
-  backdropFilter: 'blur(18px) saturate(160%)',
-  WebkitBackdropFilter: 'blur(18px) saturate(160%)',
-  boxShadow: '0 10px 30px -12px rgba(8,20,40,0.28), inset 0 1px 0 rgba(255,255,255,0.06)',
+  backdropFilter: 'var(--card-blur, blur(18px) saturate(160%))',
+  WebkitBackdropFilter: 'var(--card-blur, blur(18px) saturate(160%))',
+  boxShadow: 'var(--card-shadow, 0 10px 30px -12px rgba(8,20,40,0.28), inset 0 1px 0 rgba(255,255,255,0.06))',
 }
 
 export function ActionTile({ icon, tone, label, onClick }: { icon: LucideIcon; tone: Tone; label: string; onClick: () => void }) {
@@ -113,12 +114,12 @@ export function Section({
 export function EmptyRow({ icon: Icon, text, cta, onCta }: { icon: LucideIcon; text: string; cta?: string; onCta?: () => void }) {
   return (
     <div className="flex flex-col items-center gap-2 py-6 text-center">
-      <span className="w-10 h-10 rounded-full flex items-center justify-center" style={{ background: 'var(--surface-muted)', color: 'var(--subtle)' }}>
+      <span className="w-10 h-10 rounded-full flex items-center justify-center" style={{ background: 'var(--inner-soft, var(--surface-muted))', color: 'var(--muted)' }}>
         <Icon size={18} />
       </span>
       <p className="text-sm" style={{ color: 'var(--muted)' }}>{text}</p>
       {cta && onCta && (
-        <button onClick={onCta} className="text-xs font-semibold px-3 h-8 rounded-full" style={{ background: 'var(--surface-muted)', color: 'var(--accent)' }}>
+        <button onClick={onCta} className="text-xs font-semibold px-3 h-8 rounded-full" style={{ background: 'var(--inner-soft, var(--surface-muted))', color: 'var(--ink)', border: '1px solid var(--border)' }}>
           {cta}
         </button>
       )}

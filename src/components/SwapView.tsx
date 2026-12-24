@@ -6,6 +6,7 @@ import { BestPriceView } from './swap/BestPriceView'
 import { AnyTokenView } from './swap/AnyTokenView'
 import { CircleSwap } from './swap/CircleSwap'
 import { toneVars } from './dashboard/ui'
+import { PageHeader } from './ui/PageHeader'
 import { useAchswapAvailable } from '../hooks/useAchswapAvailable'
 
 type Mode = 'best' | 'any' | 'circle'
@@ -24,6 +25,7 @@ export function SwapView() {
 
   return (
     <div className="tone-scope max-w-lg mx-auto px-4 pt-4 pb-8 space-y-4" style={toneVars('indigo')}>
+      <PageHeader title="Swap" />
       <div
         role="tablist"
         aria-label="Swap mode"
@@ -45,7 +47,7 @@ export function SwapView() {
                 <motion.span
                   layoutId="swap-mode-pill"
                   className="absolute inset-0 rounded-full"
-                  style={{ background: 'linear-gradient(135deg, #4f6bff, #3b4fe8)', boxShadow: '0 10px 22px -10px rgba(59,79,232,0.7)' }}
+                  style={{ background: 'var(--pill-active, linear-gradient(135deg, #1f3260, #14213d))', boxShadow: '0 10px 22px -10px rgba(20,33,61,0.6)' }}
                   transition={{ type: 'spring', stiffness: 420, damping: 34 }}
                 />
               )}

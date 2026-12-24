@@ -469,7 +469,7 @@ function TipModal({ postId, authorId, onClose }: { postId: string; authorId: str
         initial={{ opacity: 0, y: 40 }}
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: 40 }}
-        className="w-full max-w-sm rounded-2xl p-6 shadow-2xl"
+        className="w-full max-w-sm rounded-[28px] p-6 shadow-2xl"
         style={{ background: 'var(--surface-strong)', border: '1px solid var(--border)' }}
         onClick={e => e.stopPropagation()}
       >

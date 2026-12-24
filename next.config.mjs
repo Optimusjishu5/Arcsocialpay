@@ -8,7 +8,7 @@ const nextConfig = {
   // The app used to live under /app. Old links and bookmarks go to the new top-level addresses for good (308),
   // and any query string (?pay=..., ?c=...) is carried along.
   async redirects() {
-    const screens = 'home|pay|swap|bridge|activity|messages|explore|alerts|profile|analytics|settings|ai'
+    const screens = 'home|pay|swap|bridge|activity|messages|explore|alerts|profile|analytics|settings'
     return [
       { source: '/app', destination: '/home', permanent: true },
       { source: '/app/send', destination: '/pay?mode=send', permanent: true },

@@ -2,7 +2,7 @@
 import { describe, expect, test } from 'bun:test'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { createElement } from 'react'
-import { Features } from '../../src/site/landing/Sections'
+import { Features } from '../../src/site/landing/Features'
 
 const html = renderToStaticMarkup(createElement(Features))
 const text = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')
@@ -15,14 +15,11 @@ describe('Key features section', () => {
     expect(html).toMatch(/int-grad-text">and a way to talk about it</)
     expect(text).toContain('Pay, split, chat and move money, all from your wallet.')
   })
-  test('three groups: Payments (3), Social (3), Swap and bridge (2), in the three tints', () => {
-    expect(html.match(/data-tone="device"/g)?.length).toBe(1)
-    expect(html.match(/data-tone="services"/g)?.length).toBe(1)
-    expect(html.match(/data-tone="arc"/g)?.length).toBe(1)
+  test('three illustrated cards: Payments (3), Social (3), Swap and bridge (2)', () => {
     for (const g of ['Payments', 'Social', 'Swap and bridge']) expect(text).toContain(g)
-    expect(html.match(/class="arch-node feat-card/g)?.length).toBe(8)
-    expect(html.match(/lg:grid-cols-3/g)?.length).toBe(2)
-    expect(html.match(/lg:grid-cols-2/g)?.length).toBe(1)
+    expect(html.match(/class="lp-card /g)?.length).toBe(3)
+    expect(html.match(/class="lp-art-box"/g)?.length).toBe(3)
+    expect(html.match(/class="lp-feat-row"/g)?.length).toBe(8)
   })
   test('every card keeps its title and text', () => {
     for (const t of [
@@ -36,8 +33,8 @@ describe('Key features section', () => {
       'Bridge USDC', 'Move native USDC with Circle CCTP V2 between Arc and other networks, and from Arc to Sui, or compare Across, Relay and LI.FI routes side by side.',
     ]) expect(text).toContain(t)
   })
-  test('the two connector pills sit between the groups', () => {
-    expect(html.match(/class="arch-pill"/g)?.length).toBe(2)
+  test('the two connector pills close the Payments and Social cards', () => {
+    expect(html.match(/class="lp-connector"/g)?.length).toBe(2)
     expect(html.indexOf('talk about every payment')).toBeLessThan(html.indexOf('Chat with in-chat pay'))
     expect(html.indexOf('move money across tokens and chains')).toBeLessThan(html.indexOf('Swap on Arc'))
   })

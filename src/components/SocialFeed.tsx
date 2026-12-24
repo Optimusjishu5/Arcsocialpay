@@ -60,13 +60,13 @@ export function SocialFeed() {
       {/* Feed Header */}
       <div className="sticky top-0 z-10 flex items-center justify-between px-4 py-3"
         style={{ background: 'var(--bg)', borderBottom: '1px solid var(--border)', backdropFilter: 'blur(12px)' }}>
-        <h2 className="display font-bold text-lg" style={{ color: 'var(--ink)', letterSpacing: '-0.02em' }}>Feed</h2>
+        <h2 className="display font-semibold text-xl" style={{ color: 'var(--ink)', letterSpacing: '-0.03em' }}>Feed</h2>
         <div className="flex items-center gap-2">
           {/* Filter tabs */}
-          <div className="flex gap-1 p-1 rounded-xl" style={{ background: 'var(--surface-muted)' }}>
+          <div className="flex gap-1 p-1 rounded-full" style={{ background: 'var(--inner-soft, var(--surface-muted))', border: '1px solid var(--border)' }}>
             {(['all', 'following'] as const).map((f) => (
               <button key={f} onClick={() => setFilter(f)}
-                className="px-3 h-7 rounded-lg text-xs font-semibold capitalize transition-all"
+                className="px-3 h-7 rounded-full text-xs font-semibold capitalize transition-all"
                 style={{
                   background: filter === f ? 'var(--surface-strong)' : 'transparent',
                   color: filter === f ? 'var(--ink)' : 'var(--muted)',

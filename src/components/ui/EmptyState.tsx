@@ -10,8 +10,8 @@ interface Props {
 export function EmptyState({ icon, title, description, action }: Props) {
   return (
     <div className="flex flex-col items-center justify-center py-16 px-6 text-center gap-4">
-      <div className="w-16 h-16 rounded-2xl flex items-center justify-center"
-        style={{ background: 'var(--surface-muted)', color: 'var(--muted)' }}>
+      <div className="w-16 h-16 rounded-[22px] flex items-center justify-center"
+        style={{ background: 'var(--inner-art, var(--surface-muted))', color: 'var(--ink)' }}>
         {icon}
       </div>
       <div>

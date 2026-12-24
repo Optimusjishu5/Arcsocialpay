@@ -83,10 +83,10 @@ export function ScheduleForm({ address, onPayNow }: Props) {
           </div>
           <div>
             <label className={fieldLabel} style={{ color: 'var(--muted)' }}>Repeat</label>
-            <div className="grid grid-cols-4 gap-1 p-1 rounded-xl" style={{ background: 'var(--surface-muted)' }}>
+            <div className="grid grid-cols-4 gap-1 p-1 rounded-full" style={{ background: 'var(--inner-soft, var(--surface-muted))', border: '1px solid var(--border)' }}>
               {FREQUENCIES.map((f) => (
                 <button key={f.value} onClick={() => setFrequency(f.value)}
-                  className="h-9 rounded-lg text-xs font-semibold transition-all"
+                  className="h-9 rounded-full text-xs font-semibold transition-all"
                   style={{
                     background: frequency === f.value ? 'var(--surface-strong)' : 'transparent',
                     color: frequency === f.value ? 'var(--ink)' : 'var(--muted)',

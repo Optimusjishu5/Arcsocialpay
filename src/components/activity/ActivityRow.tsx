@@ -47,7 +47,7 @@ function ActivityRowView({ entry: e }: { entry: Entry }) {
   const chainSeen = !!t && t.blockNumber !== undefined && t.status !== 'pending'
 
   return (
-    <div className="rounded-2xl transition-colors hover:bg-[var(--surface-muted)]/60" style={open ? undefined : { contentVisibility: 'auto', containIntrinsicSize: 'auto 64px' }}>
+    <div className="rounded-2xl transition-colors hover:bg-[color-mix(in_srgb,var(--brand-orange)_6%,transparent)]" style={open ? undefined : { contentVisibility: 'auto', containIntrinsicSize: 'auto 64px' }}>
       <div className="flex items-center gap-1 pr-1">
         <button
           type="button"
@@ -86,7 +86,7 @@ function ActivityRowView({ entry: e }: { entry: Entry }) {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.18 }}
           className="grid grid-cols-2 gap-x-4 gap-y-3 mx-3 mb-3 p-3 rounded-xl"
-          style={{ background: 'var(--surface-muted)' }}
+          style={{ background: 'var(--inner-soft, var(--surface-muted))', border: '1px solid var(--border)' }}
         >
           <Field label="Status"><TxStatusBadge status={t.status} /></Field>
           <Field label="Type">{CATEGORY_META[e.category].label}</Field>

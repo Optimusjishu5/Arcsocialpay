@@ -110,9 +110,9 @@ export function AmountCard({
       onClick={() => inputRef.current?.focus()}
       className="rounded-[28px] p-4 transition-all duration-200"
       style={{
-        background: 'color-mix(in srgb, var(--tone-from, #5fbeff) 7%, var(--surface-muted))',
-        border: `1.5px solid ${invalid ? 'var(--danger)' : focused ? 'var(--tone-to)' : 'color-mix(in srgb, var(--tone-to, #2563eb) 14%, var(--border))'}`,
-        boxShadow: focused ? '0 0 0 4px color-mix(in srgb, var(--tone-from, #5fbeff) 28%, transparent)' : 'none',
+        background: 'var(--field-bg, color-mix(in srgb, var(--tone-from, #7cc4f2) 7%, var(--surface-muted)))',
+        border: `1.5px solid ${invalid ? 'var(--danger)' : focused ? 'var(--tone-to)' : 'color-mix(in srgb, var(--tone-to, #2e84c8) 14%, var(--border))'}`,
+        boxShadow: focused ? '0 0 0 4px color-mix(in srgb, var(--tone-from, #7cc4f2) 28%, transparent)' : 'none',
       }}
     >
       <div className="flex items-center justify-between gap-2 mb-2 min-h-[28px]">
@@ -189,7 +189,7 @@ export function FlipButton({ onFlip, updown = false, disabled = false }: { onFli
         whileTap={{ scale: 0.9 }}
         className="w-10 h-10 rounded-full flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)]"
         style={{
-          background: 'color-mix(in srgb, var(--tone-from, #5fbeff) 22%, var(--surface-strong))',
+          background: 'color-mix(in srgb, var(--tone-from, #7cc4f2) 22%, var(--surface-strong))',
           color: 'var(--tone-to)',
           border: '4px solid var(--surface-strong)',
           boxShadow: '0 8px 18px -10px var(--tone-glow)',
@@ -207,7 +207,7 @@ export function SlippagePicker({ value, onChange }: { value: number; onChange: (
   return (
     <div>
       <label className="text-xs font-semibold uppercase tracking-wider mb-1.5 block">Max slippage</label>
-      <div className="relative grid grid-cols-5 gap-1 p-1 rounded-2xl" style={{ background: 'var(--surface-muted)' }}>
+      <div className="relative grid grid-cols-5 gap-1 p-1 rounded-full" style={{ background: 'var(--inner-soft, var(--surface-muted))', border: '1px solid var(--border)' }}>
         {SLIPPAGE_OPTIONS.map((bps) => {
           const active = value === bps
           return (

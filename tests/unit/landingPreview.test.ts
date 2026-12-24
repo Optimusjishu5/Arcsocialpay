@@ -30,15 +30,18 @@ describe('Inside the app', () => {
     for (const f of ['/tokens/usdc.png', '/tokens/eurc.png', '/chains/arc.svg', '/chains/base.svg']) expect(html).toContain(`src="${f}"`)
   })
 
-  test('is one column on mobile and three on desktop, and the old preview cards are gone', () => {
-    expect(html).toContain('grid-cols-1')
-    expect(html).toContain('lg:grid-cols-3')
+  test('is a tab set (Swap, Bridge, Messages), and the old preview cards are gone', () => {
+    expect(html).toContain('role="tablist"')
+    expect(html.match(/role="tab"/g)?.length).toBe(3)
+    expect(html.match(/role="tabpanel"/g)?.length).toBe(3)
+    // Only the first panel is open; the others stay in the page, hidden.
+    expect(html.match(/ hidden=""/g)?.length).toBe(2)
     for (const old of ['USDC payment card', 'Your balance', 'Review payment', 'Optional memo']) expect(text).not.toContain(old)
   })
 
-  test('screens are hidden from screen readers and described instead', () => {
+  test('screens are hidden from screen readers and described by a visible demo caption', () => {
     expect(html.match(/aria-hidden="true"/g)?.length ?? 0).toBeGreaterThanOrEqual(3)
-    expect(html.match(/<figcaption class="sr-only">/g)?.length).toBe(3)
+    expect(html.match(/<figcaption class="lp-demo-cap">/g)?.length).toBe(3)
   })
 
   test('no emoji', () => {

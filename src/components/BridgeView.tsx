@@ -6,6 +6,7 @@ import { CctpBridge } from './bridge/CctpBridge'
 import { RouteBridge } from './bridge/RouteBridge'
 import { LogoTile } from './ui/LogoTile'
 import { toneVars } from './dashboard/ui'
+import { PageHeader } from './ui/PageHeader'
 
 type TabId = 'routes' | 'circle'
 
@@ -28,6 +29,7 @@ export function BridgeView() {
   const [tab, setTab] = useState<TabId>('routes')
   return (
     <div className="tone-scope max-w-lg mx-auto px-4 pt-4 pb-8 space-y-4" style={toneVars('indigo')}>
+      <PageHeader title="Bridge" />
       <div
         role="tablist"
         aria-label="Bridge route"
@@ -49,7 +51,7 @@ export function BridgeView() {
                 <motion.span
                   layoutId="bridge-mode-pill"
                   className="absolute inset-0 rounded-full"
-                  style={{ background: 'linear-gradient(135deg, #4f6bff, #3b4fe8)', boxShadow: '0 10px 22px -10px rgba(59,79,232,0.7)' }}
+                  style={{ background: 'var(--pill-active, linear-gradient(135deg, #1f3260, #14213d))', boxShadow: '0 10px 22px -10px rgba(20,33,61,0.6)' }}
                   transition={{ type: 'spring', stiffness: 420, damping: 34 }}
                 />
               )}

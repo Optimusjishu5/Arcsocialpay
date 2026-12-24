@@ -14,10 +14,9 @@ import { appStore, useTheme } from './store/appStore'
 import { Dashboard } from './components/Dashboard'
 import {
   MessagesView, PayView, SocialFeed, ProfileView, NotificationsView, ActivityView,
-  SettingsView, SwapView, BridgeView, AnalyticsView, AiView, prefetchAllViews, prefetchView,
+  SettingsView, SwapView, BridgeView, AnalyticsView, prefetchAllViews, prefetchView,
 } from './components/lazyViews'
 import type { PayMode } from './components/PayView'
-import { AiFab } from './components/ai/AiFab'
 import { DesktopNav, DesktopTopBar, MobileNav, MobileTopBar } from './components/Navigation'
 import { useAppRoute } from './hooks/useAppRoute'
 import { OPEN_CHAT_EVENT, OPEN_VIEW_EVENT } from './lib/incomingAlerts'
@@ -40,16 +39,15 @@ const VIEW_TITLES: Record<NavView, string> = {
   profile: 'Profile',
   settings: 'Settings',
   analytics: 'Analytics',
-  ai: 'SocialPay AI',
 }
 
 /** Shown for a split second only if a screen has not finished downloading yet. */
 function ViewSkeleton() {
   return (
     <div aria-hidden className="max-w-2xl mx-auto px-4 pt-4 flex flex-col gap-4">
-      <div className="h-36 rounded-3xl animate-pulse" style={{ background: 'var(--surface-muted)' }} />
-      <div className="h-24 rounded-3xl animate-pulse" style={{ background: 'var(--surface-muted)' }} />
-      <div className="h-24 rounded-3xl animate-pulse" style={{ background: 'var(--surface-muted)' }} />
+      <div className="h-36 rounded-[28px] app-skel" />
+      <div className="h-24 rounded-[28px] app-skel" />
+      <div className="h-24 rounded-[28px] app-skel" />
     </div>
   )
 }
@@ -184,8 +182,6 @@ export default function App() {
         return <ActivityView />
       case 'analytics':
         return <AnalyticsView />
-      case 'ai':
-        return <AiView />
       case 'settings':
         return <SettingsView />
       case 'notifications':
@@ -204,11 +200,11 @@ export default function App() {
 
   return (
     <div
-      className="min-h-dvh"
+      className="app-root min-h-dvh"
       style={{
         background: theme === 'dark'
           ? 'linear-gradient(180deg, #0d1b2f 0%, #0d1b2f 58%, #122d45 100%)'
-          : 'linear-gradient(180deg, #f9f9fc 0%, #fffcf7 52%, #fbf7f2 100%)',
+          : '#fbf6ee',
         color: 'var(--ink)',
       }}
     >
@@ -220,16 +216,16 @@ export default function App() {
         <div className="flex-1 min-w-0 flex flex-col">
           {/* Mobile top bar */}
           <MobileTopBar title={VIEW_TITLES[nav.view]} onNavigate={navigate} />
-          <DesktopTopBar />
+          <DesktopTopBar title={VIEW_TITLES[nav.view]} />
 
           {/* Page content */}
           <main className="app-main flex-1 pb-[calc(var(--bottomnav-h)+12px)] md:pb-0">
             {/* No exit animation: the new screen appears immediately instead of waiting for the old one to fade. */}
             <motion.div
               key={nav.view}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.1, ease: 'easeOut' }}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.18, ease: 'easeOut' }}
               className="min-h-full"
             >
               <Suspense fallback={<ViewSkeleton />}>{renderView()}</Suspense>
@@ -240,9 +236,6 @@ export default function App() {
 
       {/* Mobile bottom nav */}
       <MobileNav current={nav.view} onNavigate={(v) => navigate(v)} />
-
-      {/* SocialPay AI shortcut on every screen except its own page */}
-      {nav.view !== 'ai' && <AiFab />}
     </div>
   )
 }

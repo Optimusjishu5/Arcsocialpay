@@ -48,7 +48,7 @@ export function RecentActivity({ entries, onViewAll, onSend }: Props) {
       icon={Activity}
       tone="blue"
       action={entries.length > 0 ? (
-        <button onClick={onViewAll} className="text-xs font-semibold px-3 h-8 rounded-full transition-colors hover:bg-[var(--surface-muted)]" style={{ color: 'var(--accent)' }}>
+        <button onClick={onViewAll} className="text-xs font-semibold px-3 h-8 rounded-full transition-colors hover:bg-[var(--surface-muted)]" style={{ color: 'var(--ink)', border: '1px solid var(--border)', background: 'var(--surface-strong)' }}>
           View all {entries.length.toLocaleString('en-US')}
         </button>
       ) : undefined}
@@ -64,7 +64,7 @@ export function RecentActivity({ entries, onViewAll, onSend }: Props) {
           {chips.map((f) => {
             const on = active === f.id
             const meta = f.category ? CATEGORY_META[f.category] : null
-            const [from, to] = meta ? TONES[meta.tone] : ['#5fbeff', '#2563eb']
+            const [from, to] = meta ? TONES[meta.tone] : ['#7cc4f2', '#2e84c8']
             const Icon = meta?.icon
             return (
               <button

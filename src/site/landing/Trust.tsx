@@ -1,6 +1,8 @@
 import Link from 'next/link'
 import { ArrowUpRight, Check, ShieldCheck } from 'lucide-react'
 import { SHIPPED, NEXT } from '../roadmap'
+import { CopyButton } from './CopyButton'
+import { Reveal } from './Reveal'
 import { GITHUB_CONTRACT_URL, GITHUB_URL, OWN_CONTRACTS, explorerAddress } from '../links'
 
 const SECURITY_POINTS = [
@@ -32,19 +34,20 @@ export function Security() {
             <span className="int-grad-text">contract, honest limits</span>
           </h2>
           <ul className="mt-8 space-y-3">
-            {SECURITY_POINTS.map((p) => (
-              <li key={p} className="sec-row">
+            {SECURITY_POINTS.map((p, n) => (
+              <Reveal key={p} tag="li" index={n} className="sec-row">
                 <span className="sec-check" aria-hidden><Check size={15} strokeWidth={2.6} /></span>
                 <span className="int-muted text-base leading-relaxed">{p}</span>
-              </li>
+              </Reveal>
             ))}
           </ul>
         </div>
-        <div className="sec-card lg:mt-10">
+        <Reveal className="sec-card lg:mt-10">
           <span className="int-tile sec-shield" aria-hidden><ShieldCheck size={26} strokeWidth={2} /></span>
           <p className="int-muted mt-5 text-base">Contract on Arc Mainnet</p>
           <p className="display mt-1 text-3xl font-bold sm:text-4xl" style={{ color: 'var(--int-ink)' }}>{contract.name}</p>
           <p className="sec-address mono">{contract.address}</p>
+          <CopyButton value={contract.address} label="Copy the ArcSocialPay contract address" />
           <ul className="mt-5 flex flex-wrap gap-2">
             {CONTRACT_CHIPS.map((c) => <li key={c} className="sec-chip">{c}</li>)}
           </ul>
@@ -66,7 +69,7 @@ export function Security() {
             <a href={GITHUB_CONTRACT_URL} target="_blank" rel="noopener noreferrer" className="sec-ghost site-focus">Read the source</a>
           </div>
           <Link href="/docs/security" className="sec-link site-focus mt-6 inline-block text-base font-medium">Security documentation</Link>
-        </div>
+        </Reveal>
       </div>
     </section>
   )
@@ -85,7 +88,8 @@ export function Roadmap() {
         <p className="int-muted mt-4 text-pretty text-lg leading-relaxed">Shipped items are live in the app. The next list holds goals, not dated promises.</p>
       </div>
       <div className="mt-10 grid gap-5 lg:grid-cols-2 lg:gap-6">
-        <div className="road-card" data-kind="shipped">
+        <Reveal index={0}>
+        <div className="road-card h-full" data-kind="shipped">
           <div className="flex items-center gap-3">
             <h3 className="display text-2xl font-bold sm:text-3xl" style={{ color: 'var(--int-ink)' }}>Shipped</h3>
             <span className="road-tag">Live</span>
@@ -102,7 +106,9 @@ export function Roadmap() {
             ))}
           </ul>
         </div>
-        <div className="road-card" data-kind="next">
+        </Reveal>
+        <Reveal index={1}>
+        <div className="road-card h-full" data-kind="next">
           <div className="flex items-center gap-3">
             <h3 className="display text-2xl font-bold sm:text-3xl" style={{ color: 'var(--int-ink)' }}>Next</h3>
             <span className="road-tag">Goals</span>
@@ -122,6 +128,7 @@ export function Roadmap() {
             ))}
           </ul>
         </div>
+        </Reveal>
       </div>
     </section>
   )

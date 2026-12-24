@@ -16,7 +16,7 @@ export function Button({
   children,
   ...rest
 }: ButtonProps) {
-  const base = 'inline-flex items-center justify-center font-semibold rounded-xl transition-all duration-150 select-none focus-visible:outline-none focus-visible:ring-2 disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]'
+  const base = 'inline-flex items-center justify-center font-semibold rounded-[12px] transition-all duration-150 select-none focus-visible:outline-none focus-visible:ring-2 disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98] motion-safe:hover:-translate-y-px'
 
   const variants = {
     primary: 'bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)] focus-visible:ring-[var(--focus)]',

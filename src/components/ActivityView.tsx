@@ -9,6 +9,7 @@ import { useOnchainStatus } from '../hooks/useOnchainActivity'
 import { useWalletActivity } from '../hooks/useWalletActivity'
 import { EmptyState } from './ui/EmptyState'
 import { Button } from './ui/Button'
+import { PageHeader } from './ui/PageHeader'
 import { StatCard, glassCard } from './dashboard/ui'
 import { ActivityRow } from './activity/ActivityRow'
 import { SocialPayEvents } from './activity/SocialPayEvents'
@@ -22,13 +23,13 @@ function RowsSkeleton() {
   return (
     <div className="rounded-3xl p-2" style={glassCard} aria-hidden>
       {Array.from({ length: 5 }).map((_, i) => (
-        <div key={i} className="flex items-center gap-3 p-3 animate-pulse">
-          <div className="w-10 h-10 rounded-xl" style={{ background: 'var(--surface-muted)' }} />
+        <div key={i} className="flex items-center gap-3 p-3">
+          <div className="w-10 h-10 rounded-xl app-skel" />
           <div className="flex-1 space-y-2">
-            <div className="h-3 w-24 rounded" style={{ background: 'var(--surface-muted)' }} />
-            <div className="h-2.5 w-40 rounded" style={{ background: 'var(--surface-muted)' }} />
+            <div className="h-3 w-24 rounded app-skel" />
+            <div className="h-2.5 w-40 rounded app-skel" />
           </div>
-          <div className="h-3 w-16 rounded" style={{ background: 'var(--surface-muted)' }} />
+          <div className="h-3 w-16 rounded app-skel" />
         </div>
       ))}
     </div>
@@ -114,18 +115,16 @@ export function ActivityView() {
 
   return (
     <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}
-      className="max-w-2xl mx-auto px-4 pt-4 pb-10 flex flex-col gap-4">
-      <div className="flex items-end justify-between gap-3">
-        <div>
-          <h2 className="display font-bold text-2xl" style={{ color: 'var(--ink)', letterSpacing: '-0.03em' }}>Activity</h2>
-          <p className="text-xs mt-0.5 tabnum" style={{ color: 'var(--muted)' }}>
-            {counts.all.toLocaleString('en-US')} {counts.all === 1 ? 'entry' : 'entries'}
-          </p>
-        </div>
-        <Button size="sm" variant="secondary" onClick={exportCsv} disabled={!hasTx} aria-label="Export transactions as CSV">
-          <Download size={14} /> Export CSV
-        </Button>
-      </div>
+      className="max-w-3xl mx-auto px-4 pt-4 pb-10 flex flex-col gap-4">
+      <PageHeader
+        title="Activity"
+        subtitle={<span className="tabnum">{counts.all.toLocaleString('en-US')} {counts.all === 1 ? 'entry' : 'entries'}</span>}
+        actions={(
+          <Button size="sm" variant="secondary" onClick={exportCsv} disabled={!hasTx} aria-label="Export transactions as CSV">
+            <Download size={14} /> Export CSV
+          </Button>
+        )}
+      />
 
       <div className="grid grid-cols-2 gap-3">
         <StatCard icon={ArrowDownLeft} tone="green" label="Received" value={formatUsdcDisplay(totals.received)} unit="USDC" />

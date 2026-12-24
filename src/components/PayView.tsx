@@ -15,6 +15,7 @@ import { formatAddress, parseOnchainError, ZERO_ADDRESS, AMOUNT_REGEX, maxSendab
 import { copyText } from '../utils/copy'
 import { ShareLinkBox } from './pay/ShareLinkBox'
 import { GradientIcon, toneVars, type Tone } from './dashboard/ui'
+import { PageHeader } from './ui/PageHeader'
 import { buildRequestPath } from '../utils/payRequests'
 import { tagMemo } from '../utils/memoTags'
 import { useScheduledPayments } from '../hooks/useScheduledPayments'
@@ -141,7 +142,8 @@ export function PayView({ initialMode = 'send', initialRecipient, initialAmount,
   }
 
   return (
-    <div className="tone-scope flex flex-col gap-4 px-4 pt-4 pb-8 max-w-lg mx-auto" style={toneVars(MODE_STYLE[mode].tone)}>
+    <div className="tone-scope flex flex-col gap-4 px-4 pt-4 pb-8 max-w-xl mx-auto" style={toneVars(MODE_STYLE[mode].tone)}>
+      <PageHeader title="Payments" />
       {/* Tools. Send is the page itself; tap a tool to open it, tap it again to go back to Send. */}
       <div className="grid grid-cols-4 gap-2" role="group" aria-label="Payment tools">
         {TOOLS.map((m) => {
@@ -152,7 +154,7 @@ export function PayView({ initialMode = 'send', initialRecipient, initialAmount,
               className="flex flex-col items-center gap-1.5 py-2.5 rounded-2xl transition-all active:scale-95 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)]"
               style={{
                 background: active ? 'var(--surface-strong)' : 'var(--surface)',
-                border: `1.5px solid ${active ? 'var(--border-strong)' : 'var(--border)'}`,
+                border: `1.5px solid ${active ? 'color-mix(in srgb, var(--brand-orange) 55%, var(--border))' : 'var(--border)'}`,
                 boxShadow: active ? '0 10px 24px -12px rgba(8,20,40,0.45)' : 'none',
               }}>
               <GradientIcon icon={icon} tone={tone} size={34} />
@@ -691,8 +693,8 @@ function ReceiveCard({ address }: { address: string }) {
       </div>
       <div className="p-6 flex flex-col items-center gap-4">
         {/* QR placeholder */}
-        <div className="w-44 h-44 rounded-2xl flex items-center justify-center"
-          style={{ background: 'var(--surface-muted)', border: '2px dashed var(--border-strong)' }}>
+        <div className="w-44 h-44 rounded-[28px] flex items-center justify-center"
+          style={{ background: 'var(--inner-art, var(--surface-muted))', border: '1px solid var(--border)' }}>
           <div className="flex flex-col items-center gap-2" style={{ color: 'var(--muted)' }}>
             <QrCode size={48} />
             <span className="text-xs">QR Code</span>

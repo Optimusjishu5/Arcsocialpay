@@ -40,7 +40,7 @@ export function LandingHero() {
         className="absolute rounded-full"
         style={{
           inset: 34,
-          background: 'conic-gradient(from 0deg, #22d3ee, #3b82f6, #7c3aed, #d946ef, #22d3ee)',
+          background: 'conic-gradient(from 0deg, #7cc4f2, #2e84c8, #e4572e, #ffc27a, #7cc4f2)',
           filter: 'blur(34px)',
           opacity: 0.55,
         }}
@@ -53,7 +53,7 @@ export function LandingHero() {
         <motion.span
           key={i}
           className="absolute rounded-full"
-          style={{ inset: 64, border: '1.5px solid rgba(99,102,241,0.55)' }}
+          style={{ inset: 64, border: '1.5px solid rgba(46,132,200,0.55)' }}
           initial={{ scale: 1, opacity: 0.5 }}
           animate={{ scale: 1.9, opacity: 0 }}
           transition={{ duration: 3.6, repeat: Infinity, ease: 'easeOut', delay: i * 1.8 }}
@@ -61,7 +61,7 @@ export function LandingHero() {
       ))}
 
       {/* Orbit track */}
-      <span className="absolute rounded-full" style={{ inset: ORBIT_INSET, border: '1px dashed rgba(99,102,241,0.28)' }} />
+      <span className="absolute rounded-full" style={{ inset: ORBIT_INSET, border: '1px dashed rgba(46,132,200,0.3)' }} />
 
       {/* Token coins on the dashed ring, 120 degrees apart. Each one turns with the orbit and turns back the same
           amount, so its icon stays upright. They sit above the rings and far outside the logo. */}
