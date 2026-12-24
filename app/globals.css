@@ -647,36 +647,3 @@ html[data-paylink='1'] .landing-root { display: none; }
   font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1;
   color: #fff; background: linear-gradient(90deg, #3b82f6, #8b5cf6);
 }
-
-/* ── SocialPay AI floating button ─────────────────────────────
-   Round 56px, white, thin blue-to-violet gradient border. The button itself is the hit area and is lifted
-   out of the way of action buttons (--ai-fab-lift); the body inside floats and the eyes blink. */
-.ai-fab {
-  position: fixed; z-index: 50; right: 1rem; width: 56px; height: 56px; padding: 0; border: 0; background: transparent;
-  border-radius: 9999px; cursor: pointer; -webkit-tap-highlight-color: transparent;
-  bottom: calc(var(--bottomnav-h) + 12px);
-  transform: translateY(calc(-1 * var(--ai-fab-lift, 0px)));
-  transition: transform 0.18s ease-out;
-}
-@media (min-width: 768px) { .ai-fab { right: 1.5rem; bottom: 1.5rem; } }
-.ai-fab:focus-visible { outline: 3px solid #7c3aed; outline-offset: 3px; }
-.ai-fab-body {
-  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; border-radius: 9999px;
-  border: 2px solid transparent;
-  background: linear-gradient(#ffffff, #ffffff) padding-box, linear-gradient(135deg, #3b82f6 0%, #7c3aed 100%) border-box;
-  box-shadow: 0 10px 24px -8px rgba(76, 29, 149, 0.38), 0 2px 6px rgba(15, 23, 42, 0.14);
-  animation: ai-fab-float 3.6s ease-in-out infinite;
-}
-.ai-fab:active .ai-fab-body { filter: brightness(0.97); }
-.ai-eye { transform-box: fill-box; transform-origin: center; animation: ai-blink 5s ease-in-out infinite; }
-.ai-fab--intro .ai-fab-body { animation: ai-fab-float 3.6s ease-in-out infinite, ai-fab-pulse 1.3s ease-out 0.5s 2; }
-@keyframes ai-fab-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
-@keyframes ai-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
-@keyframes ai-fab-pulse {
-  0% { box-shadow: 0 10px 24px -8px rgba(76, 29, 149, 0.38), 0 2px 6px rgba(15, 23, 42, 0.14), 0 0 0 0 rgba(124, 58, 237, 0.55); }
-  100% { box-shadow: 0 10px 24px -8px rgba(76, 29, 149, 0.38), 0 2px 6px rgba(15, 23, 42, 0.14), 0 0 0 14px rgba(124, 58, 237, 0); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .ai-fab { transition: none; }
-  .ai-fab-body, .ai-fab--intro .ai-fab-body, .ai-eye { animation: none; }
-}
