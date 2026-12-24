@@ -22,7 +22,7 @@ export function TxStatusBadge({ status, size = 'sm' }: Props) {
   if (status === 'pending') {
     return (
       <span className={`inline-flex items-center rounded-full font-medium ${s}`}
-        style={{ background: 'rgba(234,179,8,0.12)', color: '#a16207' }}>
+        style={{ background: 'rgba(228,87,46,0.12)', color: '#c2410c' }}>
         <Clock size={iconSize} />
         Pending
       </span>
@@ -31,7 +31,7 @@ export function TxStatusBadge({ status, size = 'sm' }: Props) {
   if (status === 'processing') {
     return (
       <span className={`inline-flex items-center rounded-full font-medium ${s}`}
-        style={{ background: 'rgba(37,99,235,0.12)', color: '#2563eb' }}>
+        style={{ background: 'rgba(46,132,200,0.14)', color: '#1d6aa8' }}>
         <Loader2 size={iconSize} className="animate-spin" />
         Processing
       </span>

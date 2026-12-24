@@ -43,8 +43,8 @@ export function DisconnectButton({ size = 36 }: { size?: number }) {
 export function WalletPill({ address }: { address: string }) {
   return (
     <div
-      className="inline-flex items-center gap-1 pl-1.5 pr-1 h-11 rounded-2xl"
-      style={{ background: 'var(--surface-strong)', border: '1px solid var(--border)' }}
+      className="inline-flex items-center gap-1 pl-1.5 pr-1 h-11 rounded-full"
+      style={{ background: 'var(--surface-strong)', border: '1px solid var(--border)', boxShadow: '0 10px 24px -18px rgba(20,33,61,0.5)' }}
     >
       <ConnectKitButton.Custom>
         {({ show }) => (

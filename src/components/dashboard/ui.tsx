@@ -56,11 +56,11 @@ export function toneStyle(tone: Tone): CSSProperties {
 }
 
 export const glassCard: CSSProperties = {
-  background: 'var(--surface)',
+  background: 'var(--card-bg, var(--surface))',
   border: '1px solid var(--border)',
-  backdropFilter: 'blur(18px) saturate(160%)',
-  WebkitBackdropFilter: 'blur(18px) saturate(160%)',
-  boxShadow: '0 10px 30px -12px rgba(8,20,40,0.28), inset 0 1px 0 rgba(255,255,255,0.06)',
+  backdropFilter: 'var(--card-blur, blur(18px) saturate(160%))',
+  WebkitBackdropFilter: 'var(--card-blur, blur(18px) saturate(160%))',
+  boxShadow: 'var(--card-shadow, 0 10px 30px -12px rgba(8,20,40,0.28), inset 0 1px 0 rgba(255,255,255,0.06))',
 }
 
 export function ActionTile({ icon, tone, label, onClick }: { icon: LucideIcon; tone: Tone; label: string; onClick: () => void }) {
@@ -114,12 +114,12 @@ export function Section({
 export function EmptyRow({ icon: Icon, text, cta, onCta }: { icon: LucideIcon; text: string; cta?: string; onCta?: () => void }) {
   return (
     <div className="flex flex-col items-center gap-2 py-6 text-center">
-      <span className="w-10 h-10 rounded-full flex items-center justify-center" style={{ background: 'var(--surface-muted)', color: 'var(--subtle)' }}>
+      <span className="w-10 h-10 rounded-full flex items-center justify-center" style={{ background: 'var(--inner-soft, var(--surface-muted))', color: 'var(--muted)' }}>
         <Icon size={18} />
       </span>
       <p className="text-sm" style={{ color: 'var(--muted)' }}>{text}</p>
       {cta && onCta && (
-        <button onClick={onCta} className="text-xs font-semibold px-3 h-8 rounded-full" style={{ background: 'var(--surface-muted)', color: 'var(--accent)' }}>
+        <button onClick={onCta} className="text-xs font-semibold px-3 h-8 rounded-full" style={{ background: 'var(--inner-soft, var(--surface-muted))', color: 'var(--ink)', border: '1px solid var(--border)' }}>
           {cta}
         </button>
       )}
