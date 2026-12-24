@@ -14,9 +14,10 @@ import { appStore, useTheme } from './store/appStore'
 import { Dashboard } from './components/Dashboard'
 import {
   MessagesView, PayView, SocialFeed, ProfileView, NotificationsView, ActivityView,
-  SettingsView, SwapView, BridgeView, AnalyticsView, prefetchAllViews, prefetchView,
+  SettingsView, SwapView, BridgeView, AnalyticsView, AiView, prefetchAllViews, prefetchView,
 } from './components/lazyViews'
 import type { PayMode } from './components/PayView'
+import { AiFab } from './components/ai/AiFab'
 import { DesktopNav, DesktopTopBar, MobileNav, MobileTopBar } from './components/Navigation'
 import { useAppRoute } from './hooks/useAppRoute'
 import { OPEN_CHAT_EVENT, OPEN_VIEW_EVENT } from './lib/incomingAlerts'
@@ -39,6 +40,7 @@ const VIEW_TITLES: Record<NavView, string> = {
   profile: 'Profile',
   settings: 'Settings',
   analytics: 'Analytics',
+  ai: 'SocialPay AI',
 }
 
 /** Shown for a split second only if a screen has not finished downloading yet. */
@@ -182,6 +184,8 @@ export default function App() {
         return <ActivityView />
       case 'analytics':
         return <AnalyticsView />
+      case 'ai':
+        return <AiView />
       case 'settings':
         return <SettingsView />
       case 'notifications':
@@ -236,6 +240,9 @@ export default function App() {
 
       {/* Mobile bottom nav */}
       <MobileNav current={nav.view} onNavigate={(v) => navigate(v)} />
+
+      {/* SocialPay AI shortcut on every screen except its own page */}
+      {nav.view !== 'ai' && <AiFab />}
     </div>
   )
 }
