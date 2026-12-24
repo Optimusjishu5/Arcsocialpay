@@ -3,6 +3,7 @@ import { requireSession, sessionsAvailable } from '@/lib/session'
 import { rateLimit, rateLimitWallet, tooManyRequests } from '@/server/guard'
 import { aiConfigured, runAgent } from '@/server/ai/agent'
 import { parseChatBody } from '@/server/ai/request'
+import { classifyAiError } from '@/server/ai/errors'
 import type { AiContext } from '@/server/ai/tools'
 
 export const runtime = 'nodejs'
@@ -46,8 +47,9 @@ export async function POST(req: Request) {
     const reply = await runAgent(parsed.turns, ctx)
     return NextResponse.json({ reply, proposals: ctx.proposals }, { headers: noStore })
   } catch (e) {
-    // Log the kind of failure only. Errors from the provider can echo request details.
-    console.error('[ai] run failed:', e instanceof Error ? e.name : 'unknown')
-    return NextResponse.json({ error: { code: 'ai_failed', message: 'SocialPay AI could not answer right now. Try again in a moment.' } }, { status: 502, headers: noStore })
+    // Log the status and code only. Provider messages can echo request details.
+    const failure = classifyAiError(e)
+    console.error(`[ai] run failed: ${failure.log}`)
+    return NextResponse.json({ error: { code: failure.code, message: failure.message } }, { status: failure.status, headers: noStore })
   }
 }
