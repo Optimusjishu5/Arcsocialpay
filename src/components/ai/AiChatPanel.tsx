@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useAccount } from 'wagmi'
 import { ConnectKitButton } from 'connectkit'
-import { Send, Trash2, Loader2, KeyRound, Sparkles } from 'lucide-react'
+import { Send, Trash2, Loader2, KeyRound } from 'lucide-react'
 import { useAiSession } from '../../hooks/useAiSession'
 import { useProposalExecutor, type Settled } from '../../hooks/useProposalExecutor'
 import { AiError, aiAvailable, askAi } from '../../lib/ai/client'
@@ -12,6 +12,7 @@ import { revalidateProposal } from '../../lib/ai/proposals'
 import { looksLikeSecret } from '../../lib/ai/validate'
 import { generateId } from '../../utils/format'
 import { ProposalCard } from './ProposalCard'
+import { RobotIcon } from './RobotIcon'
 
 const SUGGESTIONS = ['What is my USDC balance?', 'I want to send USDC']
 
@@ -134,8 +135,8 @@ function WalletChat({ address, compact }: { address: `0x${string}`; compact: boo
       <div className="flex-1 min-h-0 overflow-y-auto px-1 py-2 space-y-3" aria-live="polite">
         {messages.length === 0 && (
           <div className="text-center py-8 px-4">
-            <span className="inline-flex w-12 h-12 rounded-2xl items-center justify-center" style={{ background: 'var(--surface-muted)', color: 'var(--accent)' }}>
-              <Sparkles size={22} aria-hidden />
+            <span className="inline-flex w-12 h-12 rounded-2xl items-center justify-center" style={{ background: 'var(--surface-muted)' }}>
+              <RobotIcon size={32} />
             </span>
             <p className="display text-lg font-bold mt-3 text-balance" style={{ color: 'var(--ink)' }}>Ask SocialPay AI</p>
             <p className="text-sm mt-1 text-pretty" style={{ color: 'var(--muted)' }}>Check your USDC balance or prepare a payment. You always review and sign it yourself.</p>

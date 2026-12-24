@@ -1,12 +1,34 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import { Sparkles, X } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { X } from 'lucide-react'
 import { AiChatPanel } from './AiChatPanel'
+import { RobotIcon } from './RobotIcon'
+import { useFabAvoidance } from '../../hooks/useFabAvoidance'
+
+const SEEN_KEY = 'socialpay:ai-fab-seen:v1'
 
 /** Floating SocialPay AI button on every screen except the AI page itself. */
 export function AiFab() {
   const [open, setOpen] = useState(false)
+  const fabRef = useRef<HTMLButtonElement>(null)
+
+  // While the chat is open the button is gone, so its animations are paused with it.
+  useFabAvoidance(fabRef, !open)
+
+  // First visit only: pulse the border twice, then remember that it was shown.
+  useEffect(() => {
+    if (open) return
+    const el = fabRef.current
+    if (!el) return
+    try {
+      if (localStorage.getItem(SEEN_KEY)) return
+      localStorage.setItem(SEEN_KEY, '1')
+    } catch {
+      return
+    }
+    el.classList.add('ai-fab--intro')
+  }, [open])
 
   useEffect(() => {
     if (!open) return
@@ -19,13 +41,15 @@ export function AiFab() {
     <>
       {!open && (
         <button
+          ref={fabRef}
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Open SocialPay AI"
-          className="fixed z-50 right-4 md:right-6 bottom-[calc(var(--bottomnav-h)+12px)] md:bottom-6 w-14 h-14 rounded-full inline-flex items-center justify-center"
-          style={{ background: 'var(--accent)', color: 'var(--bg, #fff)', boxShadow: '0 14px 30px -10px rgba(8,20,40,0.5)' }}
+          className="ai-fab"
         >
-          <Sparkles size={22} aria-hidden />
+          <span className="ai-fab-body">
+            <RobotIcon size={40} animated />
+          </span>
         </button>
       )}
       {open && (
@@ -37,7 +61,7 @@ export function AiFab() {
         >
           <div className="flex items-center justify-between mb-2">
             <p className="display font-bold flex items-center gap-2" style={{ color: 'var(--ink)' }}>
-              <Sparkles size={18} aria-hidden /> SocialPay AI
+              <RobotIcon size={26} /> SocialPay AI
             </p>
             <button type="button" onClick={() => setOpen(false)} aria-label="Close SocialPay AI"
               className="w-11 h-11 rounded-xl inline-flex items-center justify-center" style={{ color: 'var(--muted)' }}>
