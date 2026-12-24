@@ -1,0 +1,110 @@
+/* Landing page redesign. Everything here is scoped to the landing page.
+   The warm look applies in light mode only: dark mode keeps the existing colors, and the hero art is hidden there. */
+
+/* ── Light mode: warm off-white canvas ─────────────────────── */
+html:not(.dark) .landing-root {
+  --bg: #fbf6ee;
+  --bg-gradient: linear-gradient(180deg, #fbf6ee 0%, #fbf6ee 100%);
+}
+
+/* ── Hero ──────────────────────────────────────────────────── */
+.lp-hero {
+  --lp-navy: #14213d;
+  --lp-orange: #e4572e;
+  --lp-sky: #38bdf8;
+  --lp-blue: #3b6df0;
+}
+html.dark .lp-hero {
+  --lp-navy: var(--ink);
+  --lp-orange: var(--ink);
+}
+html:not(.dark) .lp-hero {
+  background: linear-gradient(180deg, #fbf6ee 0%, #fbf6ee 38%, #eaf4fb 80%, #e3f1e4 100%);
+}
+/* A soft fade into the next section so the landscape does not end on a hard line. */
+html:not(.dark) .lp-hero::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 56px;
+  background: linear-gradient(180deg, transparent, #fbf6ee);
+  z-index: 5;
+  pointer-events: none;
+}
+html:not(.dark) .lp-grid { display: none; }
+html.dark .lp-art { display: none; }
+
+.lp-layer {
+  transform: translate3d(0, calc(var(--lp-y, 0) * var(--lp-speed, 0) * 1px), 0);
+  will-change: transform;
+}
+
+/* Headline: large uppercase, revealed one letter at a time, then a blue sweep runs along each line. */
+.lp-h1 {
+  font-size: clamp(1.9rem, 8.4vw, 4.6rem);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+}
+.lp-navy { --c: var(--lp-navy); }
+.lp-orange { --c: var(--lp-orange); }
+.lp-word { display: inline-block; white-space: nowrap; }
+.lp-letter {
+  display: inline-block;
+  color: var(--c);
+  animation:
+    lp-letter-in 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both,
+    lp-sweep 1.3s ease-in-out both;
+  animation-delay:
+    calc(var(--i) * 34ms + 150ms),
+    calc(var(--i) * 34ms + 1500ms);
+}
+html.dark .lp-letter { animation: none; }
+
+@keyframes lp-letter-in {
+  from { opacity: 0; transform: translateY(0.45em); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes lp-sweep {
+  0%, 100% { color: var(--c); }
+  35% { color: var(--lp-sky); }
+  65% { color: var(--lp-blue); }
+}
+
+html:not(.dark) .lp-lead { color: #3d4a66; }
+
+/* Buttons: small dark buttons with an orange arrow square. */
+.lp-hero .lp-btn {
+  min-height: 48px;
+  gap: 0.85rem;
+  padding: 0 0.5rem 0 1.15rem;
+  border-radius: 14px;
+}
+.lp-btn-arrow {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: #e4572e;
+  color: #fff;
+  transition: transform 0.15s ease;
+}
+.lp-hero .lp-btn:hover .lp-btn-arrow { transform: translate(1px, -1px); }
+html:not(.dark) .lp-hero .lp-btn { background: #14213d; color: #fff; }
+html:not(.dark) .lp-hero .lp-btn:hover { background: #1f3260; }
+html:not(.dark) .lp-hero .lp-btn-docs { background: transparent; color: #14213d; border-color: rgba(20, 33, 61, 0.28); }
+html:not(.dark) .lp-hero .lp-btn-docs:hover { background: rgba(20, 33, 61, 0.06); }
+
+/* Floating coins and bubbles. */
+.lp-float { animation: lp-float 6s ease-in-out infinite; animation-delay: var(--d, 0s); }
+@keyframes lp-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-letter { animation: none; opacity: 1; }
+  .lp-float { animation: none; }
+  .lp-layer { transform: none; will-change: auto; }
+  .lp-btn-arrow { transition: none; }
+}
