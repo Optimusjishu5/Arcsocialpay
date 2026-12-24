@@ -789,3 +789,6 @@ html:not(.dark) .app-root {
 /* Active pill of the segmented switches (Swap, Bridge, Analytics): navy on light, sky on dark. */
 .app-root { --pill-active: linear-gradient(135deg, #1f3260, #14213d); }
 .dark .app-root { --pill-active: linear-gradient(135deg, #5aa9e6, #2e84c8); }
+
+/* Form fields on the colorful pages: white with a navy hairline (light), tinted glass (dark, unchanged). */
+html:not(.dark) .app-root { --field-bg: #ffffff; --field-border: rgba(20, 33, 61, 0.16); }

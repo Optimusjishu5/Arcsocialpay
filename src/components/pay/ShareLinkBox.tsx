@@ -70,7 +70,7 @@ export const fieldLabel = 'text-xs font-semibold uppercase tracking-wider mb-1.5
 export const fieldClass =
   'w-full h-11 rounded-xl px-3 text-sm outline-none transition-shadow focus:ring-2 focus:ring-[var(--tone-from,var(--focus))]'
 export const fieldStyle = {
-  background: 'color-mix(in srgb, var(--tone-from, #5fbeff) 9%, var(--surface-muted))',
-  border: '1px solid color-mix(in srgb, var(--tone-to, #2563eb) 30%, var(--border))',
+  background: 'var(--field-bg, color-mix(in srgb, var(--tone-from, #7cc4f2) 9%, var(--surface-muted)))',
+  border: '1px solid var(--field-border, color-mix(in srgb, var(--tone-to, #2e84c8) 30%, var(--border)))',
   color: 'var(--ink)',
 } as const

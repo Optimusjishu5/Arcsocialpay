@@ -14,14 +14,14 @@ export function ExpirySelect({ onChange }: { onChange: (expiresAt: number | unde
   return (
     <div>
       <label className={fieldLabel} style={{ color: 'var(--muted)' }}>Link expires</label>
-      <div className="grid grid-cols-5 gap-1 p-1 rounded-xl" style={{ background: 'var(--surface-muted)' }}>
+      <div className="grid grid-cols-5 gap-1 p-1 rounded-full" style={{ background: 'var(--inner-soft, var(--surface-muted))', border: '1px solid var(--border)' }}>
         {EXPIRY_OPTIONS.map((o) => (
           <button key={o.value}
             onClick={() => {
               setChoice(o.value)
               onChange(o.ms > 0 ? Date.now() + o.ms : undefined)
             }}
-            className="h-9 rounded-lg text-xs font-semibold transition-all"
+            className="h-9 rounded-full text-xs font-semibold transition-all"
             style={{
               background: choice === o.value ? 'var(--surface-strong)' : 'transparent',
               color: choice === o.value ? 'var(--ink)' : 'var(--muted)',
