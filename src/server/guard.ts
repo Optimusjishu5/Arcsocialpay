@@ -25,20 +25,6 @@ export function rateLimit(req: Request, bucket: string, max: number, windowMs = 
   return { ok: true }
 }
 
-/** Like rateLimit, but counted per signed-in wallet (the address from a verified session), not per network address. */
-export function rateLimitWallet(address: string, bucket: string, max: number, windowMs = 60_000): { ok: true } | { ok: false; retryAfter: number } {
-  const now = Date.now()
-  const key = `${bucket}|wallet|${address.toLowerCase()}`
-  const cur = hits.get(key)
-  if (!cur || cur.reset <= now) {
-    hits.set(key, { n: 1, reset: now + windowMs })
-    return { ok: true }
-  }
-  cur.n++
-  if (cur.n > max) return { ok: false, retryAfter: Math.max(1, Math.ceil((cur.reset - now) / 1000)) }
-  return { ok: true }
-}
-
 export function tooManyRequests(retryAfter: number): Response {
   return Response.json(
     { error: 'Too many requests. Try again shortly.', code: 'rate_limited', retryAfter },

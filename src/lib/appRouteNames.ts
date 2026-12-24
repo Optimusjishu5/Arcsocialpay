@@ -15,7 +15,6 @@ export const SEGMENT_TO_VIEW: Record<string, NavView> = {
   profile: 'profile',
   analytics: 'analytics',
   settings: 'settings',
-  ai: 'ai',
 }
 
 /** The words that open a screen, for the server's list of known addresses. */

@@ -23,7 +23,6 @@
   "dependencies": {
     "@circle-fin/adapter-viem-v2": "^1.20.7",
     "@circle-fin/app-kit": "^1.24.2",
-    "@google/genai": "^3.12.0",
     "@libsql/client": "^0.15.15",
     "@mysten/dapp-kit-core": "^2.0.6",
     "@mysten/dapp-kit-react": "^3.0.6",
@@ -46,8 +45,7 @@
     "sonner": "^1.7.4",
     "tailwind-merge": "^2.6.2",
     "viem": "^2.58.15",
-    "wagmi": "^2.19.5",
-    "zod": "^4"
+    "wagmi": "^2.19.5"
   },
   "overrides": {
     "viem": "^2.56.3",
