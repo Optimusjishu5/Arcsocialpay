@@ -34,6 +34,13 @@ const NAV_ITEMS: { id: NavView; label: string; icon: LucideIcon; tone: Tone }[] 
   { id: 'settings', label: 'Settings', icon: Settings, tone: 'indigo' },
 ]
 
+/** Sidebar sections. The order and the screens are the same as before; they are only grouped under short headings. */
+const NAV_GROUPS: { heading: string; ids: NavView[] }[] = [
+  { heading: 'Menu', ids: ['home', 'pay', 'swap', 'bridge', 'activity'] },
+  { heading: 'Social', ids: ['messages', 'explore', 'notifications', 'profile'] },
+  { heading: 'More', ids: ['analytics', 'settings'] },
+]
+
 // ── Desktop Sidebar ────────────────────────────────────────────────────────
 
 export function DesktopNav({ current, onNavigate }: Props) {
@@ -46,7 +53,7 @@ export function DesktopNav({ current, onNavigate }: Props) {
     <nav className="hidden md:flex flex-col h-dvh sticky top-0 flex-shrink-0"
       style={{
         width: 'var(--sidebar-w)',
-        background: 'var(--surface)',
+        background: 'var(--surface-strong)',
         borderRight: '1px solid var(--border)',
       }}>
       {/* Logo */}
@@ -58,51 +65,62 @@ export function DesktopNav({ current, onNavigate }: Props) {
       </div>
 
       {/* Nav items */}
-      <div className="flex-1 px-3 space-y-1 overflow-y-auto">
-        {NAV_ITEMS.map(({ id, label, icon, tone }) => {
-          const isActive = current === id
-          const hasNotif = id === 'notifications' && unread > 0
+      <div className="flex-1 px-3 overflow-y-auto">
+        {NAV_GROUPS.map((group) => (
+          <div key={group.heading} className="mb-4">
+            <p className="app-eyebrow px-3 pb-1.5">{group.heading}</p>
+            <div className="space-y-0.5">
+              {group.ids.map((id) => {
+                const item = NAV_ITEMS.find((n) => n.id === id)
+                if (!item) return null
+                const { label, icon, tone } = item
+                const isActive = current === id
+                const hasNotif = id === 'notifications' && unread > 0
 
-          return (
-            <button
-              key={id}
-              onClick={() => onNavigate(id)} onPointerEnter={() => prefetchView(id)} onPointerDown={() => prefetchView(id)}
-              className="flex items-center gap-3 w-full h-11 px-3 rounded-xl transition-all relative"
-              style={{
-                background: isActive ? 'color-mix(in srgb, var(--brand-orange) 9%, transparent)' : 'transparent',
-                color: isActive ? 'var(--ink)' : 'var(--muted)',
-                fontWeight: isActive ? 600 : 500,
-              }}>
-              <div className="relative">
-                <GradientIcon icon={icon} tone={tone} size={30} />
-                {hasNotif && (
-                  <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full text-xs font-bold flex items-center justify-center"
-                    style={{ background: 'var(--danger)', color: '#fff', fontSize: 9 }}>
-                    {unread > 9 ? '9+' : unread}
-                  </span>
-                )}
-              </div>
-              <span className="text-sm">{label}</span>
-              {isActive && (
-                <motion.div
-                  layoutId="nav-indicator"
-                  className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-full"
-                  style={{ background: 'var(--brand-orange)' }}
-                />
-              )}
-            </button>
-          )
-        })}
+                return (
+                  <button
+                    key={id}
+                    onClick={() => onNavigate(id)} onPointerEnter={() => prefetchView(id)} onPointerDown={() => prefetchView(id)}
+                    aria-current={isActive ? 'page' : undefined}
+                    className="flex items-center gap-3 w-full h-11 px-3 rounded-2xl transition-colors relative hover:bg-[color-mix(in_srgb,var(--brand-orange)_6%,transparent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)]"
+                    style={{
+                      background: isActive ? 'color-mix(in srgb, var(--brand-orange) 9%, transparent)' : 'transparent',
+                      color: isActive ? 'var(--ink)' : 'var(--muted)',
+                      fontWeight: isActive ? 600 : 500,
+                    }}>
+                    <div className="relative">
+                      <GradientIcon icon={icon} tone={tone} size={30} />
+                      {hasNotif && (
+                        <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full text-xs font-bold flex items-center justify-center"
+                          style={{ background: 'var(--danger)', color: '#fff', fontSize: 9 }}>
+                          {unread > 9 ? '9+' : unread}
+                        </span>
+                      )}
+                    </div>
+                    <span className="text-sm">{label}</span>
+                    {isActive && (
+                      <motion.div
+                        layoutId="nav-indicator"
+                        className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-full"
+                        style={{ background: 'var(--brand-orange)' }}
+                      />
+                    )}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        ))}
       </div>
 
       {/* Bottom section */}
-      <div className="px-3 pb-5 space-y-3">
+      <div className="mx-3 mb-4 rounded-[22px] p-3 space-y-2 app-inner-soft">
         <NetworkBadge />
 
         {/* Theme toggle */}
         <button
           onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-          className="flex items-center gap-3 w-full h-10 px-3 rounded-xl transition-colors hover:bg-[var(--surface-muted)]"
+          className="flex items-center gap-3 w-full h-10 px-2 rounded-xl transition-colors hover:bg-[var(--surface-strong)]"
           style={{ color: 'var(--muted)' }}>
           {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
           <span className="text-sm font-medium">{theme === 'dark' ? 'Light mode' : 'Dark mode'}</span>
@@ -114,12 +132,15 @@ export function DesktopNav({ current, onNavigate }: Props) {
 
 // ── Desktop Top Bar ────────────────────────────────────────────────────────
 
-/** Desktop header with the single wallet button at the top right. */
-export function DesktopTopBar() {
+/** Desktop header: where you are on the left, the single wallet button on the right. */
+export function DesktopTopBar({ title }: { title?: string }) {
   const { address, isConnected } = useArcAccount()
   return (
-    <div className="hidden md:flex items-center justify-end px-6 py-3 sticky top-0 z-40"
-      style={{ background: 'var(--surface)', borderBottom: '1px solid var(--border)', backdropFilter: 'blur(12px)' }}>
+    <div className="hidden md:flex items-center justify-between gap-4 px-6 py-3 sticky top-0 z-40"
+      style={{ background: 'var(--bar-bg)', borderBottom: '1px solid var(--border)', backdropFilter: 'blur(12px)' }}>
+      <p className="text-sm font-medium truncate" style={{ color: 'var(--muted)' }}>
+        SocialPay{title && <><span aria-hidden className="mx-2" style={{ color: 'var(--subtle)' }}>/</span><span style={{ color: 'var(--ink)' }}>{title}</span></>}
+      </p>
       {isConnected && address ? <WalletPill address={address} /> : <ConnectKitButton />}
     </div>
   )
@@ -162,7 +183,7 @@ export function MobileNav({ current, onNavigate }: Props) {
               role="dialog" aria-label="More"
               initial={{ y: 48, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 48, opacity: 0 }}
               transition={{ type: 'spring', damping: 28, stiffness: 320 }}
-              className="relative w-full rounded-t-[28px] px-4 pt-3 safe-bottom"
+              className="app-root relative w-full rounded-t-[28px] px-4 pt-3 safe-bottom"
               style={{ background: 'var(--sheet-bg)', borderTop: '1px solid var(--border)', boxShadow: '0 -18px 40px -12px rgba(0,0,0,0.45)', paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 16px)' }}
             >
               <div className="mx-auto mb-3 h-1 w-10 rounded-full" style={{ background: 'var(--border-strong)' }} />
@@ -172,8 +193,8 @@ export function MobileNav({ current, onNavigate }: Props) {
                   <button
                     key={id}
                     onClick={() => go(id)} onPointerEnter={() => prefetchView(id)} onPointerDown={() => prefetchView(id)}
-                    className="flex flex-col items-center gap-1.5 py-3 rounded-2xl transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)]"
-                    style={{ background: current === id ? 'var(--surface-muted)' : 'transparent', border: '1px solid var(--border)', color: current === id ? 'var(--accent)' : 'var(--ink)' }}
+                    className="flex flex-col items-center gap-1.5 py-3 rounded-[20px] transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)]"
+                    style={{ background: current === id ? 'color-mix(in srgb, var(--brand-orange) 9%, transparent)' : 'var(--inner-soft, transparent)', border: '1px solid var(--border)', color: 'var(--ink)' }}
                   >
                     <GradientIcon icon={icon} tone={tone} size={36} />
                     <span className="text-xs font-semibold">{label}</span>
@@ -185,15 +206,16 @@ export function MobileNav({ current, onNavigate }: Props) {
         )}
       </AnimatePresence>
 
-      <nav className="mobile-nav md:hidden fixed bottom-0 left-0 right-0 z-40 safe-bottom"
-        style={{
-          height: 'var(--bottomnav-h)',
-          background: 'var(--bar-bg)',
-          borderTop: '1px solid var(--border)',
-          backdropFilter: 'blur(16px)',
-          WebkitBackdropFilter: 'blur(16px)',
-        }}>
-        <div className="flex items-center px-2 pt-2 pb-1">
+      <nav className="mobile-nav md:hidden fixed bottom-0 left-0 right-0 z-40 safe-bottom pointer-events-none"
+        style={{ height: 'var(--bottomnav-h)' }}>
+        <div className="pointer-events-auto mx-3 flex items-center px-1.5 pt-1.5 pb-1 rounded-[26px]"
+          style={{
+            background: 'var(--bar-bg)',
+            border: '1px solid var(--border)',
+            boxShadow: '0 18px 40px -18px rgba(20,33,61,0.45)',
+            backdropFilter: 'blur(16px)',
+            WebkitBackdropFilter: 'blur(16px)',
+          }}>
           {tabs.map(({ id, label, icon: Icon, tone }) => {
             const isActive = current === id && !moreOpen
             return (
@@ -203,6 +225,7 @@ export function MobileNav({ current, onNavigate }: Props) {
                   ? <GradientIcon icon={Icon} tone={tone} size={32} />
                   : <span className="inline-flex items-center justify-center" style={{ width: 32, height: 32, color: TONES[tone][theme === 'dark' ? 0 : 1] }}><Icon size={22} /></span>}
                 <span className={`text-xs font-medium ${isActive ? 'font-semibold' : ''}`}>{label}</span>
+                {isActive && <span aria-hidden className="absolute -top-0.5 h-[3px] w-6 rounded-full" style={{ background: 'var(--brand-orange)' }} />}
               </button>
             )
           })}

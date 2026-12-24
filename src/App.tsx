@@ -45,9 +45,9 @@ const VIEW_TITLES: Record<NavView, string> = {
 function ViewSkeleton() {
   return (
     <div aria-hidden className="max-w-2xl mx-auto px-4 pt-4 flex flex-col gap-4">
-      <div className="h-36 rounded-3xl animate-pulse" style={{ background: 'var(--surface-muted)' }} />
-      <div className="h-24 rounded-3xl animate-pulse" style={{ background: 'var(--surface-muted)' }} />
-      <div className="h-24 rounded-3xl animate-pulse" style={{ background: 'var(--surface-muted)' }} />
+      <div className="h-36 rounded-[28px] app-skel" />
+      <div className="h-24 rounded-[28px] app-skel" />
+      <div className="h-24 rounded-[28px] app-skel" />
     </div>
   )
 }
@@ -216,16 +216,16 @@ export default function App() {
         <div className="flex-1 min-w-0 flex flex-col">
           {/* Mobile top bar */}
           <MobileTopBar title={VIEW_TITLES[nav.view]} onNavigate={navigate} />
-          <DesktopTopBar />
+          <DesktopTopBar title={VIEW_TITLES[nav.view]} />
 
           {/* Page content */}
           <main className="app-main flex-1 pb-[calc(var(--bottomnav-h)+12px)] md:pb-0">
             {/* No exit animation: the new screen appears immediately instead of waiting for the old one to fade. */}
             <motion.div
               key={nav.view}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.1, ease: 'easeOut' }}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.18, ease: 'easeOut' }}
               className="min-h-full"
             >
               <Suspense fallback={<ViewSkeleton />}>{renderView()}</Suspense>
