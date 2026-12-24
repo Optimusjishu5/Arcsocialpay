@@ -1,7 +1,12 @@
 import { SiteHeader } from '../SiteHeader'
 import { SiteFooter } from '../SiteFooter'
 import { ProductPreview } from './ProductPreview'
-import { Features, Integrations } from './Sections'
+import { Integrations } from './Sections'
+import { Features } from './Features'
+import { Marquee } from './Marquee'
+import { Numbers } from './Numbers'
+import { Reveal } from './Reveal'
+import './sections.css'
 import { Roadmap, Security } from './Trust'
 import { CircleCertified } from './CircleCertified'
 import { Hero } from './Hero'
@@ -13,14 +18,16 @@ export function Landing() {
       <SiteHeader />
       <main>
         <Hero />
-        <CircleCertified />
-        <ProductPreview />
+        <Reveal><Marquee /></Reveal>
         <Features />
+        <ProductPreview />
         <Integrations />
         <Security />
+        <Reveal><CircleCertified /></Reveal>
+        <Numbers />
         <Roadmap />
       </main>
-      <SiteFooter />
+      <Reveal><SiteFooter /></Reveal>
     </div>
   )
 }

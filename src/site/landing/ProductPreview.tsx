@@ -1,4 +1,6 @@
 import { ArrowRight, ArrowUpDown, Check } from 'lucide-react'
+import { AppTabs } from './AppTabs'
+import { Reveal } from './Reveal'
 
 // "Inside the app": three phone-style mockups of the real screens. Every number and name here is a
 // fixed demo value, and the section says so. Nothing is read from a wallet and nothing is clickable.
@@ -71,7 +73,7 @@ function Cta({ children }: { children: React.ReactNode }) {
 /** The phone: a dark navy frame with a soft blue glow, around a light screen. */
 function Phone({ title, label, summary, children }: { title: string; label: string; summary: string; children: React.ReactNode }) {
   return (
-    <figure className="mx-auto w-full max-w-[380px] lg:max-w-none">
+    <figure className="mx-auto w-full max-w-[380px]">
       <div
         className="rounded-[32px] p-3 transition-transform duration-300 motion-safe:hover:-translate-y-1"
         style={{
@@ -88,7 +90,7 @@ function Phone({ title, label, summary, children }: { title: string; label: stri
           {children}
         </div>
       </div>
-      <figcaption className="sr-only">{summary}</figcaption>
+      <figcaption className="lp-demo-cap">{summary}</figcaption>
     </figure>
   )
 }
@@ -183,17 +185,20 @@ function MessagesScreen() {
 export function ProductPreview() {
   return (
     <section id="product" className="relative mx-auto max-w-6xl scroll-mt-20 px-4 py-16 sm:px-6 sm:py-24">
-      <div className="pointer-events-none absolute inset-x-0 top-1/3 -z-10 mx-auto h-[420px] max-w-4xl opacity-60" aria-hidden
-        style={{ background: 'radial-gradient(60% 60% at 50% 50%, rgba(59,91,219,0.22), transparent 70%)' }} />
+      <div className="lp-product-glow pointer-events-none absolute inset-x-0 top-1/3 -z-10 mx-auto h-[420px] max-w-4xl opacity-60" aria-hidden />
       <div className="mx-auto max-w-2xl text-center">
         <h2 className="display text-3xl font-bold site-ink text-balance sm:text-5xl">Inside the app</h2>
         <p className="site-muted mt-3 text-pretty text-base sm:text-lg">Swap, bridge, and message from one place. Preview screens use demo values.</p>
       </div>
-      <div className="mt-12 grid grid-cols-1 gap-8 lg:grid-cols-3 lg:gap-6">
-        <SwapScreen />
-        <BridgeScreen />
-        <MessagesScreen />
-      </div>
+      <Reveal className="mt-10">
+        <AppTabs
+          tabs={[
+            { id: 'swap', label: 'Swap', panel: <SwapScreen /> },
+            { id: 'bridge', label: 'Bridge', panel: <BridgeScreen /> },
+            { id: 'messages', label: 'Messages', panel: <MessagesScreen /> },
+          ]}
+        />
+      </Reveal>
     </section>
   )
 }

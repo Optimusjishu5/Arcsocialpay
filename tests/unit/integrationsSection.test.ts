@@ -28,7 +28,7 @@ describe('Integrations section', () => {
       'Uniswap v3, KyberSwap and AchSwap', 'Best-price swap quotes and execution on Arc.',
       'LI.FI, Across and Relay', 'Cross-chain routes and any-token swap routing, compared before you sign.',
     ]) expect(text).toContain(t)
-    expect(html.match(/<li>/g)?.length).toBe(6)
+    expect(html.match(/<li[\s>]/g)?.length).toBe(6)
   })
   test('cards are tinted by kind: three Circle, one Arc, two Third party', () => {
     expect(html.match(/data-kind="Circle"/g)?.length).toBe(3)
