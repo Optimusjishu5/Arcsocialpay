@@ -1,5 +1,5 @@
 import { SiteHeader } from '../SiteHeader'
-import { SiteFooter } from '../SiteFooter'
+import { LandingFooter } from './LandingFooter'
 import { ProductPreview } from './ProductPreview'
 import { Integrations } from './Sections'
 import { Features } from './Features'
@@ -27,7 +27,7 @@ export function Landing() {
         <Numbers />
         <Roadmap />
       </main>
-      <Reveal><SiteFooter /></Reveal>
+      <LandingFooter />
     </div>
   )
 }
