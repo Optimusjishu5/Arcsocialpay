@@ -4,7 +4,6 @@ import { readFileSync } from 'node:fs'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { RobotIcon } from '../../src/components/ai/RobotIcon'
-import { AiFab } from '../../src/components/ai/AiFab'
 import { ACTION_LABEL, fabLift, type Box } from '../../src/lib/ai/fabPlacement'
 
 const css = readFileSync(new URL('../../app/globals.css', import.meta.url), 'utf8')
@@ -32,11 +31,12 @@ describe('robot icon', () => {
 })
 
 describe('floating button', () => {
-  const html = renderToStaticMarkup(createElement(AiFab))
+  // Read as text: importing the component would load the wallet kit into the shared test process.
+  const src = readFileSync(new URL('../../src/components/ai/AiFab.tsx', import.meta.url), 'utf8')
   test('is a labelled button with the robot, not the sparkle', () => {
-    expect(html).toContain('aria-label="Open SocialPay AI"')
-    expect(html).toContain('data-robot-icon')
-    expect(html).toContain('width="40"')
+    expect(src).toContain('aria-label="Open SocialPay AI"')
+    expect(src).toContain('<RobotIcon size={40} animated />')
+    expect(src).not.toContain('Sparkles')
   })
   test('is 56px round with a white fill and a thin blue-to-violet gradient border', () => {
     expect(fabCss).toMatch(/\.ai-fab \{[^}]*width: 56px; height: 56px/)
@@ -58,7 +58,6 @@ describe('floating button', () => {
     expect(block).toMatch(/\.ai-fab-body[^{]*\.ai-eye \{ animation: none/)
   })
   test('uses no animation library: CSS only', () => {
-    const src = readFileSync(new URL('../../src/components/ai/AiFab.tsx', import.meta.url), 'utf8')
     expect(src).not.toContain('framer-motion')
   })
 })
