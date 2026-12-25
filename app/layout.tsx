@@ -1,6 +1,7 @@
 
 import type { Metadata, Viewport } from 'next'
 import './globals.css'
+import { CIRCLE_PARTNER_URL, GITHUB_URL, X_URL } from '@/site/links'
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.socialpay.online'),
@@ -77,46 +78,60 @@ export const viewport: Viewport = {
 
 const BOOT_SCRIPT = `(function(){try{var d=document.documentElement;var t=localStorage.getItem('socialpay:theme:v2');if(t==='dark'){d.classList.add('dark')}else{d.classList.remove('dark')}if(/[?&]pay=/.test(location.search)){d.setAttribute('data-paylink','1')}}catch(e){}})();`
 
+const SITE_ORIGIN = 'https://www.socialpay.online'
+const ORG_ID = `${SITE_ORIGIN}/#organization`
+const WEBSITE_ID = `${SITE_ORIGIN}/#website`
+const SOFTWARE_ID = `${SITE_ORIGIN}/#software`
+const LOGO_ID = `${SITE_ORIGIN}/#logo`
+
+// The square SocialPay mark served from /logo.png (512x512). Google wants a square logo of at least 112px.
+const LOGO = {
+  '@type': 'ImageObject',
+  '@id': LOGO_ID,
+  url: `${SITE_ORIGIN}/logo.png`,
+  contentUrl: `${SITE_ORIGIN}/logo.png`,
+  width: 512,
+  height: 512,
+  caption: 'SocialPay',
+}
+
+// One script for the whole site. Profile links come from src/site/links.ts, the same addresses the footer uses.
 const SOCIALPAY_SCHEMA = {
   '@context': 'https://schema.org',
   '@graph': [
     {
       '@type': 'Organization',
-      '@id': 'https://www.socialpay.online/#organization',
+      '@id': ORG_ID,
       name: 'SocialPay',
-      url: 'https://www.socialpay.online/',
+      url: SITE_ORIGIN,
+      logo: { '@id': LOGO_ID },
+      image: { '@id': LOGO_ID },
       description:
-        'A blockchain-powered social payment platform built on Arc Mainnet, supporting USDC payments and social features.',
-      sameAs: [
-        'https://x.com/SocialPayHQ',
-        'https://github.com/Optimusjishu5/Arcsocialpay',
-        'https://partners.circle.com/partner/socialpay',
-      ],
+        'SocialPay builds a non-custodial social payments app on Arc Mainnet, where people send and receive USDC, chat and post with their community.',
+      sameAs: [X_URL, GITHUB_URL, CIRCLE_PARTNER_URL],
     },
+    LOGO,
     {
       '@type': 'WebSite',
-      '@id': 'https://www.socialpay.online/#website',
+      '@id': WEBSITE_ID,
       name: 'SocialPay',
-      url: 'https://www.socialpay.online/',
+      url: SITE_ORIGIN,
       description:
-        'SocialPay is a blockchain-powered social payment platform on Arc Mainnet.',
-      publisher: {
-        '@id': 'https://www.socialpay.online/#organization',
-      },
+        'SocialPay is a social payments app on Arc Mainnet: send, receive, request, split, swap and bridge USDC while connecting with your community.',
+      publisher: { '@id': ORG_ID },
       inLanguage: 'en',
     },
     {
       '@type': 'SoftwareApplication',
-      '@id': 'https://www.socialpay.online/#software',
+      '@id': SOFTWARE_ID,
       name: 'SocialPay',
       applicationCategory: 'FinanceApplication',
       operatingSystem: 'Web Browser',
-      url: 'https://www.socialpay.online/',
+      url: SITE_ORIGIN,
+      image: { '@id': LOGO_ID },
       description:
-        'Send, receive, request, split, swap and bridge USDC while connecting with your community.',
-      publisher: {
-        '@id': 'https://www.socialpay.online/#organization',
-      },
+        'Send, receive, request, split, batch and schedule USDC payments, swap and bridge between networks, and chat, post and join groups, all from one wallet on Arc Mainnet.',
+      publisher: { '@id': ORG_ID },
     },
   ],
 }
