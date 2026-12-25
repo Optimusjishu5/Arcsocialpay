@@ -3,8 +3,15 @@ import Link from 'next/link'
 import { ArrowRight, Github } from 'lucide-react'
 import { DOC_GROUPS, DOC_PAGES } from '@/site/docs/registry'
 import { APP_URL, GITHUB_URL } from '@/site/links'
+import { pageSocial } from '@/site/seo'
 
-export const metadata: Metadata = { alternates: { canonical: '/docs' } }
+// Same description as the docs layout, repeated so the share tags match what the page shows.
+const DOCS_DESCRIPTION = 'Guides, architecture and developer resources for SocialPay on Arc Mainnet.'
+
+export const metadata: Metadata = {
+  alternates: { canonical: '/docs' },
+  ...pageSocial({ title: 'Documentation | SocialPay', description: DOCS_DESCRIPTION, path: '/docs' }),
+}
 
 export default function DocsHome() {
   return (
