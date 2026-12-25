@@ -3,9 +3,25 @@ import {
   isTursoConfigured,
   ensureSocialSchema,
   listComments,
-  upsertComment,
+  getComment,
+  getPost,
+  createComment,
+  updateCommentContent,
 } from '@/lib/turso'
 import { jsonWithEtag } from '@/lib/etag'
+import {
+  COMMENT_MAX,
+  ID_PATTERN,
+  badRequest,
+  cleanText,
+  forbidden,
+  limitWallet,
+  namesAnotherWallet,
+  notFound,
+  readJson,
+  sanePast,
+  sessionOrDeny,
+} from '@/lib/socialWrite'
 
 export async function GET(req: Request) {
   if (!isTursoConfigured()) {
@@ -29,30 +45,40 @@ export async function GET(req: Request) {
   }
 }
 
+/** Adds a comment, or edits the text of one you wrote. The author is always the signed-in wallet. */
 export async function POST(req: Request) {
   if (!isTursoConfigured()) {
     return NextResponse.json({ configured: false, error: 'Turso not configured' }, { status: 503 })
   }
+  const auth = sessionOrDeny(req)
+  if ('deny' in auth) return auth.deny
+  const me = auth.me
+  const body = await readJson<{ id?: unknown; postId?: unknown; authorAddress?: unknown; content?: unknown; createdAt?: unknown }>(req)
+  if (!body) return badRequest('Invalid JSON')
+  if (namesAnotherWallet(body.authorAddress, me)) return forbidden()
+  const limited = limitWallet(me, 'comment')
+  if (limited) return limited
+  const text = cleanText(body.content, COMMENT_MAX)
+  if ('error' in text) return badRequest(text.error)
+  if (typeof body.postId !== 'string' || !ID_PATTERN.test(body.postId)) return badRequest('postId is required')
+  const id = body.id === undefined ? `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}` : typeof body.id === 'string' && ID_PATTERN.test(body.id) ? body.id : null
+  if (!id) return badRequest('id is not valid')
+
   try {
-    const body = (await req.json()) as {
-      id?: string
-      postId: string
-      authorAddress: string
-      content: string
-      createdAt?: number
+    await ensureSocialSchema()
+    const owned = async (): Promise<Response | null> => {
+      const existing = await getComment(id)
+      if (!existing) return null
+      if (existing.authorAddress.toLowerCase() !== me) return forbidden()
+      await updateCommentContent(id, text.text)
+      return NextResponse.json({ ok: true, id })
     }
-    if (!body?.postId || !body?.authorAddress || typeof body.content !== 'string') {
-      return NextResponse.json({ error: 'postId, authorAddress and content required' }, { status: 400 })
-    }
-    const id =
-      body.id ?? `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`
-    await upsertComment({
-      id,
-      postId: body.postId,
-      authorAddress: body.authorAddress,
-      content: body.content,
-      createdAt: body.createdAt ?? Date.now(),
-    })
+    // An id that already exists belongs to whoever wrote it.
+    const reused = await owned()
+    if (reused) return reused
+    if (!(await getPost(body.postId))) return notFound('Post')
+    const created = await createComment({ id, postId: body.postId, authorAddress: me, content: text.text, createdAt: sanePast(body.createdAt) })
+    if (!created) return (await owned()) ?? NextResponse.json({ error: 'Failed to save comment' }, { status: 500 })
     return NextResponse.json({ ok: true, id })
   } catch (e) {
     return NextResponse.json(
