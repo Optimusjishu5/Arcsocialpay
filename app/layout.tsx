@@ -7,12 +7,12 @@ export const metadata: Metadata = {
   metadataBase: new URL('https://www.socialpay.online'),
 
   title: {
-    default: 'SocialPay | Social Payments on Arc',
+    default: 'SocialPay | Social Payments and USDC on Arc',
     template: '%s | SocialPay',
   },
 
   description:
-    'SocialPay is a blockchain-powered social payment platform on Arc Mainnet. Send, receive, request, split, swap and bridge USDC while connecting with your community.',
+    'SocialPay is a social payments app on Arc Mainnet. Send, receive, split, swap and bridge USDC, and chat with your community from one wallet.',
 
   alternates: {
     canonical: '/',
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     type: 'website',
     url: 'https://www.socialpay.online/',
     siteName: 'SocialPay',
-    title: 'SocialPay | Social Payments on Arc',
+    title: 'SocialPay | Social Payments and USDC on Arc',
     description:
       'Connect, communicate and manage USDC payments on Arc Mainnet with SocialPay.',
     locale: 'en_US',
@@ -39,7 +39,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     site: '@SocialPayHQ',
-    title: 'SocialPay | Social Payments on Arc',
+    title: 'SocialPay | Social Payments and USDC on Arc',
     description:
       'Social payments, USDC transfers and blockchain-powered connections on Arc Mainnet.',
     images: ['/socialpay-logo-v2-1024%20(1).png'],
@@ -84,6 +84,9 @@ const WEBSITE_ID = `${SITE_ORIGIN}/#website`
 const SOFTWARE_ID = `${SITE_ORIGIN}/#software`
 const LOGO_ID = `${SITE_ORIGIN}/#logo`
 
+// Other names people use for the brand. Google's site-name feature reads these from WebSite.
+const ALTERNATE_NAMES = ['SocialPay Arc', 'SocialPay on Arc']
+
 // The square SocialPay mark served from /logo.png (512x512). Google wants a square logo of at least 112px.
 const LOGO = {
   '@type': 'ImageObject',
@@ -103,6 +106,7 @@ const SOCIALPAY_SCHEMA = {
       '@type': 'Organization',
       '@id': ORG_ID,
       name: 'SocialPay',
+      alternateName: ALTERNATE_NAMES,
       url: SITE_ORIGIN,
       logo: { '@id': LOGO_ID },
       image: { '@id': LOGO_ID },
@@ -115,6 +119,7 @@ const SOCIALPAY_SCHEMA = {
       '@type': 'WebSite',
       '@id': WEBSITE_ID,
       name: 'SocialPay',
+      alternateName: ALTERNATE_NAMES,
       url: SITE_ORIGIN,
       description:
         'SocialPay is a social payments app on Arc Mainnet: send, receive, request, split, swap and bridge USDC while connecting with your community.',
