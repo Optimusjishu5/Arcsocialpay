@@ -397,6 +397,19 @@ if (typeof window !== 'undefined' && typeof window.addEventListener === 'functio
 /** Message ids with a reaction chosen on this device that the server may not have yet (until ms). */
 const reactionHold = new Map<string, number>()
 
+/**
+ * The newest of several candidate "last messages". A missing one, or one with no valid time, is skipped, and a tie keeps
+ * the earlier candidate. A conversation preview therefore never goes back to an older message or to nothing.
+ */
+export function newestMessage(...candidates: (Message | null | undefined)[]): Message | undefined {
+  let best: Message | undefined
+  for (const m of candidates) {
+    if (!m || typeof m !== 'object' || typeof m.createdAt !== 'number' || !Number.isFinite(m.createdAt)) continue
+    if (!best || m.createdAt > best.createdAt) best = m
+  }
+  return best
+}
+
 export const appStore = {
   getState: () => globalState,
 
@@ -1142,8 +1155,12 @@ export const appStore = {
       const byId = new Map(s.conversations.map((c) => [c.id, c]))
       for (const c of convs) {
         if (!c || typeof c.id !== 'string') continue
+        // The preview is the newest of what the server says, what this device had, and the newest message it holds.
+        const mine = s.messages[c.id]
+        const lastMessage = newestMessage(c.lastMessage, byId.get(c.id)?.lastMessage, mine?.[mine.length - 1])
         byId.set(c.id, {
           ...c,
+          lastMessage,
           participants: Array.isArray(c.participants) ? c.participants : [],
           unreadCount: typeof c.unreadCount === 'number' ? c.unreadCount : 0,
           createdAt: typeof c.createdAt === 'number' ? c.createdAt : Date.now(),
@@ -1180,7 +1197,7 @@ export const appStore = {
         ...s,
         messages: { ...s.messages, [conversationId]: merged },
         conversations: last
-          ? s.conversations.map((c) => (c.id === conversationId ? { ...c, lastMessage: last } : c))
+          ? s.conversations.map((c) => (c.id === conversationId ? { ...c, lastMessage: newestMessage(last, c.lastMessage) } : c))
           : s.conversations,
       }
     })

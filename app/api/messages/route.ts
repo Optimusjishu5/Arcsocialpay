@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { createPublicClient, http, isAddress } from 'viem'
+import { isAddress } from 'viem'
 import {
   isTursoConfigured,
   ensureChatSchema,
@@ -10,23 +10,11 @@ import {
 } from '@/lib/turso'
 import { verifyChatSignature } from '@/lib/chatAuth'
 import { requireSession } from '@/lib/session'
-import { ARC_RPC_URL } from '@/chains'
+import { verifyPaymentCard } from '@/lib/paymentCheck'
 import { jsonWithEtag } from '@/lib/etag'
 
 const MAX_CONTENT_CHARS = 4000
 const unauthorized = () => NextResponse.json({ error: 'Sign in with your wallet to use chat' }, { status: 401, headers: { 'cache-control': 'no-store' } })
-
-/** A payment card is trusted when its transaction was really sent by the claimed sender. */
-async function paymentSentBy(txHash: string, sender: string): Promise<boolean> {
-  if (!/^0x[0-9a-fA-F]{64}$/.test(txHash)) return false
-  try {
-    const client = createPublicClient({ transport: http(ARC_RPC_URL) })
-    const tx = await client.getTransaction({ hash: txHash as `0x${string}` })
-    return tx.from.toLowerCase() === sender.toLowerCase()
-  } catch {
-    return false
-  }
-}
 
 export async function GET(req: Request) {
   if (!isTursoConfigured()) {
@@ -95,9 +83,8 @@ export async function POST(req: Request) {
     // The wallet already proved itself once when it signed in, and the session names the sender, so a
     // message needs no signature of its own. If one is attached it must still be valid for this sender.
     let authentic = true
-    let signed = false
     if (body.signature) {
-      signed = authentic = /^0x[0-9a-fA-F]+$/.test(body.signature) && await verifyChatSignature(
+      authentic = /^0x[0-9a-fA-F]+$/.test(body.signature) && await verifyChatSignature(
         {
           id: body.id, conversationId: body.conversationId, sender: body.senderAddress,
           content, createdAt, replyToId: body.replyToId, paymentTxHash: txHash || undefined,
@@ -105,12 +92,23 @@ export async function POST(req: Request) {
         body.signature as `0x${string}`,
       )
     }
+    // 403, not 401: the browser reads a 401 as "your sign-in expired" and signs the person out.
     if (!authentic) {
-      return NextResponse.json({ error: 'Message signature is invalid' }, { status: 401 })
+      return NextResponse.json({ error: 'Message signature is invalid' }, { status: 403, headers: { 'cache-control': 'no-store' } })
     }
-    // A payment card claims a transaction, so that transaction must really come from the sender.
-    if (txHash && !signed && !(await paymentSentBy(txHash, body.senderAddress))) {
-      return NextResponse.json({ error: 'Payment card does not match a transaction from this wallet' }, { status: 401 })
+    // A payment card claims a transaction, so that transaction must really come from the sender. A transaction the
+    // node does not show yet is not refused: the browser is told to send the card again in a few seconds.
+    if (txHash) {
+      const check = await verifyPaymentCard(txHash, body.senderAddress)
+      if (check === 'mismatch') {
+        return NextResponse.json({ error: 'Payment card does not match a transaction from this wallet' }, { status: 403, headers: { 'cache-control': 'no-store' } })
+      }
+      if (check === 'retry') {
+        return NextResponse.json(
+          { error: 'This payment is not visible on Arc yet. It will be sent again shortly.', retry: true },
+          { status: 503, headers: { 'cache-control': 'no-store', 'retry-after': '3' } },
+        )
+      }
     }
     await insertMessage({
       id: body.id,
