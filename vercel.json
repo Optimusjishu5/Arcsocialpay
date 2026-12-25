@@ -1,4 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "regions": ["sin1"]
+  "regions": ["sin1"],
+  "redirects": [
+    {
+      "source": "/(.*)",
+      "has": [{ "type": "host", "value": "socialpay.online" }],
+      "destination": "https://www.socialpay.online/$1",
+      "permanent": true
+    }
+  ]
 }

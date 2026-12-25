@@ -5,6 +5,7 @@ import { PRIVACY } from '@/site/legal/content'
 export const metadata: Metadata = {
   title: 'Privacy Policy',
   description: 'What information SocialPay uses, why, and the choices you have.',
+  alternates: { canonical: '/privacy' },
 }
 
 export default function PrivacyPage() {

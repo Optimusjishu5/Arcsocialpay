@@ -17,7 +17,7 @@ export const dynamicParams = false
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { slug } = await params
   const page = findDoc(slug)
-  return page ? { title: page.title, description: page.summary } : {}
+  return page ? { title: page.title, description: page.summary, alternates: { canonical: `/docs/${slug}` } } : {}
 }
 
 export default async function DocPageRoute({ params }: { params: Promise<Params> }) {
