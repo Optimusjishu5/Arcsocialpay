@@ -96,14 +96,14 @@ function Bubble({ className, delay, out }: { className: string; delay: string; o
       className={`lp-float absolute items-center gap-1.5 px-3 py-2.5 ${className}`}
       style={vars({
         '--d': delay,
-        background: out ? '#14213d' : '#fff',
+        background: out ? 'var(--t-bubble-out)' : 'var(--t-bubble-bg)',
         borderRadius: out ? '18px 18px 4px 18px' : '18px 18px 18px 4px',
         boxShadow: '0 12px 26px -12px rgba(20,33,61,.4), 0 0 0 1px rgba(20,33,61,.08)',
       })}
     >
       <img src="/tokens/usdc.png" alt="" width={18} height={18} loading="lazy" decoding="async" className="h-[18px] w-[18px] rounded-full" />
       {[0, 1, 2].map((i) => (
-        <i key={i} className="h-1.5 w-1.5 rounded-full" style={{ background: out ? 'rgba(255,255,255,.7)' : 'rgba(20,33,61,.35)' }} />
+        <i key={i} className="h-1.5 w-1.5 rounded-full" style={{ background: out ? 'var(--t-bubble-out-dots)' : 'var(--t-bubble-dots)' }} />
       ))}
     </span>
   )

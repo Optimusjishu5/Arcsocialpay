@@ -1,16 +1,13 @@
-/* Landing sections below the hero. Light mode takes the warm SocialPay palette by overriding the design
-   tokens the existing section classes already use. Dark mode keeps its current tokens untouched. */
+/* Landing sections below the hero. Both themes override the design tokens the section classes already use:
+   light takes the warm SocialPay palette, dark takes the matching navy palette. Same names, same shapes. */
 
+
+/* Light (reference) */
 .landing-root {
-  --lp-card: rgba(255, 255, 255, 0.05);
-  --lp-hover: rgba(255, 255, 255, 0.06);
-  --lp-accent: #ff8a62;
-}
-
-html:not(.dark) .landing-root {
   --lp-card: #ffffff;
   --lp-hover: rgba(228, 87, 46, 0.06);
   --lp-accent: #e4572e;
+  --lp-ok-bg: #e9f5ec; --lp-ok-border: #bfe3c9; --lp-ok-ink: #2f7a45;
 
   --int-bg: linear-gradient(180deg, #ffffff 0%, #fff7ee 100%);
   --int-border: rgba(20, 33, 61, 0.12);
@@ -54,19 +51,67 @@ html:not(.dark) .landing-root {
   --foot-glow: rgba(228, 87, 46, 0.1);
 }
 
-html:not(.dark) .landing-root .int-tile { background: linear-gradient(135deg, #f6764a 0%, #e4572e 100%); box-shadow: 0 12px 24px -10px rgba(228, 87, 46, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
-html:not(.dark) .landing-root .int-pill-dot { background: #e4572e; box-shadow: 0 0 0 3px rgba(228, 87, 46, 0.2); }
-html:not(.dark) .landing-root .int-btn { background: #14213d; box-shadow: none; }
-html:not(.dark) .landing-root .int-btn:hover { background: #1f3260; filter: none; }
-html:not(.dark) .landing-root .road-badge { background: #e4572e; }
-html:not(.dark) .landing-root .feat-badge { background: #e4572e; }
-html:not(.dark) .landing-root .sec-link { color: #c2410c; }
-html:not(.dark) .landing-root .sec-verify-note { opacity: 1; }
-html:not(.dark) .landing-root .foot-root::before { background: radial-gradient(closest-side, var(--foot-glow), transparent); }
+/* Dark: the same tokens in a navy palette. */
+.dark .landing-root {
+  --lp-card: rgba(255, 255, 255, 0.06);
+  --lp-hover: rgba(255, 138, 98, 0.1);
+  --lp-accent: #ff8a62;
+  --lp-ok-bg: rgba(110, 231, 160, 0.12); --lp-ok-border: rgba(110, 231, 160, 0.3); --lp-ok-ink: #8ee0ae;
+
+  --int-bg: linear-gradient(180deg, #16293f 0%, #122236 100%);
+  --int-border: rgba(255, 255, 255, 0.12);
+  --int-ink: #f4f8ff;
+  --int-muted: #b5c4d8;
+  --int-glow-a: rgba(124, 196, 242, 0.16);
+  --int-glow-b: rgba(255, 138, 98, 0.1);
+  --int-pill-bg: rgba(255, 138, 98, 0.12);
+  --int-circle-bg: rgba(124, 196, 242, 0.14);
+  --int-circle-border: rgba(124, 196, 242, 0.4);
+  --int-arc-bg: rgba(255, 138, 98, 0.1);
+  --int-arc-border: rgba(255, 138, 98, 0.4);
+  --int-third-bg: rgba(255, 255, 255, 0.06);
+  --int-third-border: rgba(255, 255, 255, 0.28);
+  --int-tag-circle: #9fd0f4;
+  --int-tag-arc: #ffab8c;
+  --int-tag-third: #b5c4d8;
+  --int-grad-text: linear-gradient(90deg, #ff8a62 0%, #ffb085 100%);
+
+  --sec-row: rgba(255, 255, 255, 0.06);
+  --sec-row-border: rgba(255, 255, 255, 0.1);
+  --sec-check: #6ee7a0;
+  --sec-card: linear-gradient(160deg, #1b3250 0%, #142740 100%);
+  --sec-card-border: rgba(255, 138, 98, 0.3);
+  --sec-card-glow: 0 30px 70px -34px rgba(0, 0, 0, 0.7);
+  --sec-address: rgba(255, 255, 255, 0.05);
+  --sec-address-border: rgba(255, 255, 255, 0.12);
+  --sec-chip: rgba(255, 255, 255, 0.07);
+  --sec-ring: rgba(255, 138, 98, 0.08);
+
+  --road-card: rgba(255, 255, 255, 0.06);
+  --road-card-border: rgba(255, 255, 255, 0.1);
+  --road-next: linear-gradient(160deg, rgba(124, 196, 242, 0.2) 0%, rgba(255, 138, 98, 0.06) 100%);
+  --road-next-border: rgba(124, 196, 242, 0.35);
+  --road-next-glow: rgba(124, 196, 242, 0.3);
+  --road-divider: rgba(255, 255, 255, 0.1);
+  --road-dot: #ff8a62;
+
+  --foot-card: rgba(255, 255, 255, 0.06);
+  --foot-card-border: rgba(255, 255, 255, 0.1);
+  --foot-glow: rgba(255, 138, 98, 0.1);
+}
+
+.landing-root .int-tile { background: linear-gradient(135deg, #f6764a 0%, #e4572e 100%); box-shadow: 0 12px 24px -10px rgba(228, 87, 46, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+.landing-root .int-pill-dot { background: #e4572e; box-shadow: 0 0 0 3px rgba(228, 87, 46, 0.2); }
+.landing-root .int-btn { background: var(--t-btn-bg); color: var(--t-btn-ink); box-shadow: none; }
+.landing-root .int-btn:hover { background: var(--t-btn-bg-hover); filter: none; }
+.landing-root .road-badge { background: #e4572e; }
+.landing-root .feat-badge { background: #e4572e; }
+.landing-root .sec-link { color: var(--t-link); }
+.landing-root .sec-verify-note { opacity: 1; }
+.landing-root .foot-root::before { background: radial-gradient(closest-side, var(--foot-glow), transparent); }
 
 /* Section blobs behind "Inside the app". */
-.lp-product-glow { background: radial-gradient(60% 60% at 50% 50%, rgba(59, 91, 219, 0.22), transparent 70%); }
-html:not(.dark) .lp-product-glow { background: radial-gradient(60% 60% at 50% 50%, rgba(124, 196, 242, 0.4), transparent 70%); }
+.lp-product-glow { background: var(--t-product-glow); }
 
 /* ── Scroll reveal ─────────────────────────────────────────── */
 [data-rv='wait'] { opacity: 0; transform: translateY(26px); }
@@ -86,8 +131,6 @@ html:not(.dark) .lp-product-glow { background: radial-gradient(60% 60% at 50% 50
   background: linear-gradient(180deg, rgba(124, 196, 242, 0.18), rgba(228, 87, 46, 0.05));
 }
 .lp-eyebrow { font-size: 0.78rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--int-muted); }
-.dark .lp-art-box { background: rgba(255, 255, 255, 0.05); }
-.dark .lp-art-box svg { opacity: 0.95; }
 .lp-tile-sm { width: 36px; height: 36px; border-radius: 11px; }
 .lp-feat-row + .lp-feat-row { border-top: 1px solid var(--int-border); }
 .lp-connector {
@@ -124,8 +167,7 @@ html:not(.dark) .lp-product-glow { background: radial-gradient(60% 60% at 50% 50
   color: var(--int-muted); background: transparent; border: 0; cursor: pointer; transition: background 0.2s ease, color 0.2s ease;
 }
 .lp-tab:hover { color: var(--int-ink); }
-.lp-tab[aria-selected='true'] { background: #14213d; color: #fff; }
-.dark .lp-tab[aria-selected='true'] { background: var(--accent); color: #0d1b2f; }
+.lp-tab[aria-selected='true'] { background: var(--t-btn-bg); color: var(--t-btn-ink); }
 .lp-panel:not([hidden]) { animation: lp-panel-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 @keyframes lp-panel-in { from { opacity: 0; transform: translateY(18px) scale(0.98); } to { opacity: 1; transform: none; } }
 .lp-demo-cap { margin: 1rem auto 0; max-width: 34ch; text-align: center; font-size: 0.85rem; line-height: 1.5; color: var(--int-muted); }

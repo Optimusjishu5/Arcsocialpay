@@ -36,11 +36,11 @@ const FEATURE_GROUPS: FeatureGroup[] = [
 export function Features() {
   return (
     <section id="features" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-16 sm:px-6 sm:py-24">
-      <div className="mb-10 grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-10">
-        <div>
+      <div className="mb-10 grid gap-5 lg:grid-cols-3 lg:items-baseline">
+        <div className="min-w-0">
           <p className="lp-eyebrow">Key features</p>
         </div>
-        <div className="max-w-3xl">
+        <div className="min-w-0 max-w-3xl lg:col-span-2 lg:max-w-none">
           <h2 className="display text-3xl font-medium text-balance sm:text-4xl lg:text-[2.6rem] lg:leading-[1.1]" style={{ color: 'var(--int-ink)' }}>
             Everything a payment needs,
             <br />

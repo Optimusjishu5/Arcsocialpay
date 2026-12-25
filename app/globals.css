@@ -679,62 +679,50 @@ html:not(.dark) .app-root {
   --focus: #7cc4f2;
 }
 
-/* Colorful pages: the same sky card as the landing page, with a sky-to-orange top edge. */
-html:not(.dark) .app-root .tone-scope [data-tc] {
-  background: linear-gradient(180deg, #e0edf8 0%, #f1f7fc 36%, #ffffff 72%);
-  border: 1px solid rgba(20, 33, 61, 0.12);
-  box-shadow: 0 24px 50px -36px rgba(20, 33, 61, 0.35);
+/* Colorful pages: the same sky card as the landing page, with a sky-to-orange top edge. Same rules in both themes. */
+.app-root .tone-scope [data-tc] {
+  background: var(--t-card-bg);
+  border: 1px solid var(--t-hair-2);
+  box-shadow: var(--t-shadow);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
-html:not(.dark) .app-root .tone-scope [data-tc]::before { background: linear-gradient(90deg, #7cc4f2, #e4572e); }
-html:not(.dark) .app-root .tone-scope [data-tp] { background: #eef5fb; border: 1px solid rgba(20, 33, 61, 0.1); }
-html:not(.dark) .app-root .tone-scope [data-ti] { background: #ffffff; border: 1px solid rgba(20, 33, 61, 0.16); }
-html:not(.dark) .app-root .tone-scope [data-ti]:focus { border-color: #2e84c8; box-shadow: 0 0 0 3px rgba(124, 196, 242, 0.45); }
-html:not(.dark) .app-root .tone-scope [data-chip] { background: #eef5fb; border: 1px solid rgba(20, 33, 61, 0.12); color: var(--ink); }
-html:not(.dark) .app-root .tone-scope [data-chip]:hover { background: #dcebf7; }
-html:not(.dark) .app-root .tone-scope label { color: var(--muted) !important; }
+.app-root .tone-scope [data-tc]::before { background: linear-gradient(90deg, var(--t-sky), var(--t-orange)); }
+.app-root .tone-scope [data-tp] { background: var(--t-inner-flat); border: 1px solid var(--t-hair); }
+.app-root .tone-scope [data-ti] { background: var(--t-field-bg); border: 1px solid var(--t-field-border); }
+.app-root .tone-scope [data-ti]:focus { border-color: var(--t-sky-deep); box-shadow: 0 0 0 3px var(--t-ring); }
+.app-root .tone-scope [data-chip] { background: var(--t-chip-flat); border: 1px solid var(--t-hair-2); color: var(--ink); }
+.app-root .tone-scope [data-chip]:hover { background: var(--t-chip-hover); }
+.app-root .tone-scope label { color: var(--muted) !important; }
 
-/* Buttons: navy, like the landing page. */
-html:not(.dark) .app-root .tone-scope [data-variant='primary']:not(:disabled) {
-  background: #14213d;
-  color: #fff;
-  box-shadow: 0 14px 26px -14px rgba(20, 33, 61, 0.55);
+/* Buttons: navy on light, pale sky on dark, same shape. */
+.app-root .tone-scope [data-variant='primary']:not(:disabled) {
+  background: var(--t-btn-bg);
+  color: var(--t-btn-ink);
+  box-shadow: var(--t-btn-shadow);
 }
-html:not(.dark) .app-root .tone-scope [data-variant='primary']:not(:disabled):hover { background: #1f3260; filter: none; }
-html:not(.dark) .app-root .tone-scope [data-variant='secondary'] { border-color: rgba(20, 33, 61, 0.28); color: #14213d; }
+.app-root .tone-scope [data-variant='primary']:not(:disabled):hover { background: var(--t-btn-bg-hover); filter: none; }
+.app-root .tone-scope [data-variant='secondary'] { border-color: var(--t-ghost-border); color: var(--t-ghost-ink); }
 
-/* Dark mode keeps its navy canvas and takes the same sky and orange accents. */
-.dark .app-root .tone-scope [data-tc]::before { background: linear-gradient(90deg, #7cc4f2, #ff8a62); }
-
-/* Messages: sky-blue instead of violet. */
-.app-root .chat-ui { --c-accent: #1f6fb5; --c-link: #1d6aa8; }
-html:not(.dark) .app-root .chat-ui { --c-bg: #fbf6ee; --c-chip: #eaf2f9; --c-border: #dde5ee; --c-ink: #14213d; }
-.dark .app-root .chat-ui { --c-accent: #2e84c8; --c-link: #9fd0f4; }
+/* Messages: sky blue, light and dark. */
+.app-root .chat-ui { --c-accent: #1f6fb5; --c-link: #1d6aa8; --c-bg: #fbf6ee; --c-chip: #eaf2f9; --c-border: #dde5ee; --c-ink: #14213d; }
+.dark .app-root .chat-ui {
+  --c-bg: #0d1b2f; --c-surface: #16293f; --c-chip: rgba(255, 255, 255, 0.07); --c-border: rgba(255, 255, 255, 0.12); --c-ink: #f4f8ff; --c-sub: #b5c4d8;
+  --c-accent: #2e84c8; --c-link: #9fd0f4;
+}
 
 /* ── App design layer (stage 1) ─────────────────────────────────────────────
    Shared tokens and classes every app screen builds on: the master sky card, the illustrated inner panel,
    page headers, segmented controls, rows, sheets and loading states. Scoped to .app-root. */
 .app-root {
-  --card-bg: var(--surface);
-  --card-shadow: 0 10px 30px -12px rgba(8, 20, 40, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  --card-blur: blur(18px) saturate(160%);
-  --inner-art: var(--surface-muted);
-  --inner-soft: var(--surface-muted);
-  --overlay: rgba(8, 20, 40, 0.55);
-}
-html:not(.dark) .app-root {
-  --card-bg: linear-gradient(180deg, #e0edf8 0%, #f1f7fc 36%, #ffffff 72%);
-  --card-shadow: 0 24px 50px -36px rgba(20, 33, 61, 0.35);
+  --card-bg: var(--t-card-bg);
+  --card-shadow: var(--t-shadow);
   --card-blur: none;
-  --inner-art:
-    radial-gradient(40% 55% at 22% 78%, rgba(255, 255, 255, 0.95), transparent 72%),
-    radial-gradient(40% 50% at 82% 70%, rgba(255, 255, 255, 0.9), transparent 72%),
-    linear-gradient(180deg, #a9cdee 0%, #d4e6f6 100%);
-  --inner-soft:
-    radial-gradient(45% 60% at 18% 100%, rgba(255, 255, 255, 0.9), transparent 72%),
-    linear-gradient(180deg, #d3e5f5 0%, #eaf3fa 100%);
-  --overlay: rgba(20, 33, 61, 0.45);
+  --inner-art: var(--t-inner-art);
+  --inner-soft: var(--t-inner-soft);
+  --overlay: var(--t-overlay);
+  --field-bg: var(--t-field-bg);
+  --field-border: var(--t-field-border);
 }
 
 /* Page header: a large quiet title, an optional line under it, actions on the right, a small cloud drawing. */
@@ -742,7 +730,6 @@ html:not(.dark) .app-root {
 .app-page-title { font-size: clamp(1.6rem, 5vw, 2.1rem); font-weight: 600; line-height: 1.1; letter-spacing: -0.035em; color: var(--ink); }
 .app-page-sub { margin-top: 0.3rem; font-size: 0.9rem; color: var(--muted); }
 .app-page-art { position: absolute; right: 0; top: -6px; width: 120px; opacity: 0.9; pointer-events: none; }
-.dark .app-page-art { opacity: 0.35; }
 @media (max-width: 639px) { .app-page-art { display: none; } }
 
 /* Small label above a group of fields or rows. */
@@ -790,5 +777,85 @@ html:not(.dark) .app-root {
 .app-root { --pill-active: linear-gradient(135deg, #1f3260, #14213d); }
 .dark .app-root { --pill-active: linear-gradient(135deg, #5aa9e6, #2e84c8); }
 
-/* Form fields on the colorful pages: white with a navy hairline (light), tinted glass (dark, unchanged). */
-html:not(.dark) .app-root { --field-bg: #ffffff; --field-border: rgba(20, 33, 61, 0.16); }
+/* ── Theme tokens (one place for every color the redesign uses) ─────────────────────────────────────────────
+   Light is the reference. Dark carries the same structure with a navy palette: same names, same shapes,
+   only the colors differ. The landing page and the app both read these. */
+:root {
+  --t-canvas: #fbf6ee; --t-canvas-2: #eef5fb; --t-ground: #ffffff;
+  --t-navy: #14213d; --t-orange: #e4572e; --t-sky: #7cc4f2; --t-sky-deep: #2e84c8;
+  --t-lead: #3d4a66;
+  --t-btn-bg: #14213d; --t-btn-bg-hover: #1f3260; --t-btn-ink: #ffffff; --t-btn-shadow: 0 14px 26px -14px rgba(20, 33, 61, 0.55);
+  --t-ghost-ink: #14213d; --t-ghost-border: rgba(20, 33, 61, 0.28); --t-ghost-hover: rgba(20, 33, 61, 0.06);
+  --t-card-bg: linear-gradient(180deg, #e0edf8 0%, #f1f7fc 36%, #ffffff 72%);
+  --t-panel-bg: linear-gradient(180deg, #d9e8f6 0%, #eef5fb 38%, #ffffff 70%);
+  --t-shadow: 0 24px 50px -36px rgba(20, 33, 61, 0.35);
+  --t-hair: rgba(20, 33, 61, 0.1); --t-hair-2: rgba(20, 33, 61, 0.12);
+  --t-inner-art:
+    radial-gradient(40% 55% at 22% 78%, rgba(255, 255, 255, 0.95), transparent 72%),
+    radial-gradient(40% 50% at 82% 70%, rgba(255, 255, 255, 0.9), transparent 72%),
+    linear-gradient(180deg, #a9cdee 0%, #d4e6f6 100%);
+  --t-inner-soft:
+    radial-gradient(45% 60% at 18% 100%, rgba(255, 255, 255, 0.9), transparent 72%),
+    radial-gradient(40% 55% at 90% 0%, rgba(255, 255, 255, 0.7), transparent 72%),
+    linear-gradient(180deg, #d3e5f5 0%, #eaf3fa 100%);
+  --t-inner-flat: #eef5fb; --t-chip-flat: #eef5fb; --t-chip-hover: #dcebf7; --t-chip: rgba(255, 255, 255, 0.75);
+  --t-field-bg: #ffffff; --t-field-border: rgba(20, 33, 61, 0.16); --t-ring: rgba(124, 196, 242, 0.45);
+  --t-overlay: rgba(20, 33, 61, 0.45);
+  --t-hero-bg: linear-gradient(180deg, #fbf6ee 0%, #fbf6ee 30%, #eef5fb 100%);
+  --t-sky-haze:
+    radial-gradient(38% 22% at 18% 58%, rgba(255, 255, 255, 0.95), transparent 70%),
+    radial-gradient(42% 24% at 80% 52%, rgba(255, 255, 255, 0.95), transparent 70%),
+    radial-gradient(50% 26% at 50% 70%, rgba(255, 255, 255, 0.9), transparent 70%),
+    radial-gradient(70% 38% at 30% 82%, rgba(160, 198, 232, 0.55), transparent 72%),
+    radial-gradient(70% 38% at 78% 86%, rgba(160, 198, 232, 0.5), transparent 72%);
+  --t-footer-sky:
+    radial-gradient(50% 30% at 15% 20%, rgba(124, 196, 242, 0.22), transparent 70%),
+    radial-gradient(45% 28% at 90% 35%, rgba(228, 87, 46, 0.08), transparent 70%),
+    linear-gradient(180deg, #fbf6ee 0%, #ffffff 45%, #eef5fb 100%);
+  --t-product-glow: radial-gradient(60% 60% at 50% 50%, rgba(124, 196, 242, 0.4), transparent 70%);
+  /* Illustration palette */
+  --t-cloud-fill: #ffffff; --t-line: #14213d; --t-blue-a: #8dbdeb; --t-blue-b: #3f78bc; --t-mini-blue: #7fb2e5;
+  --t-bld-a: #ddebf6; --t-bld-b: #cfe3f3; --t-bld-line: rgba(20, 33, 61, 0.45); --t-hill-a: #9acd8c; --t-hill-b: #bfe3b1;
+  --t-sky-fill: #bfe0f7; --t-win: #ffffff;
+  --t-bubble-bg: #ffffff; --t-bubble-out: #14213d; --t-bubble-dots: rgba(20, 33, 61, 0.35); --t-bubble-out-dots: rgba(255, 255, 255, 0.7);
+  --t-ok-bg: #e9f5ec; --t-ok-border: #bfe3c9; --t-ok-ink: #2f7a45; --t-link: #c2410c;
+}
+.dark {
+  --t-canvas: #0d1b2f; --t-canvas-2: #122d45; --t-ground: #0f2238;
+  --t-navy: #f4f8ff; --t-orange: #ff8a62; --t-sky: #7cc4f2; --t-sky-deep: #5aa9e6;
+  --t-lead: #cbd5e1;
+  --t-btn-bg: #cfe6f8; --t-btn-bg-hover: #e3f1fc; --t-btn-ink: #0d1b2f; --t-btn-shadow: 0 14px 26px -14px rgba(0, 0, 0, 0.6);
+  --t-ghost-ink: #e8f3fc; --t-ghost-border: rgba(203, 219, 242, 0.4); --t-ghost-hover: rgba(255, 255, 255, 0.08);
+  --t-card-bg: linear-gradient(180deg, rgba(124, 196, 242, 0.18) 0%, rgba(124, 196, 242, 0.08) 38%, rgba(255, 255, 255, 0.03) 72%);
+  --t-panel-bg: linear-gradient(180deg, rgba(124, 196, 242, 0.2) 0%, rgba(124, 196, 242, 0.09) 38%, rgba(255, 255, 255, 0.03) 70%);
+  --t-shadow: 0 24px 50px -36px rgba(0, 0, 0, 0.75);
+  --t-hair: rgba(255, 255, 255, 0.1); --t-hair-2: rgba(255, 255, 255, 0.12);
+  --t-inner-art:
+    radial-gradient(40% 55% at 22% 78%, rgba(255, 255, 255, 0.1), transparent 72%),
+    radial-gradient(40% 50% at 82% 70%, rgba(255, 255, 255, 0.08), transparent 72%),
+    linear-gradient(180deg, #2c557f 0%, #1d3d5f 100%);
+  --t-inner-soft:
+    radial-gradient(45% 60% at 18% 100%, rgba(255, 255, 255, 0.07), transparent 72%),
+    radial-gradient(40% 55% at 90% 0%, rgba(255, 255, 255, 0.05), transparent 72%),
+    linear-gradient(180deg, #1f3a57 0%, #17304a 100%);
+  --t-inner-flat: rgba(255, 255, 255, 0.05); --t-chip-flat: rgba(124, 196, 242, 0.12); --t-chip-hover: rgba(124, 196, 242, 0.2); --t-chip: rgba(255, 255, 255, 0.08);
+  --t-field-bg: rgba(255, 255, 255, 0.06); --t-field-border: rgba(255, 255, 255, 0.16); --t-ring: rgba(124, 196, 242, 0.35);
+  --t-overlay: rgba(4, 12, 24, 0.65);
+  --t-hero-bg: linear-gradient(180deg, #0d1b2f 0%, #0d1b2f 30%, #122d45 100%);
+  --t-sky-haze:
+    radial-gradient(38% 22% at 18% 58%, rgba(124, 196, 242, 0.1), transparent 70%),
+    radial-gradient(42% 24% at 80% 52%, rgba(124, 196, 242, 0.1), transparent 70%),
+    radial-gradient(50% 26% at 50% 70%, rgba(124, 196, 242, 0.08), transparent 70%),
+    radial-gradient(70% 38% at 30% 82%, rgba(58, 110, 160, 0.4), transparent 72%),
+    radial-gradient(70% 38% at 78% 86%, rgba(58, 110, 160, 0.35), transparent 72%);
+  --t-footer-sky:
+    radial-gradient(50% 30% at 15% 20%, rgba(124, 196, 242, 0.14), transparent 70%),
+    radial-gradient(45% 28% at 90% 35%, rgba(255, 138, 98, 0.08), transparent 70%),
+    linear-gradient(180deg, #0d1b2f 0%, #0f2238 45%, #122d45 100%);
+  --t-product-glow: radial-gradient(60% 60% at 50% 50%, rgba(124, 196, 242, 0.18), transparent 70%);
+  --t-cloud-fill: #1f3b59; --t-line: #8fbbe3; --t-blue-a: #4a86c4; --t-blue-b: #24517f; --t-mini-blue: #3d78b0;
+  --t-bld-a: #27496b; --t-bld-b: #213f5d; --t-bld-line: rgba(143, 187, 227, 0.45); --t-hill-a: #2b6a58; --t-hill-b: #245947;
+  --t-sky-fill: #355f86; --t-win: #ffd9a0;
+  --t-bubble-bg: #22405f; --t-bubble-out: #cfe6f8; --t-bubble-dots: rgba(255, 255, 255, 0.4); --t-bubble-out-dots: rgba(13, 27, 47, 0.6);
+  --t-ok-bg: rgba(110, 231, 160, 0.12); --t-ok-border: rgba(110, 231, 160, 0.3); --t-ok-ink: #8ee0ae; --t-link: #ffab8c;
+}

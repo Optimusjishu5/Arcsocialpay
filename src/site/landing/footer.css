@@ -1,16 +1,10 @@
 /* Landing Community and footer: an editorial layout over a soft sky, with drifting clouds and a cloud bank.
-   The illustrations show in light mode only; dark mode keeps its existing colors. */
+   Same structure in light and dark; the colors come from the shared theme tokens. */
 
 .lpf-root { position: relative; isolation: isolate; overflow: hidden; }
-html.dark .lpf-art { display: none; }
 
 .lpf-sky { position: absolute; inset: 0; z-index: -1; }
-html:not(.dark) .lpf-sky {
-  background:
-    radial-gradient(50% 30% at 15% 20%, rgba(124, 196, 242, 0.22), transparent 70%),
-    radial-gradient(45% 28% at 90% 35%, rgba(228, 87, 46, 0.08), transparent 70%),
-    linear-gradient(180deg, #fbf6ee 0%, #ffffff 45%, #eef5fb 100%);
-}
+.lpf-sky { background: var(--t-footer-sky); }
 
 /* Large, elegant, minimalist heading. */
 .lpf-title {
@@ -26,7 +20,7 @@ html:not(.dark) .lpf-sky {
 .lpf-card {
   position: relative; display: flex; align-items: center; gap: 1rem; min-height: 44px; padding: 1.1rem 1.25rem;
   border-radius: 28px; background: var(--lp-card, #fff); border: 1px solid var(--int-border);
-  box-shadow: 0 18px 40px -30px rgba(20, 33, 61, 0.45);
+  box-shadow: var(--t-shadow);
   transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.25s ease, border-color 0.25s ease;
 }
 .lpf-num { position: absolute; top: 0.7rem; right: 4.2rem; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.1em; color: var(--int-muted); opacity: 0.55; }
@@ -53,7 +47,7 @@ html:not(.dark) .lpf-sky {
 
 /* Footer bar: the ground the clouds rise from. */
 .lpf-ground { position: relative; }
-html:not(.dark) .lpf-ground { background: #fff; border-top: 1px solid rgba(20, 33, 61, 0.12); }
+.lpf-ground { background: var(--t-ground); border-top: 1px solid var(--t-hair-2); }
 .lpf-link {
   position: relative; display: inline-flex; align-items: center; min-height: 44px; font-size: 1.02rem; color: var(--int-muted);
   transition: color 0.15s ease;

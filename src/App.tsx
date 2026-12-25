@@ -202,9 +202,7 @@ export default function App() {
     <div
       className="app-root min-h-dvh"
       style={{
-        background: theme === 'dark'
-          ? 'linear-gradient(180deg, #0d1b2f 0%, #0d1b2f 58%, #122d45 100%)'
-          : '#fbf6ee',
+        background: 'var(--t-canvas)',
         color: 'var(--ink)',
       }}
     >
