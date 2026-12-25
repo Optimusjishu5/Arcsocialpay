@@ -1,0 +1,172 @@
+diff --git a/app/docs/[slug]/page.tsx b/app/docs/[slug]/page.tsx
+index e9f875c..ef1eaef 100644
+--- a/app/docs/[slug]/page.tsx
++++ b/app/docs/[slug]/page.tsx
+@@ -17,7 +17,7 @@ export const dynamicParams = false
+ export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
+   const { slug } = await params
+   const page = findDoc(slug)
+-  return page ? { title: page.title, description: page.summary } : {}
++  return page ? { title: page.title, description: page.summary, alternates: { canonical: `/docs/${slug}` } } : {}
+ }
+ 
+ export default async function DocPageRoute({ params }: { params: Promise<Params> }) {
+diff --git a/app/docs/page.tsx b/app/docs/page.tsx
+index 58e4a23..bff007a 100644
+--- a/app/docs/page.tsx
++++ b/app/docs/page.tsx
+@@ -1,8 +1,11 @@
++import type { Metadata } from 'next'
+ import Link from 'next/link'
+ import { ArrowRight, Github } from 'lucide-react'
+ import { DOC_GROUPS, DOC_PAGES } from '@/site/docs/registry'
+ import { APP_URL, GITHUB_URL } from '@/site/links'
+ 
++export const metadata: Metadata = { alternates: { canonical: '/docs' } }
++
+ export default function DocsHome() {
+   return (
+     <div>
+diff --git a/app/privacy/page.tsx b/app/privacy/page.tsx
+index 01f5a72..657579d 100644
+--- a/app/privacy/page.tsx
++++ b/app/privacy/page.tsx
+@@ -5,6 +5,7 @@ import { PRIVACY } from '@/site/legal/content'
+ export const metadata: Metadata = {
+   title: 'Privacy Policy',
+   description: 'What information SocialPay uses, why, and the choices you have.',
++  alternates: { canonical: '/privacy' },
+ }
+ 
+ export default function PrivacyPage() {
+diff --git a/app/robots.ts b/app/robots.ts
+index 241e1f1..97905c4 100644
+--- a/app/robots.ts
++++ b/app/robots.ts
+@@ -1,12 +1,33 @@
+-
+ import type { MetadataRoute } from 'next'
++import { CANONICAL_ORIGIN } from '@/site/seo'
+ 
++// Everything public (home, /docs, /terms, /privacy, images, /_next assets) stays crawlable.
++// Only the wallet app screens, the API and private pay links are kept out of search.
+ export default function robots(): MetadataRoute.Robots {
+   return {
+-    rules: {
+-      userAgent: '*',
+-      allow: '/',
+-    },
+-    sitemap: 'https://www.socialpay.online/sitemap.xml',
++    rules: [
++      {
++        userAgent: '*',
++        allow: '/',
++        disallow: [
++          '/api/',
++          '/home',
++          '/pay',
++          '/swap',
++          '/bridge',
++          '/activity',
++          '/messages',
++          '/explore',
++          '/alerts',
++          '/profile',
++          '/analytics',
++          '/settings',
++          '/app/',
++          '/app$',
++          '/*?pay=',
++        ],
++      },
++    ],
++    sitemap: `${CANONICAL_ORIGIN}/sitemap.xml`,
+   }
+ }
+diff --git a/app/sitemap.ts b/app/sitemap.ts
+index 7e4bbe8..bd58ad5 100644
+--- a/app/sitemap.ts
++++ b/app/sitemap.ts
+@@ -1,11 +1,24 @@
+ import type { MetadataRoute } from 'next'
++import { DOC_PAGES } from '@/site/docs/registry'
++import { absoluteUrl, DOCS_LAST_MODIFIED, HOME_LAST_MODIFIED, LEGAL_LAST_MODIFIED } from '@/site/seo'
+ 
++// Public, indexable pages only. The app screens (/home, /pay, /swap ...), /api/* and the legacy /app redirects
++// are deliberately left out: they need a wallet, carry no public content, and are blocked in robots.ts.
++// Documentation pages come from the docs registry, so a new doc page is listed automatically.
+ export default function sitemap(): MetadataRoute.Sitemap {
+-  return [
+-    {
+-      url: 'https://www.socialpay.online',
+-      changeFrequency: 'weekly',
+-      priority: 1,
+-    },
++  const entries: MetadataRoute.Sitemap = [
++    { url: absoluteUrl('/'), lastModified: HOME_LAST_MODIFIED, changeFrequency: 'weekly', priority: 1 },
++    { url: absoluteUrl('/docs'), lastModified: DOCS_LAST_MODIFIED, changeFrequency: 'monthly', priority: 0.8 },
++    ...DOC_PAGES.map((page) => ({
++      url: absoluteUrl(`/docs/${page.slug}`),
++      lastModified: DOCS_LAST_MODIFIED,
++      changeFrequency: 'monthly' as const,
++      priority: 0.7,
++    })),
++    { url: absoluteUrl('/terms'), lastModified: LEGAL_LAST_MODIFIED, changeFrequency: 'yearly', priority: 0.3 },
++    { url: absoluteUrl('/privacy'), lastModified: LEGAL_LAST_MODIFIED, changeFrequency: 'yearly', priority: 0.3 },
+   ]
++  // One entry per URL, in case a page is ever listed twice.
++  const seen = new Set<string>()
++  return entries.filter((e) => (seen.has(e.url) ? false : (seen.add(e.url), true)))
+ }
+diff --git a/app/terms/page.tsx b/app/terms/page.tsx
+index 5b7a0de..9bad399 100644
+--- a/app/terms/page.tsx
++++ b/app/terms/page.tsx
+@@ -5,6 +5,7 @@ import { TERMS } from '@/site/legal/content'
+ export const metadata: Metadata = {
+   title: 'Terms of Service',
+   description: 'The terms for using SocialPay, a non-custodial payments and social app on Arc Mainnet.',
++  alternates: { canonical: '/terms' },
+ }
+ 
+ export default function TermsPage() {
+diff --git a/src/site/seo.ts b/src/site/seo.ts
+new file mode 100644
+index 0000000..c4be136
+--- /dev/null
++++ b/src/site/seo.ts
+@@ -0,0 +1,16 @@
++// Canonical origin and last-change dates used by the sitemap. Keep the dates honest: bump a date only when
++// that page's content really changes (Google ignores a lastmod that always says "today").
++import { LEGAL_UPDATED } from '@/site/legal/content'
++
++/** The one canonical origin. The apex domain (socialpay.online) redirects here. */
++export const CANONICAL_ORIGIN = 'https://www.socialpay.online'
++
++/** Same form Next.js writes into <link rel="canonical">: the home page has no trailing slash, other pages none either. */
++export const absoluteUrl = (path: string): string => `${CANONICAL_ORIGIN}${path === '/' ? '' : path.replace(/\/+$/, '')}`
++
++/** Landing page content last changed. */
++export const HOME_LAST_MODIFIED = new Date('2026-12-25T00:00:00Z')
++/** Documentation content last changed. */
++export const DOCS_LAST_MODIFIED = new Date('2026-12-24T00:00:00Z')
++/** Terms and Privacy carry their own "last updated" date. */
++export const LEGAL_LAST_MODIFIED = new Date(`${LEGAL_UPDATED} 00:00:00 UTC`)
+diff --git a/vercel.json b/vercel.json
+index 5d7b761..9d0ecdc 100644
+--- a/vercel.json
++++ b/vercel.json
+@@ -1,4 +1,12 @@
+ {
+   "$schema": "https://openapi.vercel.sh/vercel.json",
+-  "regions": ["sin1"]
++  "regions": ["sin1"],
++  "redirects": [
++    {
++      "source": "/(.*)",
++      "has": [{ "type": "host", "value": "socialpay.online" }],
++      "destination": "https://www.socialpay.online/$1",
++      "permanent": true
++    }
++  ]
+ }
