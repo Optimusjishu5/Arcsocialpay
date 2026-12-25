@@ -57,6 +57,18 @@ export const registerSignInRetry = (fn: (() => void) | null) => { retry = fn }
 /** Starts (or restarts) the wallet sign-in. Call it from a tap so mobile wallets are allowed to open. */
 export const retrySignIn = () => retry?.()
 
+let lastPromptAt = 0
+/**
+ * Asks the wallet to sign in because something needs a session (saving a post, loading payment history).
+ * It asks at most once every 2 minutes, and never again after the sign-in was declined or when the server keeps nothing.
+ */
+export function promptSignIn(now = Date.now()): void {
+  if (state !== 'idle' && state !== 'ready') return
+  if (now - lastPromptAt < 120_000) return
+  lastPromptAt = now
+  retrySignIn()
+}
+
 function store(): Storage | null {
   try { return localStorage } catch { return null }
 }

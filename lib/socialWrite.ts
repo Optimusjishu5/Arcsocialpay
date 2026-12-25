@@ -20,7 +20,7 @@ export const badRequest = (error: string) => NextResponse.json({ error }, { stat
 export const notFound = (what: string) => NextResponse.json({ error: `${what} not found` }, { status: 404, headers: noStore })
 
 /** Per-wallet limits for each kind of write, per minute. */
-export const LIMITS = { post: 30, comment: 40, profile: 20, react: 120, remove: 30 } as const
+export const LIMITS = { post: 30, comment: 40, profile: 20, react: 120, remove: 30, tx: 120, txRead: 240 } as const
 
 /** The signed-in wallet, or a ready 401 response. */
 export function sessionOrDeny(req: Request): { me: string } | { deny: Response } {

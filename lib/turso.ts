@@ -878,6 +878,16 @@ export async function listTxRecords(address: string, limit = 200): Promise<DbTxR
   }))
 }
 
+/** Who the saved record for a transaction names (sender and receiver), or null when there is none. */
+export async function getTxRecordParties(txHash: string): Promise<{ from: string; to: string } | null> {
+  const db = getTursoClient()
+  if (!db) return null
+  await ensureTxSchema()
+  const rs = await db.execute({ sql: `SELECT from_address, to_address FROM tx_records WHERE tx_hash = ? LIMIT 1`, args: [txHash] })
+  const row = rs.rows[0]
+  return row ? { from: String(row.from_address ?? ''), to: String(row.to_address ?? '') } : null
+}
+
 export async function upsertTxRecord(tx: DbTxRecord): Promise<void> {
   const db = getTursoClient()
   if (!db) return
