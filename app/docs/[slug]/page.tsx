@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { DOC_PAGES, findDoc, neighbours } from '@/site/docs/registry'
 import { DocSections } from '@/site/docs/DocRenderer'
 import { GITHUB_ISSUES_URL } from '@/site/links'
+import { pageSocial } from '@/site/seo'
 
 type Params = { slug: string }
 
@@ -17,7 +18,13 @@ export const dynamicParams = false
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { slug } = await params
   const page = findDoc(slug)
-  return page ? { title: page.title, description: page.summary, alternates: { canonical: `/docs/${slug}` } } : {}
+  if (!page) return {}
+  return {
+    title: page.title,
+    description: page.summary,
+    alternates: { canonical: `/docs/${slug}` },
+    ...pageSocial({ title: `${page.title} | SocialPay Docs`, description: page.summary, path: `/docs/${slug}` }),
+  }
 }
 
 export default async function DocPageRoute({ params }: { params: Promise<Params> }) {
