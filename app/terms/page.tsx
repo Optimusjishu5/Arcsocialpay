@@ -5,6 +5,7 @@ import { TERMS } from '@/site/legal/content'
 export const metadata: Metadata = {
   title: 'Terms of Service',
   description: 'The terms for using SocialPay, a non-custodial payments and social app on Arc Mainnet.',
+  alternates: { canonical: '/terms' },
 }
 
 export default function TermsPage() {

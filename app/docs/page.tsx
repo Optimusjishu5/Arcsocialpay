@@ -1,7 +1,10 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ArrowRight, Github } from 'lucide-react'
 import { DOC_GROUPS, DOC_PAGES } from '@/site/docs/registry'
 import { APP_URL, GITHUB_URL } from '@/site/links'
+
+export const metadata: Metadata = { alternates: { canonical: '/docs' } }
 
 export default function DocsHome() {
   return (
