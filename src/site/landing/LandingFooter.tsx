@@ -6,7 +6,7 @@ import { DriftCloud, FooterBank, LineCloud } from './FooterArt'
 import { Reveal } from './Reveal'
 import './footer.css'
 
-// The landing page's own Community and footer. The shared SiteFooter stays as it is for the docs and legal pages.
+// The Community and footer used on the landing page, and (through PageFooter) on the docs and legal pages.
 
 interface Card { label: string; note: string; href: string; external: boolean; icon: React.ReactNode }
 

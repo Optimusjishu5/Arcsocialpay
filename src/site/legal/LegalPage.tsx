@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { SiteHeader } from '../SiteHeader'
-import { SiteFooter } from '../SiteFooter'
+import { PageFooter } from '../PageFooter'
 import { CONTACT_EMAIL, GITHUB_ISSUES_URL, MAIL_URL } from '../links'
 import type { LegalDoc } from './content'
 
@@ -55,7 +55,7 @@ export function LegalPage({ doc, other }: { doc: LegalDoc; other: { href: string
           </section>
         </div>
       </main>
-      <SiteFooter />
+      <PageFooter />
     </div>
   )
 }

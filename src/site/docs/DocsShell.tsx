@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Search, X } from 'lucide-react'
 import { SiteHeader } from '../SiteHeader'
-import { SiteFooter } from '../SiteFooter'
+import { PageFooter } from '../PageFooter'
 import { DOC_GROUPS, DOC_PAGES, findDoc } from './registry'
 import { searchDocs } from './search'
 
@@ -187,7 +187,7 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
       )}
-      <SiteFooter />
+      <PageFooter />
     </div>
   )
 }
