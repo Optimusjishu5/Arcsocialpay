@@ -9,6 +9,7 @@ import { useEffect, useRef } from 'react'
 import { appStore } from '@/store/appStore'
 import type { TxRecord } from '@/types/index'
 import { startPoller } from '../lib/poller'
+import { authedFetch, promptSignIn, readSession } from '../lib/chatSession'
 
 async function safeJson(res: Response): Promise<Record<string, unknown>> {
   try {
@@ -53,8 +54,12 @@ export function usePersistentTxHistory(address: string | undefined) {
 
   const pull = async (): Promise<boolean> => {
     if (!address) return false
+    // Payment history is private to the wallet: it is read with the wallet's sign-in.
+    const session = readSession(address)
+    if (!session) { promptSignIn(); return false }
     try {
-      const res = await fetch(`/api/tx-history?address=${encodeURIComponent(address)}&limit=1000`)
+      const res = await authedFetch(session, `/api/tx-history?address=${encodeURIComponent(address)}&limit=1000`)
+      if (res.status === 401) promptSignIn()
       if (!res.ok) return false
       const json = await safeJson(res)
       if (json.configured === false) return false
@@ -92,20 +97,29 @@ export function usePersistentTxHistory(address: string | undefined) {
       if (off.current) return
       void (async () => {
         try {
+          const me = address.toLowerCase()
           const { txHistory } = appStore.getState()
+          const session = readSession(address)
           for (const record of txHistory.slice(0, 1000)) {
             const key = record.txHash.toLowerCase()
             const snap = JSON.stringify(record)
             if (sent.current.get(key) === snap) continue
+            // Only payments this wallet is part of can be saved.
+            if (record.fromAddress.toLowerCase() !== me && record.toAddress.toLowerCase() !== me) { sent.current.set(key, snap); continue }
+            if (!session) { promptSignIn(); break }
             sent.current.set(key, snap)
-            const res = await fetch('/api/tx-history', {
+            const res = await authedFetch(session, '/api/tx-history', {
               method: 'POST',
               headers: { 'content-type': 'application/json' },
               body: JSON.stringify(record),
             }).catch(() => null)
-            if (!res || !res.ok) sent.current.delete(key)
+            if (!res) { sent.current.delete(key); break }
+            if (res.ok) continue
             // 503 means no database is set up: stop instead of repeating every record.
-            if (res?.status === 503) { off.current = true; break }
+            if (res.status === 503) { off.current = true; break }
+            // Signed out, busy or a server problem: try again later. Anything else was refused for good, so do not keep asking.
+            if (res.status === 401) { sent.current.delete(key); promptSignIn(); break }
+            if (res.status === 429 || res.status >= 500) { sent.current.delete(key); break }
           }
         } catch {
           // best-effort only
@@ -125,10 +139,14 @@ export function usePersistentTxHistory(address: string | undefined) {
       inFlight = true
       void (async () => {
         try {
-          const res = await fetch(
+          const session = readSession(address)
+          if (!session) { promptSignIn(); return }
+          const res = await authedFetch(
+            session,
             `/api/tx-history?address=${encodeURIComponent(address)}&limit=1000`,
           )
           if (res.status === 404) { disabled = true; off.current = true; return } // static host: no server routes
+          if (res.status === 401) { promptSignIn(); return }
           if (!res.ok) return
           const json = await safeJson(res)
           if (json.configured === false) {

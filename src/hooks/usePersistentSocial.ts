@@ -22,7 +22,7 @@ import type { Post, Comment, UserProfile } from '@/types/index'
 import { reconcileWithServer } from '@/utils/socialSync'
 import { SOCIAL_SYNCED_EVENT } from './useActivityNotices'
 import { startPoller } from '../lib/poller'
-import { authedFetch, getChatAuthState, readSession, retrySignIn, type ChatSession } from '../lib/chatSession'
+import { authedFetch, promptSignIn, readSession, type ChatSession } from '../lib/chatSession'
 
 /** A string field from untrusted JSON, or the fallback when it is not a string. */
 const str = (v: unknown, fallback = ''): string => (typeof v === 'string' ? v : fallback)
@@ -111,7 +111,6 @@ export function usePersistentSocial(address: string | undefined) {
   const sentReact = useRef<Map<string, { like: boolean; repost: boolean }>>(new Map())
   const mineIds = useRef<Set<string>>(new Set())
   const meRef = useRef('')
-  const lastPrompt = useRef(0)
   const slowUntil = useRef(0)
 
   /** Merges one server snapshot into the app. Shared by the first load and the poll. */
@@ -196,15 +195,6 @@ export function usePersistentSocial(address: string | undefined) {
     if (!address) return
     const me = address.toLowerCase()
     meRef.current = me
-
-    /** Asks the wallet to sign in (once in a while, and never again after it was declined). */
-    const promptSignIn = () => {
-      const st = getChatAuthState()
-      if (st !== 'idle' && st !== 'ready') return
-      if (Date.now() - lastPrompt.current < 120_000) return
-      lastPrompt.current = Date.now()
-      retrySignIn()
-    }
 
     /** Sends one request with the session. A 404 with a JSON body means "not found"; any other 404 means no server routes. */
     async function call(session: ChatSession | null, method: string, url: string, body?: unknown): Promise<Outcome> {
