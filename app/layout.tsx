@@ -2,7 +2,6 @@
 import type { Metadata, Viewport } from 'next'
 import './globals.css'
 
-
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.socialpay.online'),
 
@@ -19,33 +18,31 @@ export const metadata: Metadata = {
   },
 
   openGraph: {
-  type: 'website',
-  url: 'https://www.socialpay.online/',
-  siteName: 'SocialPay',
-  title: 'SocialPay | Social Payments on Arc',
-  description:
-    'Connect, communicate and manage USDC payments on Arc Mainnet with SocialPay.',
-  locale: 'en_US',
-  images: [
-    {
-      url: '/socialpay-logo-v2-1024%20(1).png',
-      width: 1024,
-      height: 1024,
-      alt: 'SocialPay Official Preview Image',
-    },
-  ],
-},
+    type: 'website',
+    url: 'https://www.socialpay.online/',
+    siteName: 'SocialPay',
+    title: 'SocialPay | Social Payments on Arc',
+    description:
+      'Connect, communicate and manage USDC payments on Arc Mainnet with SocialPay.',
+    locale: 'en_US',
+    images: [
+      {
+        url: '/socialpay-logo-v2-1024%20(1).png',
+        width: 1024,
+        height: 1024,
+        alt: 'SocialPay Official Preview Image',
+      },
+    ],
+  },
 
-twitter: {
-  card: 'summary_large_image',
-  site: '@SocialPayHQ',
-  title: 'SocialPay | Social Payments on Arc',
-  description:
-    'Social payments, USDC transfers and blockchain-powered connections on Arc Mainnet.',
-  images: [
-    '/socialpay-logo-v2-1024%20(1).png',
-  ],
-},
+  twitter: {
+    card: 'summary_large_image',
+    site: '@SocialPayHQ',
+    title: 'SocialPay | Social Payments on Arc',
+    description:
+      'Social payments, USDC transfers and blockchain-powered connections on Arc Mainnet.',
+    images: ['/socialpay-logo-v2-1024%20(1).png'],
+  },
 
   icons: {
     icon: [
@@ -53,8 +50,19 @@ twitter: {
     ],
     apple: '/apple-touch-icon-180.png',
   },
-}
 
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+      'max-video-preview': -1,
+    },
+  },
+}
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -68,6 +76,50 @@ export const viewport: Viewport = {
 }
 
 const BOOT_SCRIPT = `(function(){try{var d=document.documentElement;var t=localStorage.getItem('socialpay:theme:v2');if(t==='dark'){d.classList.add('dark')}else{d.classList.remove('dark')}if(/[?&]pay=/.test(location.search)){d.setAttribute('data-paylink','1')}}catch(e){}})();`
+
+const SOCIALPAY_SCHEMA = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': 'https://www.socialpay.online/#organization',
+      name: 'SocialPay',
+      url: 'https://www.socialpay.online/',
+      description:
+        'A blockchain-powered social payment platform built on Arc Mainnet, supporting USDC payments and social features.',
+      sameAs: [
+        'https://x.com/SocialPayHQ',
+        'https://github.com/Optimusjishu5/Arcsocialpay',
+        'https://partners.circle.com/partner/socialpay',
+      ],
+    },
+    {
+      '@type': 'WebSite',
+      '@id': 'https://www.socialpay.online/#website',
+      name: 'SocialPay',
+      url: 'https://www.socialpay.online/',
+      description:
+        'SocialPay is a blockchain-powered social payment platform on Arc Mainnet.',
+      publisher: {
+        '@id': 'https://www.socialpay.online/#organization',
+      },
+      inLanguage: 'en',
+    },
+    {
+      '@type': 'SoftwareApplication',
+      '@id': 'https://www.socialpay.online/#software',
+      name: 'SocialPay',
+      applicationCategory: 'FinanceApplication',
+      operatingSystem: 'Web Browser',
+      url: 'https://www.socialpay.online/',
+      description:
+        'Send, receive, request, split, swap and bridge USDC while connecting with your community.',
+      publisher: {
+        '@id': 'https://www.socialpay.online/#organization',
+      },
+    },
+  ],
+}
 
 export default function RootLayout({
   children,
@@ -88,29 +140,18 @@ export default function RootLayout({
           href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
         />
 
-        {/* SocialPay Organization Schema */}
+        {/* SocialPay Structured Data Schema */}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              '@context': 'https://schema.org',
-              '@type': 'Organization',
-              name: 'SocialPay',
-              url: 'https://www.socialpay.online/',
-              description:
-                'A blockchain-powered social payment platform built on Arc Mainnet, supporting USDC payments and social features.',
-              sameAs: [
-                'https://x.com/SocialPayHQ',
-                'https://github.com/Optimusjishu5/Arcsocialpay',
-                'https://partners.circle.com/partner/socialpay',
-              ],
-            }),
+            __html: JSON.stringify(SOCIALPAY_SCHEMA),
           }}
         />
 
         {/* Existing Theme and Payment Link Script */}
         <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
       </head>
+
       <body>{children}</body>
     </html>
   )
