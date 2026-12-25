@@ -5,7 +5,9 @@
 // of truth; this hook adds server persistence on top when Turso is configured:
 //
 //  1. On wallet connect: GET /api/posts + /api/comments + /api/profiles → import
-//  2. Write-through: POST new/changed posts, profiles, comments (2s interval).
+//  2. Write-through (2s interval), signed in with the wallet session. Only YOUR OWN posts, comments and
+//     profile are sent, and the server takes the author from the session. A like or repost is its own
+//     small request (/api/posts/react), and the server works out every count.
 //     An item only counts as saved once the server acknowledged it, so a fresh post
 //     is never treated as "deleted elsewhere" by a poll that started before it landed.
 //  3. Incoming: re-GET all three every 4s so other users' activity appears
@@ -20,6 +22,7 @@ import type { Post, Comment, UserProfile } from '@/types/index'
 import { reconcileWithServer } from '@/utils/socialSync'
 import { SOCIAL_SYNCED_EVENT } from './useActivityNotices'
 import { startPoller } from '../lib/poller'
+import { authedFetch, getChatAuthState, readSession, retrySignIn, type ChatSession } from '../lib/chatSession'
 
 /** A string field from untrusted JSON, or the fallback when it is not a string. */
 const str = (v: unknown, fallback = ''): string => (typeof v === 'string' ? v : fallback)
@@ -81,6 +84,12 @@ function toProfile(raw: unknown): UserProfile | null {
   }
 }
 
+const lower = (a: string | undefined) => (a ?? '').toLowerCase()
+const hasWallet = (list: string[] | undefined, me: string) => !!list?.some((a) => lower(a) === me)
+
+/** What happened to one request: saved, worth trying again later, signed out, or refused for good. */
+type Outcome = 'ok' | 'retry' | 'auth' | 'drop' | 'off'
+
 const POST_LIMIT = 200
 const COMMENT_LIMIT = 500
 const PROFILE_LIMIT = 500
@@ -97,6 +106,13 @@ export function usePersistentSocial(address: string | undefined) {
   const commentAckAt = useRef<Map<string, number>>(new Map())
   const serverOff = useRef(false)
   const syncing = useRef(false)
+  // What the server has for this wallet: the text of each post, the wallet's own likes and reposts, and the posts it wrote.
+  const sentContent = useRef<Map<string, string>>(new Map())
+  const sentReact = useRef<Map<string, { like: boolean; repost: boolean }>>(new Map())
+  const mineIds = useRef<Set<string>>(new Set())
+  const meRef = useRef('')
+  const lastPrompt = useRef(0)
+  const slowUntil = useRef(0)
 
   /** Merges one server snapshot into the app. Shared by the first load and the poll. */
   const applySnapshot = useRef((postJson: Record<string, unknown>, commentJson: Record<string, unknown>, profileJson: Record<string, unknown>, startedAt: number) => {
@@ -117,7 +133,11 @@ export function usePersistentSocial(address: string | undefined) {
     })
     for (const id of posts.gone) { sentPosts.current.delete(id); postAckAt.current.delete(id) }
     appStore.importPosts(posts.items, posts.gone)
+    const me = meRef.current
     for (const sp of serverPosts) {
+      sentContent.current.set(sp.id, sp.content)
+      sentReact.current.set(sp.id, { like: hasWallet(sp.likes, me), repost: hasWallet(sp.reposts, me) })
+      if (lower(sp.authorAddress) === me) mineIds.current.add(sp.id)
       // Keep the snapshot of a post with unsent local changes, so those changes still get sent.
       const kept = posts.items.find((p) => p.id === sp.id)
       if (kept === sp || !sentPosts.current.has(sp.id)) sentPosts.current.set(sp.id, JSON.stringify(sp))
@@ -171,64 +191,117 @@ export function usePersistentSocial(address: string | undefined) {
     })
   }, [address])
 
-  // 2) Write-through: persist new/changed local posts, comments, profiles
+  // 2) Write-through: send this wallet's own new or changed posts, comments and profile, and its likes and reposts
   useEffect(() => {
     if (!address) return
+    const me = address.toLowerCase()
+    meRef.current = me
 
-    /** POSTs one item. Returns true only when the server saved it. */
-    async function send(url: string, body: unknown): Promise<boolean> {
+    /** Asks the wallet to sign in (once in a while, and never again after it was declined). */
+    const promptSignIn = () => {
+      const st = getChatAuthState()
+      if (st !== 'idle' && st !== 'ready') return
+      if (Date.now() - lastPrompt.current < 120_000) return
+      lastPrompt.current = Date.now()
+      retrySignIn()
+    }
+
+    /** Sends one request with the session. A 404 with a JSON body means "not found"; any other 404 means no server routes. */
+    async function call(session: ChatSession | null, method: string, url: string, body?: unknown): Promise<Outcome> {
+      if (!session) return 'auth'
       try {
-        const res = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
-        // 503: no database set up. 404: a static host with no server routes. Either way, stay local-only.
-        if (res.status === 503 || res.status === 404) { serverOff.current = true; return false }
-        return res.ok
+        const res = await authedFetch(session, url, {
+          method,
+          headers: body === undefined ? undefined : { 'content-type': 'application/json' },
+          body: body === undefined ? undefined : JSON.stringify(body),
+        })
+        if (res.ok) return 'ok'
+        if (res.status === 401) return 'auth'
+        const isJson = (res.headers.get('content-type') ?? '').includes('application/json')
+        // 503: no database set up. A 404 that is not ours: a static host with no server routes. Stay local-only.
+        if (res.status === 503 || (res.status === 404 && !isJson)) { serverOff.current = true; return 'off' }
+        if (res.status === 429 || res.status >= 500) return 'retry'
+        return 'drop' // refused for good (not found, not yours, not valid): do not keep asking
       } catch {
-        return false
+        return 'retry'
       }
     }
 
     const sync = () => {
-      if (serverOff.current || syncing.current) return
+      if (serverOff.current || syncing.current || Date.now() < slowUntil.current) return
       syncing.current = true
       void (async () => {
+        const session = readSession(address)
+        /** True when the run must stop (signed out, server off, or asked to slow down). */
+        const stop = (o: Outcome): boolean => {
+          if (o === 'auth') { promptSignIn(); return true }
+          if (o === 'retry') slowUntil.current = Date.now() + 15_000 // too many requests or the server is busy: wait a little
+          return o === 'off' || o === 'retry'
+        }
         try {
           const state = appStore.getState()
-          // Profiles (mutable: renames/bio edits re-POST on change)
+
+          // Your own profile only. Other people's profiles are read-only here.
           for (const profile of Object.values(state.profiles).slice(0, PROFILE_LIMIT)) {
             const key = profile.address.toLowerCase()
+            if (key !== me) continue
             const snap = JSON.stringify({ ...profile, address: key })
             if (sentProfiles.current.get(key) === snap) continue
-            if (await send('/api/profiles', profile)) sentProfiles.current.set(key, snap)
+            const o = await call(session, 'POST', '/api/profiles', { address: me, username: profile.username, bio: profile.bio, avatarSeed: profile.avatarSeed, createdAt: profile.createdAt })
+            if (stop(o)) return
+            sentProfiles.current.set(key, snap)
           }
-          // Posts (mutable: likes, edits, counts re-POST on change)
+
+          // Posts: the text of your own, then your likes and reposts (on anyone's post).
           const liveIds = new Set(state.posts.map((p) => p.id))
           for (const post of state.posts) {
             const snap = JSON.stringify(post)
             if (sentPosts.current.get(post.id) === snap) continue
-            if (await send('/api/posts', post)) {
-              sentPosts.current.set(post.id, snap)
-              postAckAt.current.set(post.id, Date.now())
+            const mine = lower(post.authorAddress) === me
+            if (mine && sentContent.current.get(post.id) !== post.content) {
+              const o = await call(session, 'POST', '/api/posts', { id: post.id, content: post.content, createdAt: post.createdAt, repostOf: post.repostOf })
+              if (stop(o)) return
+              if (o === 'ok') mineIds.current.add(post.id)
+              sentContent.current.set(post.id, post.content)
             }
+            // A post this wallet does not know on the server yet (and did not write) cannot be reacted to.
+            const known = sentContent.current.has(post.id)
+            const want = { like: hasWallet(post.likes, me), repost: hasWallet(post.reposts, me) }
+            const have = sentReact.current.get(post.id) ?? { like: false, repost: false }
+            for (const kind of ['like', 'repost'] as const) {
+              if (!known || want[kind] === have[kind]) continue
+              const o = await call(session, 'POST', '/api/posts/react', { postId: post.id, kind, on: want[kind] })
+              if (stop(o)) return
+              have[kind] = want[kind]
+              sentReact.current.set(post.id, { ...have })
+            }
+            sentPosts.current.set(post.id, snap)
+            postAckAt.current.set(post.id, Date.now())
           }
-          // Post deletes propagate as DELETEs
+
+          // Deleting your own posts. Posts that someone else wrote are never deleted from here.
           for (const id of [...sentPosts.current.keys()]) {
             if (liveIds.has(id)) continue
-            try {
-              const res = await fetch(`/api/posts?id=${encodeURIComponent(id)}`, { method: 'DELETE' })
-              if (!res.ok) continue
-            } catch {
-              continue
+            if (mineIds.current.has(id)) {
+              const o = await call(session, 'DELETE', `/api/posts?id=${encodeURIComponent(id)}`)
+              if (stop(o)) return
             }
+            mineIds.current.delete(id)
+            sentContent.current.delete(id)
+            sentReact.current.delete(id)
             sentPosts.current.delete(id)
             postAckAt.current.delete(id)
           }
-          // Comments are immutable: POST once
+
+          // Comments are immutable here: send your own once. Other people's come from the server.
           for (const comment of state.comments) {
             if (sentComments.current.has(comment.id)) continue
-            if (await send('/api/comments', comment)) {
-              sentComments.current.add(comment.id)
+            if (lower(comment.authorAddress) === me) {
+              const o = await call(session, 'POST', '/api/comments', { id: comment.id, postId: comment.postId, content: comment.content, createdAt: comment.createdAt })
+              if (stop(o)) return
               commentAckAt.current.set(comment.id, Date.now())
             }
+            sentComments.current.add(comment.id)
           }
         } catch {
           // best-effort only

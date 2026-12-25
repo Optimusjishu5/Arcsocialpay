@@ -497,70 +497,139 @@ export interface DbProfile {
   createdAt: number
 }
 
+const ADDRESS_LOWER = /^0x[0-9a-f]{40}$/
+
+/** Wallet addresses from a stored list: lowercase, unique, and only real addresses. */
+function cleanWallets(list: unknown): string[] {
+  if (!Array.isArray(list)) return []
+  const seen = new Set<string>()
+  for (const v of list) {
+    if (typeof v !== 'string') continue
+    const a = v.toLowerCase()
+    if (ADDRESS_LOWER.test(a)) seen.add(a)
+  }
+  return [...seen]
+}
+
+/**
+ * Counts are never taken from what a browser sent: likes and reposts are the number of different wallets in
+ * the lists, and comments are counted from the comments table.
+ */
 function rowToPost(row: Record<string, unknown>): DbPost {
+  const likes = cleanWallets(parseJson<string[]>(row.likes, []))
+  const reposts = cleanWallets(parseJson<string[]>(row.reposts, []))
   return {
     id: String(row.id),
     authorAddress: String(row.author_address ?? ''),
     content: String(row.content ?? ''),
     createdAt: Number(row.created_at),
     editedAt: row.edited_at != null ? Number(row.edited_at) : undefined,
-    likeCount: Number(row.like_count ?? 0),
-    commentCount: Number(row.comment_count ?? 0),
-    repostCount: Number(row.repost_count ?? 0),
+    likeCount: likes.length,
+    commentCount: Number(row.comments_n ?? row.comment_count ?? 0),
+    repostCount: reposts.length,
     repostOf: row.repost_of ? String(row.repost_of) : undefined,
-    likes: parseJson<string[]>(row.likes, []),
-    reposts: parseJson<string[]>(row.reposts, []),
+    likes,
+    reposts,
   }
 }
+
+const POST_SELECT = `SELECT p.*, (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id) AS comments_n FROM posts p`
 
 export async function listPosts(limit = 200): Promise<DbPost[]> {
   const db = getTursoClient()
   if (!db) return []
   await ensureSocialSchema()
   const rs = await db.execute({
-    sql: `SELECT * FROM posts ORDER BY created_at DESC LIMIT ?`,
+    sql: `${POST_SELECT} ORDER BY p.created_at DESC LIMIT ?`,
     args: [limit],
   })
   return rs.rows.map((row) => rowToPost(row as Record<string, unknown>))
 }
 
-export async function upsertPost(post: DbPost): Promise<void> {
+export async function getPost(id: string): Promise<DbPost | null> {
+  const db = getTursoClient()
+  if (!db) return null
+  await ensureSocialSchema()
+  const rs = await db.execute({ sql: `${POST_SELECT} WHERE p.id = ? LIMIT 1`, args: [id] })
+  return rs.rows[0] ? rowToPost(rs.rows[0] as Record<string, unknown>) : null
+}
+
+/** Adds a new post with no likes, reposts or comments. Returns false when that id already exists. */
+export async function createPost(post: { id: string; authorAddress: string; content: string; createdAt: number; repostOf?: string }): Promise<boolean> {
+  const db = getTursoClient()
+  if (!db) return false
+  await ensureSocialSchema()
+  const rs = await db.execute({
+    sql: `INSERT INTO posts (id, author_address, content, created_at, like_count, comment_count, repost_count, repost_of, likes, reposts)
+          VALUES (?, ?, ?, ?, 0, 0, 0, ?, '[]', '[]')
+          ON CONFLICT(id) DO NOTHING`,
+    args: [post.id, post.authorAddress.toLowerCase(), post.content, post.createdAt, post.repostOf ?? null],
+  })
+  return rs.rowsAffected > 0
+}
+
+/** Changes the text of a post (the caller has already checked the owner). Nothing else about the post can change here. */
+export async function updatePostContent(id: string, content: string): Promise<void> {
   const db = getTursoClient()
   if (!db) return
   await ensureSocialSchema()
   await db.execute({
-    sql: `INSERT INTO posts (id, author_address, content, created_at, edited_at, like_count, comment_count, repost_count, repost_of, likes, reposts)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-          ON CONFLICT(id) DO UPDATE SET
-            content=excluded.content,
-            edited_at=excluded.edited_at,
-            like_count=excluded.like_count,
-            comment_count=excluded.comment_count,
-            repost_count=excluded.repost_count,
-            likes=excluded.likes,
-            reposts=excluded.reposts`,
-    args: [
-      post.id,
-      post.authorAddress,
-      post.content,
-      post.createdAt,
-      post.editedAt ?? null,
-      post.likeCount ?? 0,
-      post.commentCount ?? 0,
-      post.repostCount ?? 0,
-      post.repostOf ?? null,
-      JSON.stringify(post.likes ?? []),
-      JSON.stringify(post.reposts ?? []),
-    ],
+    sql: `UPDATE posts SET content = ?, edited_at = ? WHERE id = ? AND content != ?`,
+    args: [content, Date.now(), id, content],
   })
 }
 
-export async function deletePostById(id: string): Promise<void> {
+/** Deletes a post and its comments, only when `owner` wrote it. Returns whether anything was deleted. */
+export async function deletePostOwnedBy(id: string, owner: string): Promise<boolean> {
   const db = getTursoClient()
-  if (!db) return
+  if (!db) return false
   await ensureSocialSchema()
+  const found = await db.execute({ sql: `SELECT 1 FROM posts WHERE id = ? AND lower(author_address) = ? LIMIT 1`, args: [id, owner.toLowerCase()] })
+  if (!found.rows.length) return false
   await db.execute({ sql: `DELETE FROM comments WHERE post_id = ?`, args: [id] })
-  await db.execute({ sql: `DELETE FROM posts WHERE id = ?`, args: [id] })
+  await db.execute({ sql: `DELETE FROM posts WHERE id = ? AND lower(author_address) = ?`, args: [id, owner.toLowerCase()] })
+  return true
+}
+
+/**
+ * Adds or removes ONE wallet's like or repost on a post, and stores the new counts. The wallet is always the
+ * signed-in one. Returns the new state, or null when the post does not exist.
+ */
+export async function setPostReaction(
+  postId: string,
+  wallet: string,
+  kind: 'like' | 'repost',
+  on: boolean,
+): Promise<{ likes: string[]; reposts: string[] } | null> {
+  const db = getTursoClient()
+  if (!db) return null
+  await ensureSocialSchema()
+  const me = wallet.toLowerCase()
+  const tx = await db.transaction('write')
+  try {
+    const rs = await tx.execute({ sql: `SELECT likes, reposts FROM posts WHERE id = ?`, args: [postId] })
+    const row = rs.rows[0]
+    if (!row) {
+      await tx.rollback()
+      return null
+    }
+    let likes = cleanWallets(parseJson<string[]>(row.likes, []))
+    let reposts = cleanWallets(parseJson<string[]>(row.reposts, []))
+    const change = (list: string[]) => (on ? (list.includes(me) ? list : [...list, me]) : list.filter((a) => a !== me))
+    if (kind === 'like') likes = change(likes)
+    else reposts = change(reposts)
+    await tx.execute({
+      sql: `UPDATE posts SET likes = ?, reposts = ?, like_count = ?, repost_count = ? WHERE id = ?`,
+      args: [JSON.stringify(likes), JSON.stringify(reposts), likes.length, reposts.length, postId],
+    })
+    await tx.commit()
+    return { likes, reposts }
+  } catch (e) {
+    try { await tx.rollback() } catch { /* already closed */ }
+    throw e
+  } finally {
+    tx.close()
+  }
 }
 
 export async function listComments(limit = 500, postId?: string): Promise<DbComment[]> {
@@ -585,24 +654,62 @@ export async function listComments(limit = 500, postId?: string): Promise<DbComm
   }))
 }
 
-export async function upsertComment(comment: DbComment): Promise<void> {
+function rowToComment(row: Record<string, unknown>): DbComment {
+  return {
+    id: String(row.id),
+    postId: String(row.post_id),
+    authorAddress: String(row.author_address ?? ''),
+    content: String(row.content ?? ''),
+    createdAt: Number(row.created_at),
+  }
+}
+
+export async function getComment(id: string): Promise<DbComment | null> {
+  const db = getTursoClient()
+  if (!db) return null
+  await ensureSocialSchema()
+  const rs = await db.execute({ sql: `SELECT * FROM comments WHERE id = ? LIMIT 1`, args: [id] })
+  return rs.rows[0] ? rowToComment(rs.rows[0] as Record<string, unknown>) : null
+}
+
+/** Adds a new comment and refreshes the post's comment count. Returns false when that id already exists. */
+export async function createComment(c: DbComment): Promise<boolean> {
+  const db = getTursoClient()
+  if (!db) return false
+  await ensureSocialSchema()
+  const rs = await db.execute({
+    sql: `INSERT INTO comments (id, post_id, author_address, content, created_at)
+          VALUES (?, ?, ?, ?, ?)
+          ON CONFLICT(id) DO NOTHING`,
+    args: [c.id, c.postId, c.authorAddress.toLowerCase(), c.content, c.createdAt],
+  })
+  if (rs.rowsAffected > 0) {
+    await db.execute({
+      sql: `UPDATE posts SET comment_count = (SELECT COUNT(*) FROM comments WHERE post_id = ?) WHERE id = ?`,
+      args: [c.postId, c.postId],
+    })
+  }
+  return rs.rowsAffected > 0
+}
+
+/** Changes the text of a comment (the caller has already checked the owner). */
+export async function updateCommentContent(id: string, content: string): Promise<void> {
   const db = getTursoClient()
   if (!db) return
   await ensureSocialSchema()
-  await db.execute({
-    sql: `INSERT INTO comments (id, post_id, author_address, content, created_at)
-          VALUES (?, ?, ?, ?, ?)
-          ON CONFLICT(id) DO UPDATE SET content=excluded.content`,
-    args: [comment.id, comment.postId, comment.authorAddress, comment.content, comment.createdAt],
-  })
+  await db.execute({ sql: `UPDATE comments SET content = ? WHERE id = ?`, args: [content, id] })
 }
 
 export async function listProfiles(limit = 500): Promise<DbProfile[]> {
   const db = getTursoClient()
   if (!db) return []
   await ensureSocialSchema()
+  // Follower and following counts come from the follows table, never from a stored or client-sent number.
   const rs = await db.execute({
-    sql: `SELECT * FROM profiles ORDER BY created_at DESC LIMIT ?`,
+    sql: `SELECT p.*,
+            (SELECT COUNT(*) FROM follows f WHERE f.followee = lower(p.address)) AS followers_n,
+            (SELECT COUNT(*) FROM follows f WHERE f.follower = lower(p.address)) AS following_n
+          FROM profiles p ORDER BY p.created_at DESC LIMIT ?`,
     args: [limit],
   })
   return rs.rows.map((row) => ({
@@ -613,33 +720,26 @@ export async function listProfiles(limit = 500): Promise<DbProfile[]> {
     // The picture itself is served from /api/avatar (small, cached); the list only carries its address.
     avatarUrl: row.avatar_url ? avatarLink(String(row.address), Number(row.avatar_v ?? 0)) : '',
     accent: String(row.accent ?? ''),
-    followerCount: Number(row.follower_count ?? 0),
-    followingCount: Number(row.following_count ?? 0),
+    followerCount: Number(row.followers_n ?? 0),
+    followingCount: Number(row.following_n ?? 0),
     createdAt: Number(row.created_at),
   }))
 }
 
-export async function upsertProfile(input: DbProfile): Promise<void> {
+/**
+ * Makes sure a wallet has a profile row, with a plain placeholder name and no counts. It never changes an existing
+ * row: name, bio, picture and color only change through the signed profile edit (app/api/profiles/me).
+ */
+export async function ensureProfileRow(address: string, createdAt: number): Promise<void> {
   const db = getTursoClient()
   if (!db) return
   await ensureSocialSchema()
-  // One row per wallet: addresses are always stored in lowercase, whatever case the caller used.
-  const profile = { ...input, address: input.address.toLowerCase() }
+  const a = address.toLowerCase()
   await db.execute({
     sql: `INSERT INTO profiles (address, username, bio, avatar_seed, follower_count, following_count, created_at)
-          VALUES (?, ?, ?, ?, ?, ?, ?)
-          ON CONFLICT(address) DO UPDATE SET
-            follower_count=excluded.follower_count,
-            following_count=excluded.following_count`,
-    args: [
-      profile.address,
-      profile.username,
-      profile.bio,
-      profile.avatarSeed,
-      profile.followerCount ?? 0,
-      profile.followingCount ?? 0,
-      profile.createdAt,
-    ],
+          VALUES (?, ?, '', ?, 0, 0, ?)
+          ON CONFLICT(address) DO NOTHING`,
+    args: [a, `${a.slice(0, 6)}...${a.slice(-4)}`, a, createdAt],
   })
 }
 

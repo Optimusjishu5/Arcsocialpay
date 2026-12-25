@@ -21,6 +21,8 @@ export type ChatAuthState =
   | 'unavailable'  // the server could not be reached
 
 let state: ChatAuthState = 'off'
+/** Where the wallet sign-in stands right now (for code that is not a React component). */
+export const getChatAuthState = (): ChatAuthState => state
 const listeners = new Set<() => void>()
 export function setChatAuthState(next: ChatAuthState) {
   if (state === next) return
