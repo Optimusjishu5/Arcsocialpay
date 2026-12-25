@@ -318,29 +318,40 @@ export async function insertMessage(msg: DbMessage): Promise<void> {
   const db = getTursoClient()
   if (!db) return
   await ensureChatSchema()
-  await db.batch([
-    {
-      // An existing message is never rewritten; only its sender may touch its status.
-      sql: `INSERT INTO messages (id, conversation_id, sender_address, content, created_at, status, reply_to_id, payment_tx, signature)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-            ON CONFLICT(id) DO UPDATE SET status=excluded.status
-            WHERE messages.sender_address = excluded.sender_address AND messages.conversation_id = excluded.conversation_id`,
-      args: [
-        msg.id, msg.conversationId, msg.senderAddress, msg.content, msg.createdAt, msg.status,
-        msg.replyToId ?? null, msg.paymentTx ? JSON.stringify(msg.paymentTx) : null, msg.signature ?? null,
-      ],
-    },
-    {
-      sql: `UPDATE conversations SET last_message = ? WHERE id = ?`,
-      args: [
-        JSON.stringify({
-          id: msg.id, conversationId: msg.conversationId, senderAddress: msg.senderAddress, content: msg.content,
-          createdAt: msg.createdAt, status: msg.status, replyToId: msg.replyToId, paymentTx: msg.paymentTx ?? undefined,
-        }),
-        msg.conversationId,
-      ],
-    },
-  ])
+  // An existing message is never rewritten; only its sender may touch its status.
+  await db.execute({
+    sql: `INSERT INTO messages (id, conversation_id, sender_address, content, created_at, status, reply_to_id, payment_tx, signature)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+          ON CONFLICT(id) DO UPDATE SET status=excluded.status
+          WHERE messages.sender_address = excluded.sender_address AND messages.conversation_id = excluded.conversation_id`,
+    args: [
+      msg.id, msg.conversationId, msg.senderAddress, msg.content, msg.createdAt, msg.status,
+      msg.replyToId ?? null, msg.paymentTx ? JSON.stringify(msg.paymentTx) : null, msg.signature ?? null,
+    ],
+  })
+  // The preview line comes from the message as it is stored, and only replaces the current preview when it is not older.
+  // A message that arrives late (a retry, a slow upload) therefore never pushes a newer message out of the preview.
+  const stored = await db.execute({ sql: `SELECT * FROM messages WHERE id = ? AND conversation_id = ? LIMIT 1`, args: [msg.id, msg.conversationId] })
+  const row = stored.rows[0] as Row | undefined
+  if (!row) return
+  const createdAt = Number(row.created_at)
+  const payment = parseJson<Record<string, unknown> | null>(row.payment_tx, null)
+  await db.execute({
+    sql: `UPDATE conversations SET last_message = ?
+          WHERE id = ? AND CASE
+            WHEN last_message IS NULL OR NOT json_valid(last_message) THEN 1
+            ELSE COALESCE(json_extract(last_message, '$.createdAt'), 0) <= ?
+          END`,
+    args: [
+      JSON.stringify({
+        id: String(row.id), conversationId: msg.conversationId, senderAddress: String(row.sender_address ?? ''),
+        content: String(row.content ?? ''), createdAt, status: String(row.status ?? 'sent'),
+        replyToId: row.reply_to_id ? String(row.reply_to_id) : undefined, paymentTx: payment ?? undefined,
+      }),
+      msg.conversationId,
+      createdAt,
+    ],
+  })
 }
 
 /** Marks a conversation read, only for a member. Returns whether anything was updated. */

@@ -79,6 +79,8 @@ function toMessage(raw: unknown): Message | null {
   }
 }
 
+/** A message that still is not saved after this many tries stays on this device only. */
+const MAX_UPLOAD_TRIES = 60
 const BASELINE_QUIET_MS = 24 * 60 * 60 * 1000
 /** Fired to ask for an immediate check for new messages. */
 export const POLL_NOW_EVENT = 'socialpay:poll-now'
@@ -103,6 +105,8 @@ export function usePersistentChat(address: string | undefined) {
   const [attempt, setAttempt] = useState(0)
   const postedConvs = useRef<Set<string>>(new Set())
   const postedMsgs = useRef<Set<string>>(new Set())
+  // How many times each message has failed to upload, so a message the server never accepts is not retried forever.
+  const uploadTries = useRef<Map<string, number>>(new Map())
   const chainRef = useRef(chainId)
   chainRef.current = chainId
   // The wallet signs in once, right after it connects, and the sign-in then lasts weeks on this device.
@@ -117,6 +121,7 @@ export function usePersistentChat(address: string | undefined) {
   useEffect(() => {
     postedConvs.current = new Set()
     postedMsgs.current = new Set()
+    uploadTries.current = new Map()
     setSession(null)
     if (!address) { setChatAuthState('off'); return }
     let cancelled = false
@@ -291,8 +296,16 @@ export function usePersistentChat(address: string | undefined) {
                     signature: m.signature,
                   }),
                 }).catch(() => null)
-                if (!res || !res.ok) postedMsgs.current.delete(m.id)
-                if (res && expired(res)) return
+                if (res?.ok) { uploadTries.current.delete(m.id); continue }
+                if (res && expired(res)) { postedMsgs.current.delete(m.id); return }
+                // Refused for good (not allowed, not valid, too long): asking again would give the same answer.
+                if (res && (res.status === 400 || res.status === 403 || res.status === 413)) continue
+                // Not saved yet: a payment the node does not show yet, a chat the server has not got yet, a busy
+                // server or no connection. Send it again on a later pass, up to a limit, and pause this pass.
+                const tries = (uploadTries.current.get(m.id) ?? 0) + 1
+                uploadTries.current.set(m.id, tries)
+                if (tries < MAX_UPLOAD_TRIES) postedMsgs.current.delete(m.id)
+                if (!res || res.status === 503 || res.status === 429 || res.status >= 500) return
               }
             }
           } catch {

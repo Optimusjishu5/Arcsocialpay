@@ -208,7 +208,8 @@ describe('Wallet A and Wallet B', () => {
       message: h.auth.chatTypedMessage({ id, conversationId: DM, sender: A.address, content: 'forged', createdAt }),
     })
     const res = await h.msg.POST(req('/api/messages', 'POST', tokenA, { id, conversationId: DM, senderAddress: A.address, content: 'forged', createdAt, signature }))
-    expect(res.status).toBe(401)
+    // 403, not 401: a 401 tells the browser the sign-in expired and would sign the person out.
+    expect(res.status).toBe(403)
   })
 })
 
@@ -293,7 +294,8 @@ describe('no wallet prompt per message', () => {
       id: 'ns3' + Date.now(), conversationId: DM, senderAddress: A.address, content: '', createdAt: Date.now(),
       paymentTx: { txHash: '0x' + '12'.repeat(32), amount: '5', status: 'confirmed' },
     }))
-    expect(fake.status).toBe(401)
+    // A transaction the node does not show cannot be told apart from one that was only just sent: not saved, try again.
+    expect(fake.status).toBe(503)
   })
 
   test('a sign-in lasts weeks, so people sign in once per device', () => {
