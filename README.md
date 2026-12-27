@@ -4,6 +4,13 @@
 
 Social messaging with native USDC payments on **Arc Mainnet**.
 
+## Official links
+
+- Website: https://www.socialpay.online/
+- X (official account, @SocialPayHQ): https://x.com/SocialPayHQ
+- Circle Alliance Program directory: https://partners.circle.com/partner/socialpay
+- GitHub (this repository): https://github.com/Optimusjishu5/Arcsocialpay
+
 ## What This App Does
 
 - Chat + pay: direct messages with in-chat USDC sends

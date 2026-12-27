@@ -79,6 +79,8 @@ export const viewport: Viewport = {
 const BOOT_SCRIPT = `(function(){try{var d=document.documentElement;var t=localStorage.getItem('socialpay:theme:v2');if(t==='dark'){d.classList.add('dark')}else{d.classList.remove('dark')}if(/[?&]pay=/.test(location.search)){d.setAttribute('data-paylink','1')}}catch(e){}})();`
 
 const SITE_ORIGIN = 'https://www.socialpay.online'
+/** The homepage address, written the same way in every brand signal (canonical, Open Graph, structured data, sitemap). */
+const SITE_HOME = `${SITE_ORIGIN}/`
 const ORG_ID = `${SITE_ORIGIN}/#organization`
 const WEBSITE_ID = `${SITE_ORIGIN}/#website`
 const SOFTWARE_ID = `${SITE_ORIGIN}/#software`
@@ -107,7 +109,7 @@ const SOCIALPAY_SCHEMA = {
       '@id': ORG_ID,
       name: 'SocialPay',
       alternateName: ALTERNATE_NAMES,
-      url: SITE_ORIGIN,
+      url: SITE_HOME,
       logo: { '@id': LOGO_ID },
       image: { '@id': LOGO_ID },
       description:
@@ -120,7 +122,7 @@ const SOCIALPAY_SCHEMA = {
       '@id': WEBSITE_ID,
       name: 'SocialPay',
       alternateName: ALTERNATE_NAMES,
-      url: SITE_ORIGIN,
+      url: SITE_HOME,
       description:
         'SocialPay is a social payments app on Arc Mainnet: send, receive, request, split, swap and bridge USDC while connecting with your community.',
       publisher: { '@id': ORG_ID },
@@ -132,7 +134,7 @@ const SOCIALPAY_SCHEMA = {
       name: 'SocialPay',
       applicationCategory: 'FinanceApplication',
       operatingSystem: 'Web Browser',
-      url: SITE_ORIGIN,
+      url: SITE_HOME,
       image: { '@id': LOGO_ID },
       description:
         'Send, receive, request, split, batch and schedule USDC payments, swap and bridge between networks, and chat, post and join groups, all from one wallet on Arc Mainnet.',
