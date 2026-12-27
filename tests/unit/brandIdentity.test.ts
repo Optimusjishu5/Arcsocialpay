@@ -75,7 +75,9 @@ describe('the official X profile is identified on the public site', () => {
   const header = renderToStaticMarkup(createElement(SiteHeader))
   const text = footer.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')
   test('the Community card links to the official profile with the descriptive label', () => {
-    expect(X_LABEL).toBe('Official SocialPay updates on X (@SocialPayHQ)')
+    expect(X_LABEL).toBe('Follow on X \u2014 Official SocialPay updates (@SocialPayHQ)')
+    // The accessible name contains the visible text, so voice control ("click Follow on X") works.
+    expect(X_LABEL.startsWith('Follow on X')).toBe(true)
     expect(footer).toContain(`href="${OFFICIAL.x}"`)
     expect(footer).toContain(`aria-label="${X_LABEL}"`)
     expect(text).toContain('Follow on X')
