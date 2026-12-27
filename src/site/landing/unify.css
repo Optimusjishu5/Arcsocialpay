@@ -42,8 +42,7 @@
 .landing-root .sec-row,
 .landing-root .sec-verify,
 .landing-root .sec-address,
-.landing-root .lp-tabs,
-.landing-root .lp-connector {
+.landing-root .lp-tabs {
   background: var(--lp-inner-soft);
   border: 1px solid var(--t-hair);
   border-style: solid;
