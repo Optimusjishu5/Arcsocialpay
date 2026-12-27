@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { ArrowUpRight, Github, Mail, Menu, X } from 'lucide-react'
 import { ThemeToggle } from './theme'
-import { APP_URL, DOCS_URL, GITHUB_URL, MAIL_URL, X_URL } from './links'
+import { APP_URL, DOCS_URL, GITHUB_URL, MAIL_URL, X_LABEL, X_URL } from './links'
 
 /** The X logo (lucide has no brand icons). */
 export function XLogo({ size = 16 }: { size?: number }) {
@@ -77,7 +77,7 @@ export function SiteHeader({ onMenu }: { onMenu?: () => void }) {
             <Github size={18} aria-hidden />
           </a>
           <a
-            href={X_URL} target="_blank" rel="noopener noreferrer" aria-label="SocialPay on X"
+            href={X_URL} target="_blank" rel="noopener noreferrer" aria-label={X_LABEL}
             className="site-focus hidden h-11 w-11 items-center justify-center rounded-full site-ink hover:bg-[var(--surface)] lg:inline-flex"
             style={{ border: '1px solid var(--border)' }}
           >

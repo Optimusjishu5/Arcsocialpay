@@ -3,9 +3,12 @@
 // src/onchain-facts.ts, AGENTS.md). Nothing here is invented: add a row only for something real.
 
 export const SITE_NAME = 'SocialPay'
-export const SITE_URL = 'https://socialpay.online'
+export const SITE_URL = 'https://www.socialpay.online'
 export const GITHUB_URL = 'https://github.com/Optimusjishu5/Arcsocialpay'
 export const X_URL = 'https://x.com/SocialPayHQ'
+export const X_HANDLE = '@SocialPayHQ'
+/** The accessible name of every link to the official X profile. */
+export const X_LABEL = `Official SocialPay updates on X (${X_HANDLE})`
 /** Contact address, set with NEXT_PUBLIC_CONTACT_EMAIL. Empty when unset, and then no mail option is shown. */
 const rawEmail = (process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? '').trim()
 export const CONTACT_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawEmail) ? rawEmail : ''

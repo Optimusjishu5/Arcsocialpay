@@ -1,21 +1,21 @@
 import Link from 'next/link'
 import { ArrowUpRight, BookOpen, Github, Mail } from 'lucide-react'
 import { XLogo } from '../SiteHeader'
-import { DOCS_URL, FOOTER_LINKS, GITHUB_URL, MAIL_URL, X_URL } from '../links'
+import { DOCS_URL, FOOTER_LINKS, GITHUB_URL, MAIL_URL, X_HANDLE, X_LABEL, X_URL } from '../links'
 import { DriftCloud, FooterBank, LineCloud } from './FooterArt'
 import { Reveal } from './Reveal'
 import './footer.css'
 
 // The Community and footer used on the landing page, and (through PageFooter) on the docs and legal pages.
 
-interface Card { label: string; note: string; href: string; external: boolean; icon: React.ReactNode }
+interface Card { label: string; note: string; href: string; external: boolean; icon: React.ReactNode; /** Accessible name, when the visible text alone is not enough. */ ariaLabel?: string }
 
 /** The community links. Contact shows only when an address is set. */
 function cards(): Card[] {
   const list: Card[] = [
     { label: 'Documentation', note: 'Guides and reference', href: DOCS_URL, external: false, icon: <BookOpen size={22} aria-hidden /> },
     { label: 'GitHub', note: 'Open-source code', href: GITHUB_URL, external: true, icon: <Github size={22} aria-hidden /> },
-    { label: 'Follow on X', note: 'News and updates', href: X_URL, external: true, icon: <XLogo size={20} /> },
+    { label: 'Follow on X', note: `Official ${X_HANDLE} account`, href: X_URL, external: true, icon: <XLogo size={20} />, ariaLabel: X_LABEL },
   ]
   if (MAIL_URL) list.push({ label: 'Contact', note: 'Email the team', href: MAIL_URL, external: false, icon: <Mail size={22} aria-hidden /> })
   return list
@@ -59,7 +59,7 @@ export function LandingFooter() {
             {list.map((card, i) => (
               <Reveal key={card.label} tag="li" index={i}>
                 {card.external ? (
-                  <a href={card.href} target="_blank" rel="noopener noreferrer" className="lpf-card site-focus group"><CardBody card={card} index={i} /></a>
+                  <a href={card.href} target="_blank" rel="noopener noreferrer" aria-label={card.ariaLabel} className="lpf-card site-focus group"><CardBody card={card} index={i} /></a>
                 ) : card.href.startsWith('/') ? (
                   <Link href={card.href} className="lpf-card site-focus group"><CardBody card={card} index={i} /></Link>
                 ) : (
