@@ -1,15 +1,16 @@
 import Link from 'next/link'
-import { ArrowDown, ArrowLeftRight, CalendarClock, CircleDollarSign, Compass, History, MessageSquare, SplitSquareHorizontal, Waypoints } from 'lucide-react'
+import { ArrowLeftRight, CalendarClock, CircleDollarSign, Compass, GitCompareArrows, History, MessageSquare, SplitSquareHorizontal, Waypoints } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { PaymentsArt, SocialArt, SwapArt } from './FeatureArt'
 import { Reveal } from './Reveal'
 
 interface Feature { icon: LucideIcon; title: string; text: string; href: string; /** Small label next to the title. */ badge?: string }
-interface FeatureGroup { label: string; art: () => React.JSX.Element; items: Feature[]; /** Connector pill shown after the group. */ connector?: string }
+/** Every group has exactly three rows: the desktop grid (see .lp-fgrid) lines the cards up row by row. */
+interface FeatureGroup { label: string; art: () => React.JSX.Element; items: Feature[] }
 
 const FEATURE_GROUPS: FeatureGroup[] = [
   {
-    label: 'Payments', art: PaymentsArt, connector: 'talk about every payment',
+    label: 'Payments', art: PaymentsArt,
     items: [
       { icon: CircleDollarSign, title: 'Send and receive USDC', text: 'Pay any address in USDC. Add a memo that is recorded onchain with the payment.', href: '/docs/send-receive-usdc' },
       { icon: SplitSquareHorizontal, title: 'Batch and split', text: 'Pay up to 50 recipients from a CSV, or split a bill into shareable payment links.', href: '/docs/batch-split-payments' },
@@ -17,7 +18,7 @@ const FEATURE_GROUPS: FeatureGroup[] = [
     ],
   },
   {
-    label: 'Social', art: SocialArt, connector: 'move money across tokens and chains',
+    label: 'Social', art: SocialArt,
     items: [
       { icon: MessageSquare, title: 'Chat with in-chat pay', text: 'Direct messages and groups where a payment is one tap away. Private chats are protected by wallet signatures.', href: '/docs/messaging-social' },
       { icon: Compass, title: 'Social feed and tips', text: 'Posts, likes, comments, reposts and follows, with USDC tips sent to authors.', href: '/docs/messaging-social' },
@@ -28,15 +29,16 @@ const FEATURE_GROUPS: FeatureGroup[] = [
     label: 'Swap and bridge', art: SwapArt,
     items: [
       { icon: ArrowLeftRight, title: 'Swap on Arc', text: 'Compare Uniswap v3, KyberSwap and the new AchSwap, route any token with LI.FI, or swap stablecoins with Circle App Kit.', href: '/docs/swap-integration' },
-      { icon: Waypoints, title: 'Bridge USDC', badge: 'New', text: 'Move native USDC with Circle CCTP V2 between Arc and other networks, and from Arc to Sui, or compare Across, Relay and LI.FI routes side by side.', href: '/docs/bridge-integration' },
+      { icon: Waypoints, title: 'Bridge USDC', badge: 'New', text: 'Move native USDC with Circle CCTP V2 between Arc and other networks, and from Arc to Sui.', href: '/docs/bridge-integration' },
+      { icon: GitCompareArrows, title: 'Compare routes', text: 'Compare Across, Relay and LI.FI bridge routes side by side.', href: '/docs/bridge-integration' },
     ],
   },
 ]
 
 export function Features() {
   return (
-    <section id="features" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-16 sm:px-6 sm:py-24">
-      <div className="mb-10 grid gap-5 lg:grid-cols-3 lg:items-baseline">
+    <section id="features" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-14 sm:px-6 sm:py-20">
+      <div className="mb-8 grid gap-5 lg:grid-cols-3 lg:items-baseline">
         <div className="min-w-0">
           <p className="lp-eyebrow">Key features</p>
         </div>
@@ -49,16 +51,16 @@ export function Features() {
           <p className="int-muted mt-4 text-pretty text-lg leading-relaxed">Pay, split, chat and move money, all from your wallet.</p>
         </div>
       </div>
-      <ul className="grid gap-5 lg:grid-cols-3">
+      <ul className="lp-fgrid">
         {FEATURE_GROUPS.map((g, gi) => (
           <Reveal key={g.label} tag="li" index={gi} className="min-w-0">
-            <section className="lp-card lp-feature flex h-full flex-col p-5 sm:p-6" aria-label={g.label}>
+            <section className="lp-card lp-fcard" aria-label={g.label}>
               <div className="lp-art-box"><g.art /></div>
-              <h3 className="display mt-5 text-2xl font-bold" style={{ color: 'var(--int-ink)' }}>{g.label}</h3>
-              <ul className="mt-3 flex-1">
+              <h3 className="display lp-ftitle text-2xl font-bold" style={{ color: 'var(--int-ink)' }}>{g.label}</h3>
+              <ul className="lp-frows">
                 {g.items.map((f) => (
                   <li key={f.title} className="lp-feat-row">
-                    <Link href={f.href} className="site-focus group block rounded-2xl p-3 -mx-3 transition-colors hover:bg-[var(--lp-hover)]">
+                    <Link href={f.href} className="site-focus group block rounded-2xl px-3 py-2.5 -mx-3 transition-colors hover:bg-[var(--lp-hover)]">
                       <span className="flex items-center gap-3">
                         <span className="int-tile lp-tile-sm" aria-hidden><f.icon size={18} strokeWidth={2.2} /></span>
                         <span className="display text-base font-bold leading-snug" style={{ color: 'var(--int-ink)' }}>{f.title}</span>
@@ -69,9 +71,6 @@ export function Features() {
                   </li>
                 ))}
               </ul>
-              {g.connector && (
-                <p className="lp-connector"><ArrowDown size={15} aria-hidden /> {g.connector}</p>
-              )}
             </section>
           </Reveal>
         ))}
