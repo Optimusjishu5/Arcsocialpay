@@ -1,5 +1,7 @@
 'use client'
 
+import '../swap/swap.css'
+
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   createPublicClient, createWalletClient, custom, decodeFunctionData, erc20Abi, formatUnits, http, isAddress, parseUnits,
@@ -17,6 +19,9 @@ import { ARC_CHAIN_ID } from '../../chains'
 import { fieldClass, fieldLabel, fieldStyle } from '../pay/ShareLinkBox'
 import { ChainPicker } from './ChainPicker'
 import { TxReceipt } from '../ui/TxReceipt'
+import { SwapFlowScreen } from '../swap/coin/SwapFlowScreen'
+import { useBridgeFlow } from '../swap/coin/useBridgeFlow'
+import { bridgeFlowData } from '../swap/coin/flowRows'
 
 const QUOTE_MAX_AGE_MS = 60_000
 const WARN_ABOVE_USD = 100
@@ -167,6 +172,20 @@ export function LifiBridge() {
     }
   }
 
+  // Coin screens around the transfer. They follow the real phases below: signing, sending, then waiting for delivery.
+  const flow = useBridgeFlow(
+    phase === 'sending' || phase === 'tracking',
+    delivery === 'done' ? (sent[sent.length - 1]?.hash ?? '') : '',
+    () => bridgeFlowData({
+      from: fromChain?.name ?? 'the source network', to: toChain?.name ?? 'the destination network', amountIn: amount.trim(),
+      amountOut: quote ? formatUnits(quote.amountOut, toUsdc?.decimals ?? 6) : amount.trim(),
+      rows: [
+        { label: 'Route', value: 'LI.FI', icon: 'route' },
+        ...(quote?.minOut !== undefined ? [{ label: 'Minimum received', value: `${formatUnits(quote.minOut, toUsdc?.decimals ?? 6)} USDC`, icon: 'min' as const }] : []),
+      ],
+    }),
+  )
+
   if (!isConnected) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[40dvh] gap-4 px-6">
@@ -183,6 +202,16 @@ export function LifiBridge() {
     ? Number(formatUnits(amountRaw, inDec)) - Number(formatUnits(quote.amountOut, outDec))
     : null
   const overWarn = amountRaw !== null && Number(formatUnits(amountRaw, inDec)) > WARN_ABOVE_USD
+  if (flow.phase !== 'closed' && flow.frozen) {
+    return (
+      <SwapFlowScreen
+        {...flow.frozen.data} copy={flow.frozen.copy} phase={flow.phase}
+        status={phase === 'sending' ? stepLabel || 'Confirm in your wallet...' : `Waiting for ${toChain?.name ?? 'the destination network'} to receive the funds.`}
+        receipt={<div className="space-y-2">{sent.map((h) => <TxReceipt key={h.hash} hash={h.hash} chainId={fromChain?.id} label={`${h.label} (${fromChain?.name ?? 'source chain'})`} explorerUrl={h.url} />)}</div>}
+        canConfirm onBack={flow.close} onConfirm={flow.close} onDone={flow.close} onHide={flow.close}
+      />
+    )
+  }
 
   return (
     <div className="space-y-4">
@@ -191,7 +220,7 @@ export function LifiBridge() {
         <span>Bridges USDC between {chains.length || 'many'} networks through LI.FI. LI.FI runs its own contracts and you are subject to its terms. Mainnet transfers move real funds and cannot be undone. Quotes load on a button press to stay within LI.FI's free request limit.</span>
       </div>
 
-      <div className="rounded-2xl p-4 space-y-4" data-tc="">
+      <div className="swap-card rounded-2xl p-4 space-y-4" data-tc="">
         <ChainPicker label="From" value={fromKey} options={chains} loading={chainsLoading} disabled={busy}
           onChange={(k) => { setFromKey(k); if (k === toKey) setToKey(fromKey); reset() }} />
         <div className="flex justify-center -my-1" style={{ color: 'var(--muted)' }}><ArrowDown size={18} /></div>

@@ -15,6 +15,7 @@ import { appStore } from '../../store/appStore'
 import { AmountCard, FlipButton, SlippagePicker } from './SwapPanel'
 import { TxReceipt } from '../ui/TxReceipt'
 import { SwapFlowScreen, type FlowData, type FlowRow } from './coin/SwapFlowScreen'
+import { DetailRow } from './SwapParts'
 import { useSwapFlow } from './coin/useSwapFlow'
 
 // On Arc, Swap accepts only these tokens. USDC and the native gas token are the
@@ -263,7 +264,7 @@ export function CircleSwap() {
         <span>Mainnet swaps move real funds. Routes are provided by a swap service provider (a third-party aggregator or Circle) that can change by route, and you are subject to its terms of service.</span>
       </div>
 
-      <div className="rounded-3xl p-4 space-y-4" data-tc="">
+      <div className="swap-card rounded-3xl p-4 space-y-4" data-tc="">
         <div>
           <AmountCard
             label="You pay"
@@ -293,7 +294,7 @@ export function CircleSwap() {
         <SlippagePicker value={slippage} onChange={setSlippage} />
 
         {canQuote && (
-          <div className="rounded-xl p-3 space-y-1.5 text-xs" data-tp="" aria-live="polite">
+          <div className="space-y-3 px-2 text-xs" style={{ borderTop: '1px solid var(--border)', paddingTop: 14 }} aria-live="polite">
             <div className="flex items-center justify-between gap-3">
               <span className="inline-flex items-center gap-1.5 font-semibold" style={{ color: stale ? 'var(--danger)' : 'var(--success)' }}>
                 <span className={`h-2 w-2 rounded-full ${stale || shownProblem ? '' : 'animate-pulse'}`} style={{ background: 'currentColor' }} />
@@ -303,11 +304,11 @@ export function CircleSwap() {
             </div>
             {est && (
               <>
-                {rate !== null && <Row label="Rate" value={`1 ${tokenIn} ≈ ${rate.toPrecision(6)} ${tokenOut}`} />}
-                <Row label="Minimum received" value={`${est.stopLimit.amount} ${est.stopLimit.token}`} />
-                {otherFees.map((f, i) => <Row key={i} label={`Fee (${f.type})`} value={`${f.amount} ${f.token}`} />)}
-                {gasFee && <Row label="Network fee (est.)" value={`${gasFee.amount} ${gasFee.token}`} />}
-                {est.route?.provider && <Row label="Route" value={String(est.route.provider)} />}
+                {rate !== null && <DetailRow label="Rate" value={`1 ${tokenIn} ≈ ${rate.toPrecision(6)} ${tokenOut}`} />}
+                <DetailRow label="Minimum received" value={`${est.stopLimit.amount} ${est.stopLimit.token}`} />
+                {otherFees.map((f, i) => <DetailRow key={i} label={`Fee (${f.type})`} value={`${f.amount} ${f.token}`} />)}
+                {gasFee && <DetailRow label="Network fee (est.)" value={`${gasFee.amount} ${gasFee.token}`} />}
+                {est.route?.provider && <DetailRow label="Route" value={String(est.route.provider)} />}
                 <p style={{ color: 'var(--subtle)' }}>The price refreshes by itself every {REFRESH_MS / 1000} seconds. The minimum is what you get at your slippage.</p>
               </>
             )}
@@ -364,13 +365,6 @@ export function CircleSwap() {
   )
 }
 
-function Row({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex justify-between gap-3">
-      <span style={{ color: 'var(--ink-2)' }}>{label}</span><span className="tabnum text-right" style={{ color: 'var(--ink)' }}>{value}</span>
-    </div>
-  )
-}
 
 function Step({ state, label }: { state: 'wait' | 'active' | 'done' | 'bad'; label: string }) {
   return (

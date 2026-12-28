@@ -98,7 +98,7 @@ export function AnyTokenView() {
         </div>
       </div>
 
-      <div className="rounded-[32px] p-5 space-y-5" data-tc="" style={{ boxShadow: '0 30px 60px -36px var(--tone-glow)' }}>
+      <div className="swap-card rounded-[32px] p-5 space-y-5" data-tc="" style={{ boxShadow: '0 30px 60px -36px var(--tone-glow)' }}>
         <div className="flex items-center justify-between">
           <h3 className="display font-bold text-2xl" style={{ color: 'var(--ink)', letterSpacing: '-0.02em' }}>Exchange</h3>
           <div className="flex items-center gap-1">

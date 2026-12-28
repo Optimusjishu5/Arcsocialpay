@@ -31,6 +31,10 @@ export interface SwapFlowScreenProps extends FlowData {
   onBack: () => void
   onConfirm: () => void
   onDone: () => void
+  /** Wording for flows that are not a swap, such as a bridge. */
+  copy?: { title: string; sub: string; completeLabel: string; fromLine: string; note: string }
+  /** Lets the person return to the form while a long transfer keeps going. */
+  onHide?: () => void
 }
 
 const SHELL: CSSProperties = {
@@ -66,7 +70,8 @@ function Heading({ title, sub }: { title: string; sub: string }) {
 
 export function SwapFlowScreen(p: SwapFlowScreenProps) {
   const pair = `${p.tokenIn.symbol} for ${p.tokenOut.symbol}`
-  const amounts = `${p.amountIn} ${p.tokenIn.symbol}  →  ${p.amountOut} ${p.tokenOut.symbol}`
+  const amounts = p.copy?.sub ?? `${p.amountIn} ${p.tokenIn.symbol}  →  ${p.amountOut} ${p.tokenOut.symbol}`
+  const title = p.copy?.title ?? `Swapping ${pair}`
 
   if (p.phase === 'review') {
     return (
@@ -103,10 +108,11 @@ export function SwapFlowScreen(p: SwapFlowScreenProps) {
     return (
       <div className="overflow-hidden rounded-[32px] pb-8" style={SHELL} role="status" aria-live="polite">
         <SlotScene token={p.tokenIn} />
-        <Heading title={`Swapping ${pair}`} sub={amounts} />
+        <Heading title={title} sub={amounts} />
         <div className="flex flex-col items-center gap-3">
           <span className="cs-bar" aria-hidden />
           {p.status && <p className="px-6 text-center text-sm" style={{ color: 'var(--muted)' }}>{p.status}</p>}
+          {p.onHide && <button type="button" onClick={p.onHide} className="text-sm underline underline-offset-2" style={{ color: 'var(--muted)' }}>Hide this screen. The transfer keeps going.</button>}
         </div>
       </div>
     )
@@ -119,20 +125,20 @@ export function SwapFlowScreen(p: SwapFlowScreenProps) {
         {complete && <><HeroCoin token={p.tokenOut} /><Confetti /></>}
       </RainScene>
       {!complete ? (
-        <div className="pb-8"><Heading title={`Swapping ${pair}`} sub={amounts} /></div>
+        <div className="pb-8"><Heading title={title} sub={amounts} /></div>
       ) : (
         <div className="px-4 pb-4 pt-1 sm:px-5 sm:pb-5">
           <div className="text-center">
-            <p className="text-lg" style={{ color: 'var(--muted)' }}>Swap complete</p>
+            <p className="text-lg" style={{ color: 'var(--muted)' }}>{p.copy?.completeLabel ?? 'Swap complete'}</p>
             <p className="tabnum mt-1 flex items-baseline justify-center gap-2" style={{ color: 'var(--ink)' }}>
               <span className="max-w-[78%] truncate text-[44px] font-semibold leading-tight sm:text-[52px]" style={{ letterSpacing: '-0.03em' }}>+{p.amountOut}</span>
               <span className="text-[26px] font-semibold sm:text-[30px]" style={{ color: 'var(--ink-2)' }}>{p.tokenOut.symbol}</span>
             </p>
-            <p className="tabnum mt-2 text-base" style={{ color: 'var(--muted)' }}>From {p.amountIn} {p.tokenIn.symbol}</p>
+            <p className="tabnum mt-2 text-base" style={{ color: 'var(--muted)' }}>{p.copy?.fromLine ?? `From ${p.amountIn} ${p.tokenIn.symbol}`}</p>
           </div>
           <div className="mt-5 rounded-[22px] p-4" style={TILE}>
             <Rows rows={p.rows} />
-            <p className="mt-3 text-xs" style={{ color: 'var(--subtle)' }}>Shown as quoted. The exact amount is on the receipt.</p>
+            <p className="mt-3 text-xs" style={{ color: 'var(--subtle)' }}>{p.copy?.note ?? 'Shown as quoted. The exact amount is on the receipt.'}</p>
           </div>
           {p.receipt && <div className="mt-3">{p.receipt}</div>}
           <button type="button" className="btn-glossy mt-4" onClick={p.onDone}>Done</button>

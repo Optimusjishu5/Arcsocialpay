@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { phaseAfterSettle } from '../../src/components/swap/coin/useSwapFlow'
-import { quoteFlowData } from '../../src/components/swap/coin/flowRows'
+import { bridgeFlowData, quoteFlowData } from '../../src/components/swap/coin/flowRows'
 import { coinTone } from '../../src/components/swap/coin/Coin3D'
 import { SwapFlowScreen, type SwapFlowScreenProps } from '../../src/components/swap/coin/SwapFlowScreen'
 import type { ArcToken } from '../../src/lib/arcTokens'
@@ -83,5 +83,35 @@ describe('swap flow screens', () => {
   test('confirm is off while the price refreshes', () => {
     const h = renderToStaticMarkup(createElement(SwapFlowScreen, { ...props('review'), canConfirm: false }))
     expect(h).toMatch(/btn-glossy[^>]*disabled/)
+  })
+})
+
+describe('bridge screens', () => {
+  const b = bridgeFlowData({ from: 'Base', to: 'Arc', amountIn: '10', amountOut: '9.98', rows: [{ label: 'Route', value: 'Circle CCTP', icon: 'route' }] })
+  const bridgeHtml = (phase: SwapFlowScreenProps['phase'], hide = false) =>
+    renderToStaticMarkup(createElement(SwapFlowScreen, { phase, ...b.data, copy: b.copy, onBack() {}, onConfirm() {}, onDone() {}, onHide: hide ? () => {} : undefined, status: 'Burn on source chain...' }))
+
+  test('data uses the same coin on both sides and the real networks', () => {
+    expect(b.data.tokenIn.symbol).toBe('USDC')
+    expect(b.data.tokenOut.symbol).toBe('USDC')
+    expect(b.data.rows.map((r) => r.value)).toEqual(['Base', 'Arc', 'Circle CCTP'])
+    expect(b.copy.title).toBe('Bridging USDC from Base to Arc')
+  })
+  test('while it runs it names the networks, shows the real step and offers to hide the screen', () => {
+    const h = bridgeHtml('swapping', true)
+    expect(h).toContain('Bridging USDC from Base to Arc')
+    expect(h).toContain('Burn on source chain...')
+    expect(h).toContain('The transfer keeps going')
+    expect(h).not.toContain('Swapping')
+  })
+  test('without a hide handler there is no hide button', () => {
+    expect(bridgeHtml('swapping')).not.toContain('The transfer keeps going')
+  })
+  test('complete says bridge complete and shows the source network', () => {
+    const h = bridgeHtml('complete')
+    expect(h).toContain('Bridge complete')
+    expect(h).toContain('+9.98')
+    expect(h).toContain('From 10 USDC on Base')
+    expect(h).not.toContain('Swap complete')
   })
 })

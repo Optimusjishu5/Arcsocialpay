@@ -87,7 +87,7 @@ export function BestPriceView({ routes: fixedRoutes }: { routes?: readonly SwapP
           </span>
         ))}
       </div>
-      <div className="rounded-[32px] p-3 space-y-3" data-tc="" style={{ boxShadow: '0 30px 60px -36px var(--tone-glow)' }}>
+      <div className="swap-card rounded-[32px] p-3 space-y-3" data-tc="" style={{ boxShadow: '0 30px 60px -36px var(--tone-glow)' }}>
         <div>
           <AmountCard
             label="Sell"
