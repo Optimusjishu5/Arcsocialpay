@@ -31,7 +31,8 @@
 .cs-badge { animation: cs-pop 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) 0.15s both; }
 @keyframes cs-pop { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 .cs-hero { animation: cs-hero-in 0.7s cubic-bezier(0.2, 1.1, 0.35, 1) both; }
-@keyframes cs-hero-in { from { transform: translate(-50%, -30%) scale(0.5); opacity: 0; } to { transform: translate(-50%, 0) scale(1); opacity: 1; } }
+/* The big coin is always drawn at its final size; it fades and drops in, it is never scaled up. */
+@keyframes cs-hero-in { from { transform: translate(-50%, -30%); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
 .cs-confetti { position: absolute; width: 6px; height: 11px; border-radius: 1.5px; opacity: 0; animation: cs-confetti var(--dur) cubic-bezier(0.2, 0.7, 0.4, 1) var(--delay) both; }
 @keyframes cs-confetti {
   0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(0deg); }

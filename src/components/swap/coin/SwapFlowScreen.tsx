@@ -87,7 +87,7 @@ export function SwapFlowScreen(p: SwapFlowScreenProps) {
         <div className="relative mt-4 grid grid-cols-2 gap-3">
           {([['You send', p.tokenIn, p.amountIn], ['You receive', p.tokenOut, p.amountOut]] as const).map(([label, t, amt], i) => (
             <div key={label} className="flex min-w-0 flex-col items-center rounded-[24px] px-2 pb-5 pt-5" style={TILE}>
-              <Coin3D token={t} size={112} layers={14} thick={0.12} float shadow pose={{ rx: -10, ry: i ? 16 : -16 }} />
+              <Coin3D token={t} size={112} layers={14} thick={0.12} float shadow crisp pose={{ rx: -10, ry: i ? 16 : -16 }} />
               <span className="mt-5 text-base" style={{ color: 'var(--muted)' }}>{label}</span>
               <span className="tabnum mt-1 max-w-full truncate text-[26px] font-semibold" style={{ color: 'var(--ink)', letterSpacing: '-0.02em' }}>{amt}</span>
               <span className="text-lg font-semibold" style={{ color: 'var(--ink)' }}>{t.symbol}</span>

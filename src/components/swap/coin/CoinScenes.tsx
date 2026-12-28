@@ -24,7 +24,7 @@ export function SlotScene({ token, height = 240 }: { token: CoinToken; height?: 
     <div className="cs-scene" style={{ height }} aria-hidden>
       <div className="absolute left-1/2 overflow-hidden" style={{ width: size + 60, height: shown, top: slotY - shown + 3, transform: 'translateX(-50%)' }}>
         <div className="flex justify-center" style={{ paddingTop: 8 }}>
-          <Coin3D token={token} size={size} layers={18} thick={0.12} spin shine pose={{ rx: -6, ry: 0 }} />
+          <Coin3D token={token} size={size} layers={18} thick={0.12} spin crisp shine pose={{ rx: -6, ry: 0 }} />
         </div>
       </div>
       <span className="cs-slot" style={{ top: slotY }} />
@@ -123,7 +123,7 @@ export function Confetti({ count = 26 }: { count?: number }) {
 export function HeroCoin({ token, size = 170 }: { token: CoinToken; size?: number }) {
   return (
     <div className="absolute left-1/2 cs-hero" style={{ top: `calc(50% - ${size * 0.5}px)`, zIndex: 5 }}>
-      <Coin3D token={token} size={size} layers={20} thick={0.11} shadow pose={{ rx: -4, ry: -20 }} />
+      <Coin3D token={token} size={size} layers={20} thick={0.11} shadow crisp pose={{ rx: -4, ry: -20 }} />
       <span
         className="cs-badge absolute grid place-items-center rounded-full"
         style={{ right: size * 0.02, bottom: size * 0.06, width: size * 0.3, height: size * 0.3, background: 'linear-gradient(145deg,#3ed987,#139a55)', border: `${Math.max(3, size * 0.03)}px solid #fff`, boxShadow: '0 8px 18px -6px rgba(10,120,60,.55)' }}

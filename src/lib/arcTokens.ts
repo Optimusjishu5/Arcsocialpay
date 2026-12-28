@@ -28,8 +28,8 @@ export const ARC_MULTICALL3: Address = '0xcA11bde05977b3631167028862bE2a173976CA
 
 const BUILTIN: ArcToken[] = ([
   { address: '0x3600000000000000000000000000000000000000', symbol: 'USDC', name: 'USD Coin', decimals: 6, logoURI: '/tokens/usdc.png', priceUSD: 1, sources: ['uniswap'] },
-  { address: '0xbEf5f6d51CB62b58e6A8f77868681825C6fe21c1', symbol: 'EURC', name: 'Euro Coin', decimals: 6, logoURI: '/tokens/eurc.png', sources: ['uniswap'] },
-  { address: '0x171A4217b86A807A64eB94757db6849fb4bDbAA0', symbol: 'cirBTC', name: 'Circle Wrapped Bitcoin', decimals: 8, logoURI: '/tokens/cirbtc.png', sources: ['uniswap'] },
+  { address: '0xbEf5f6d51CB62b58e6A8f77868681825C6fe21c1', symbol: 'EURC', name: 'Euro Coin', decimals: 6, logoURI: '/tokens/eurc.svg', sources: ['uniswap'] },
+  { address: '0x171A4217b86A807A64eB94757db6849fb4bDbAA0', symbol: 'cirBTC', name: 'Circle Wrapped Bitcoin', decimals: 8, logoURI: '/tokens/cirbtc.svg', sources: ['uniswap'] },
 ] as ArcToken[]).map((t) => ({ ...t, address: getAddress(t.address.toLowerCase()) }))
 
 export const USDC_TOKEN = BUILTIN[0]

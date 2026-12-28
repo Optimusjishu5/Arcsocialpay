@@ -51,8 +51,9 @@
 }
 .c3d-shadow {
   position: absolute; left: 12%; right: 12%; top: 94%; height: 14%; border-radius: 50%; pointer-events: none;
-  background: radial-gradient(closest-side, rgba(20, 24, 40, 0.28), transparent); filter: blur(3px);
+  background: radial-gradient(closest-side, rgba(20, 24, 40, 0.3), rgba(20, 24, 40, 0.14) 58%, transparent 100%);
 }
+.c3d-crisp { perspective: none; }
 .c3d-spin .c3d-body { animation: c3d-spin 2.6s linear infinite; }
 .c3d-shine .c3d-gloss { animation: c3d-sheen 3.2s ease-in-out infinite; }
 .c3d-float { animation: c3d-float 3.6s ease-in-out infinite; }

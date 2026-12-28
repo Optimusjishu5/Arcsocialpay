@@ -31,9 +31,22 @@ export function coinTone(symbol: string): CoinTone {
 
 export interface CoinToken { symbol: string; logoURI?: string; address?: string }
 
+/**
+ * Official logos kept inside the project, so the big coin never depends on a small image from a token list.
+ * USDC, EURC and cirBTC come from Circle's brand kit (EURC and cirBTC as SVG, which stay sharp at any size).
+ * The USDC file is the 600px PNG the app already used; the official SVG is kept next to it in /tokens.
+ */
+export const OFFICIAL_COIN_LOGO: Record<string, string> = {
+  USDC: '/tokens/usdc.png',
+  EURC: '/tokens/eurc.svg',
+  CIRBTC: '/tokens/cirbtc.svg',
+}
+
 /** The token's own logo, looked up the same way TokenLogo does. */
 export function useCoinSrc(token: CoinToken): string | undefined {
   const { tokens } = useArcTokens()
+  const official = OFFICIAL_COIN_LOGO[token.symbol.toUpperCase()]
+  if (official) return official
   const known = token.address ? findToken(tokens, token.address) : tokens.find((t) => t.symbol === token.symbol)
   return token.logoURI ?? known?.logoURI
 }
@@ -46,6 +59,11 @@ interface CoinProps {
   /** Edge thickness as a share of the width. */
   thick?: number
   spin?: boolean
+  /**
+   * Draw with no perspective, for the big coins in the middle of the screens. A perspective 3D layer is drawn at a
+   * lower resolution, which blurs the logo; without it the face is drawn at the screen's full pixel density.
+   */
+  crisp?: boolean
   shine?: boolean
   float?: boolean
   shadow?: boolean
@@ -55,7 +73,7 @@ interface CoinProps {
   style?: CSSProperties
 }
 
-export function Coin3D({ token, size = 120, layers = 12, thick = 0.13, spin, shine = true, float, shadow, pose, className = '', style }: CoinProps) {
+export function Coin3D({ token, size = 120, layers = 12, thick = 0.13, spin, crisp, shine = true, float, shadow, pose, className = '', style }: CoinProps) {
   const src = useCoinSrc(token)
   const tone = coinTone(token.symbol)
   const vars = {
@@ -68,11 +86,11 @@ export function Coin3D({ token, size = 120, layers = 12, thick = 0.13, spin, shi
   } as CSSProperties
   const inlay = (
     <span className="c3d-inlay">
-      {src ? <img src={src} alt="" draggable={false} /> : token.symbol.charAt(0).toUpperCase()}
+      {src ? <img src={src} alt="" draggable={false} decoding="sync" /> : token.symbol.charAt(0).toUpperCase()}
     </span>
   )
   return (
-    <span aria-hidden className={`c3d ${spin ? 'c3d-spin' : ''} ${shine ? 'c3d-shine' : ''} ${float ? 'c3d-float' : ''} ${className}`} style={vars}>
+    <span aria-hidden className={`c3d ${spin ? 'c3d-spin' : ''} ${crisp ? 'c3d-crisp' : ''} ${shine ? 'c3d-shine' : ''} ${float ? 'c3d-float' : ''} ${className}`} style={vars}>
       <span className="c3d-body">
         {Array.from({ length: layers }, (_, i) => <i key={i} className="c3d-edge" style={{ '--i': i } as CSSProperties} />)}
         <span className="c3d-face c3d-front">{inlay}<span className="c3d-gloss" /></span>
