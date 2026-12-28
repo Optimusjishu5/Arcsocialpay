@@ -26,7 +26,7 @@ type Token = (typeof TOKENS)[number]
 const sdkToken = (t: Token): 'USDC' | 'EURC' | 'CIRBTC' => (t === 'cirBTC' ? 'CIRBTC' : t)
 const META = Object.fromEntries(UNI_TOKENS.map((t) => [t.symbol, t])) as Record<Token, (typeof UNI_TOKENS)[number]>
 
-const CIRCLE_LOGO: Record<Token, string> = { USDC: '/tokens/usdc.png', EURC: '/tokens/eurc.png', cirBTC: '/tokens/cirbtc.png' }
+const CIRCLE_LOGO: Record<Token, string> = { USDC: '/tokens/usdc.png', EURC: '/tokens/eurc.svg', cirBTC: '/tokens/cirbtc.svg' }
 
 const REFRESH_MS = 15_000 // the price is asked for again this often while you look at it
 const STALE_MS = 45_000 // a price older than this cannot be swapped on
