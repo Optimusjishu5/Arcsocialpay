@@ -90,7 +90,7 @@ export function BestPriceView({ routes: fixedRoutes }: { routes?: readonly SwapP
       <div className="swap-card rounded-[32px] p-3 space-y-3" data-tc="" style={{ boxShadow: '0 30px 60px -36px var(--tone-glow)' }}>
         <div>
           <AmountCard
-            label="Sell"
+            label="Sell" flipBelow
             value={e.amount}
             symbol={e.tokenIn.symbol}
             token={e.tokenIn}
@@ -106,7 +106,7 @@ export function BestPriceView({ routes: fixedRoutes }: { routes?: readonly SwapP
           />
           <FlipButton onFlip={e.flip} />
           <AmountCard
-            label="Receive"
+            label="Receive" clearFlip
             value={e.fresh && e.selected ? formatTokenAmount(e.selected.amountOut, e.tokenOut.decimals, 8) : ''}
             symbol={e.tokenOut.symbol}
             token={e.tokenOut}

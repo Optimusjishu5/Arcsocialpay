@@ -320,7 +320,7 @@ export function CctpBridge() {
       <div className="swap-card rounded-[32px] p-3 space-y-3" data-tc="" style={{ boxShadow: '0 30px 60px -36px var(--tone-glow)' }}>
         <div>
           <AmountCard
-            label="From"
+            label="From" flipBelow
             value={amount}
             symbol="USDC"
             tokens={[]}
@@ -335,7 +335,7 @@ export function CctpBridge() {
           />
           <FlipButton onFlip={flip} updown disabled={busy !== null || chains.length === 0} />
           <AmountCard
-            label="To"
+            label="To" clearFlip
             value={suiRoute ? (suiReceive !== null && suiReceive > 0n ? formatTokenAmount(suiReceive, 6, 6) : '') : receiveRaw !== null && receiveRaw > 0n ? formatTokenAmount(receiveRaw, 6, 6) : ''}
             symbol="USDC"
             tokens={[]}

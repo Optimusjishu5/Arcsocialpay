@@ -94,22 +94,28 @@ interface AmountCardProps {
   subText?: string
   /** Replaces the token pill, for example with a network picker on the Bridge screen. */
   pill?: ReactNode
+  /** Set on the lower card: on narrow screens its top-right selector sits clear of the flip button above it. */
+  clearFlip?: boolean
+  /** Set on the upper card: on narrow screens its bottom row sits clear of the flip button below it. */
+  flipBelow?: boolean
 }
 
 export function AmountCard({
-  label, value, symbol, tokens, onToken, token, onOpenPicker, onChange, decimals = 6, balanceText, onPct, pcts = [25, 50, 100],
-  loading, dim, invalid, subText, pill,
+  label, value, symbol, tokens, onToken, token, onOpenPicker, onChange, decimals = 6, balanceText, onPct, pcts = [25, 50, 75, 100],
+  loading, dim, invalid, subText, pill, clearFlip, flipBelow,
 }: AmountCardProps) {
   const id = useId()
   const inputRef = useRef<HTMLInputElement>(null)
   const [focused, setFocused] = useState(false)
   const editable = !!onChange
+  // Three or more quick-fill buttons get their own evenly spaced row on narrow screens.
+  const rowMode = editable && !!onPct && pcts.length >= 3
   const size = value.length > 14 ? 'text-2xl' : value.length > 9 ? 'text-3xl' : 'text-[40px] leading-none'
 
   return (
     <div
       onClick={() => inputRef.current?.focus()}
-      className="sw-field rounded-[26px] px-5 pb-4 pt-4"
+      className={`sw-field rounded-[26px] px-5 pb-4 pt-4 ${flipBelow ? 'sw-above-flip' : ''}`}
       data-focus={focused ? 'true' : 'false'}
       data-invalid={invalid ? 'true' : 'false'}
     >
@@ -118,7 +124,7 @@ export function AmountCard({
           <div className="flex min-h-[28px] flex-wrap items-center gap-x-1" onClick={(e) => e.stopPropagation()}>
             <label htmlFor={id} className="text-[17px]" style={{ color: 'var(--muted)' }}>{label}</label>
             {editable && onPct && pcts.map((p) => (
-              <button key={p} type="button" onClick={() => onPct(p)} className="sw-chip">{p === 100 ? 'MAX' : `${p}%`}</button>
+              <button key={p} type="button" onClick={() => onPct(p)} className={`sw-chip ${rowMode ? 'sw-chip-inline' : ''}`}>{p === 100 ? 'MAX' : `${p}%`}</button>
             ))}
           </div>
           <div className="mt-1 flex h-14 items-center">
@@ -154,7 +160,7 @@ export function AmountCard({
             )}
           </div>
         </div>
-        <div className="flex flex-shrink-0 flex-col items-end gap-2" style={pill ? undefined : { maxWidth: '52%' }}>
+        <div className={`flex flex-shrink-0 flex-col items-end gap-2 ${clearFlip ? 'sw-clear-flip' : ''}`} style={pill ? undefined : { maxWidth: '52%' }}>
           {pill ?? <TokenPill value={symbol} tokens={tokens} onChange={onToken} token={token} onOpenPicker={onOpenPicker} />}
         </div>
       </div>
@@ -167,6 +173,13 @@ export function AmountCard({
           </span>
         )}
       </div>
+      {rowMode && onPct && (
+        <div className="sw-chips-row" onClick={(e) => e.stopPropagation()} role="group" aria-label="Quick amounts">
+          {pcts.map((p) => (
+            <button key={p} type="button" onClick={() => onPct(p)} className="sw-chip-pill">{p === 100 ? 'MAX' : `${p}%`}</button>
+          ))}
+        </div>
+      )}
     </div>
   )
 }

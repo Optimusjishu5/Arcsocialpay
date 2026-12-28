@@ -10,6 +10,7 @@ import { usePersistentTxHistory } from './hooks/usePersistentTxHistory'
 import { useOnchainActivity } from './hooks/useOnchainActivity'
 import { useArcLive } from './hooks/useArcLive'
 import { usePendingWatcher } from './hooks/usePendingWatcher'
+import { useBridgeStatusWatcher } from './hooks/useBridgeStatusWatcher'
 import { appStore, useTheme } from './store/appStore'
 import { Dashboard } from './components/Dashboard'
 import {
@@ -98,6 +99,7 @@ export default function App() {
   useOnchainActivity(address)
   useArcLive(address)
   usePendingWatcher(address)
+  useBridgeStatusWatcher(address)
 
   // Open a pay link's screen right away, and download the other screens while the browser is idle.
   useEffect(() => {
