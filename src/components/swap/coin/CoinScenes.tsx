@@ -15,19 +15,29 @@ function rnd(seed: number) {
   }
 }
 
-/** The sold coin spinning half way into a slot. */
+/** Sizes of the coin-into-slot scene, in px. */
+const COIN = 110
+const SLOT_W = 150
+const SLOT_H = 16
+/** How far the coin travels: past the middle of the slot, so it is gone under the lip. */
+const DROP = COIN + 12 + 10 + 18
+
+/**
+ * The coin being sent drops into a slot, again and again while the transaction is pending.
+ * Back to front: the dark slot, the coin (clipped at the middle of the slot, so nothing shows below it),
+ * and a light lip over the lower half of the slot. The coin appears, lifts a little, then slides in.
+ */
 export function SlotScene({ token, height = 240 }: { token: CoinToken; height?: number }) {
-  const size = 188
-  const shown = Math.round(size * 0.64)
-  const slotY = Math.round(height * 0.72)
+  const mid = Math.round(height * 0.7) // the vertical middle of the slot
   return (
     <div className="cs-scene" style={{ height }} aria-hidden>
-      <div className="absolute left-1/2 overflow-hidden" style={{ width: size + 60, height: shown, top: slotY - shown + 3, transform: 'translateX(-50%)' }}>
-        <div className="flex justify-center" style={{ paddingTop: 8 }}>
-          <Coin3D token={token} size={size} layers={18} thick={0.12} spin crisp shine pose={{ rx: -6, ry: 0 }} />
+      <span className="cs-slot" style={{ top: mid - SLOT_H / 2, width: SLOT_W, height: SLOT_H }} />
+      <div className="cs-slot-clip" style={{ height: mid }}>
+        <div className="cs-slot-coin" style={{ top: mid - COIN - 12, marginLeft: -COIN / 2, '--drop': `${DROP}px` } as CSSProperties}>
+          <Coin3D token={token} size={COIN} layers={12} thick={0.12} crisp shine={false} pose={{ rx: 0, ry: -12 }} />
         </div>
       </div>
-      <span className="cs-slot" style={{ top: slotY }} />
+      <span className="cs-lip" style={{ top: mid, width: SLOT_W, height: SLOT_H / 2 }} />
     </div>
   )
 }
