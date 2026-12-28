@@ -1,0 +1,68 @@
+/* Thick, glossy coins built from stacked discs (CSS 3D, no images). The edge is
+   a pile of thin discs painted with a ridged pattern, so it reads as a reeded rim
+   from every angle. Face colours come from --from and --to. */
+.c3d {
+  --s: 120px; --t: 14px; --layers: 12; --from: #6fc3f0; --to: #2b6fc4;
+  --edge-a: color-mix(in srgb, var(--to) 70%, #fff); --edge-b: color-mix(in srgb, var(--to) 78%, #000);
+  position: relative; display: inline-block; width: var(--s); height: var(--s);
+  perspective: calc(var(--s) * 7); perspective-origin: 50% 38%; flex-shrink: 0;
+}
+.c3d-body {
+  position: absolute; inset: 0; transform-style: preserve-3d;
+  transform: rotateX(var(--rx, -10deg)) rotateY(var(--ry, -24deg)) rotateZ(var(--rz, 0deg));
+}
+.c3d-edge {
+  position: absolute; inset: 0; border-radius: 50%;
+  background: repeating-conic-gradient(var(--edge-a) 0 2.2deg, var(--edge-b) 2.2deg 4.4deg);
+  transform: translateZ(calc((var(--i) - (var(--layers) - 1) / 2) * var(--t) / var(--layers)));
+}
+.c3d-face {
+  position: absolute; inset: 0; border-radius: 50%; overflow: hidden; display: grid; place-items: center;
+  backface-visibility: hidden;
+  background:
+    radial-gradient(120% 120% at 28% 20%, color-mix(in srgb, #fff 58%, var(--from)) 0%, var(--from) 36%, var(--to) 100%);
+  box-shadow:
+    inset 0 0 0 calc(var(--s) * 0.032) color-mix(in srgb, #fff 42%, var(--from)),
+    inset 0 0 0 calc(var(--s) * 0.05) color-mix(in srgb, #000 24%, var(--to)),
+    inset 0 calc(var(--s) * -0.05) calc(var(--s) * 0.09) rgba(0, 0, 0, 0.28);
+}
+.c3d-front { transform: translateZ(calc(var(--t) / 2 + 0.5px)); }
+.c3d-back { transform: rotateY(180deg) translateZ(calc(var(--t) / 2 + 0.5px)); }
+/* Reeded ring on the raised rim. */
+.c3d-face::before {
+  content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+  background: repeating-conic-gradient(rgba(0, 0, 0, 0.2) 0 1.4deg, transparent 1.4deg 2.8deg);
+  -webkit-mask: radial-gradient(circle, transparent 86%, #000 87%);
+  mask: radial-gradient(circle, transparent 86%, #000 87%);
+}
+.c3d-inlay {
+  width: 66%; aspect-ratio: 1; border-radius: 50%; overflow: hidden; display: grid; place-items: center;
+  background: color-mix(in srgb, var(--to) 80%, #000);
+  box-shadow: inset 0 calc(var(--s) * 0.02) calc(var(--s) * 0.04) rgba(0, 0, 0, 0.4), 0 1px 0 rgba(255, 255, 255, 0.55);
+  color: #fff; font-weight: 800; font-size: calc(var(--s) * 0.3);
+}
+.c3d-inlay img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+.c3d-gloss {
+  position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+  background:
+    radial-gradient(60% 40% at 30% 18%, rgba(255, 255, 255, 0.5), transparent 70%),
+    linear-gradient(115deg, transparent 32%, rgba(255, 255, 255, 0.5) 46%, transparent 60%);
+  background-size: 100% 100%, 260% 100%; background-position: 0 0, var(--sheen, 130%) 0; background-repeat: no-repeat;
+}
+.c3d-shadow {
+  position: absolute; left: 12%; right: 12%; top: 94%; height: 14%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(20, 24, 40, 0.28), transparent); filter: blur(3px);
+}
+.c3d-spin .c3d-body { animation: c3d-spin 2.6s linear infinite; }
+.c3d-shine .c3d-gloss { animation: c3d-sheen 3.2s ease-in-out infinite; }
+.c3d-float { animation: c3d-float 3.6s ease-in-out infinite; }
+@keyframes c3d-spin { from { transform: rotateX(-14deg) rotateY(0deg); } to { transform: rotateX(-14deg) rotateY(360deg); } }
+@keyframes c3d-sheen { 0%, 25% { background-position: 0 0, 130% 0; } 70%, 100% { background-position: 0 0, -40% 0; } }
+@keyframes c3d-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes c3d-tumble {
+  from { transform: rotateX(var(--rx0)) rotateY(var(--ry0)) rotateZ(var(--rz0)); }
+  to { transform: rotateX(var(--rx1)) rotateY(var(--ry1)) rotateZ(var(--rz1)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .c3d-spin .c3d-body, .c3d-shine .c3d-gloss, .c3d-float { animation: none; }
+}

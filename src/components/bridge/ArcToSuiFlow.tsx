@@ -8,10 +8,13 @@ import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'r
 import { AlertCircle, Check, ExternalLink, Loader2 } from 'lucide-react'
 import { useAccount, usePublicClient, useSwitchChain, useWriteContract } from 'wagmi'
 import { useDAppKit, useWalletConnection } from '@mysten/dapp-kit-react'
-import type { Address, Hex } from 'viem'
+import { formatUnits, type Address, type Hex } from 'viem'
 import { Button } from '../ui/Button'
 import { appStore } from '../../store/appStore'
 import { ARC_CHAIN_ID } from '../../chains'
+import { SwapFlowScreen } from '../swap/coin/SwapFlowScreen'
+import { useBridgeFlow } from '../swap/coin/useBridgeFlow'
+import { bridgeFlowData } from '../swap/coin/flowRows'
 import { fetchCached } from '../../lib/dataCache'
 import {
   burnArgs, checkArcSide, erc20Abi, fetchStandardFeeBps, maxFeeFor, needsApproval, simulateApprove, simulateBurn,
@@ -225,6 +228,38 @@ export default function ArcToSuiFlow({ amount, amountRaw, arcBalance, onReceive,
   }
 
   const showProgress = busy || finished || ORDER.some((s) => steps[s] !== 'idle')
+
+  // Coin screens around the transfer. They follow the real steps below, including the wait for Circle's attestation.
+  const flow = useBridgeFlow(
+    busy,
+    finished ? (links.burn ?? 'done') : '',
+    () => bridgeFlowData({
+      from: 'Arc', to: 'Sui', amountIn: amount.trim(),
+      amountOut: amountRaw !== null && maxFee !== null && maxFee < amountRaw ? formatUnits(amountRaw - maxFee, 6) : amount.trim(),
+      rows: [
+        { label: 'Route', value: 'Circle CCTP, standard transfer', icon: 'route' },
+        ...(feeBps !== null ? [{ label: 'Maximum fee', value: `${feeBps / 100}%`, icon: 'fee' as const }] : []),
+      ],
+      note: "Shown after Circle's maximum fee. Your receipts have the exact amounts.",
+    }),
+  )
+  if (flow.phase !== 'closed' && flow.frozen) {
+    const current = ORDER.find((x) => steps[x] === 'active')
+    return (
+      <SwapFlowScreen
+        {...flow.frozen.data} copy={flow.frozen.copy} phase={flow.phase}
+        status={current ? `${LABEL[current]}${current === 'attest' && waited > 0 ? ` (${waited * 3}s)` : ''}...` : undefined}
+        receipt={(
+          <div className="space-y-2 text-sm">
+            {([['approve', links.approve], ['burn', links.burn], ['mint', links.mint]] as const).map(([k, url]) => url ? (
+              <a key={k} href={url} target="_blank" rel="noopener noreferrer" className="block underline" style={{ color: 'var(--tone-text)' }}>{LABEL[k]}</a>
+            ) : null)}
+          </div>
+        )}
+        canConfirm onBack={flow.close} onConfirm={flow.close} onDone={flow.close} onHide={flow.close}
+      />
+    )
+  }
 
   return (
     <div className="space-y-3">

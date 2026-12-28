@@ -1,5 +1,7 @@
 'use client'
 
+import '../swap/swap.css'
+
 import { fetchCached } from '../../lib/dataCache'
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { createPublicClient, erc20Abi, formatUnits, http, isAddress, parseUnits } from 'viem'
@@ -20,6 +22,9 @@ import { RecipientRow } from './BridgeParts'
 import { AmountCard, FlipButton } from '../swap/SwapPanel'
 import { parseUsdc } from '@/onchain-money'
 import { TxReceipt } from '../ui/TxReceipt'
+import { SwapFlowScreen } from '../swap/coin/SwapFlowScreen'
+import { useBridgeFlow } from '../swap/coin/useBridgeFlow'
+import { bridgeFlowData } from '../swap/coin/flowRows'
 import { isSuiRouteEnabled } from '../../lib/featureFlags'
 
 // The Arc to Sui route and its Sui wallet stack load only when the route is switched on and chosen.
@@ -241,6 +246,21 @@ export function CctpBridge() {
     }
   }
 
+  // Coin screens around the transfer. They follow the real steps of the transfer below.
+  const burnHash = result?.steps.find((st) => st.name === 'burn')?.txHash ?? ''
+  const flow = useBridgeFlow(
+    busy === 'bridge' || busy === 'retry',
+    result?.state === 'success' ? (burnHash || 'done') : '',
+    () => bridgeFlowData({
+      from, to, amountIn: amount.trim(),
+      amountOut: quote && quote.feeRaw !== null && amountRaw !== null ? formatTokenAmount(amountRaw - quote.feeRaw, 6, 6) : amount.trim(),
+      rows: [
+        { label: 'Route', value: 'Circle CCTP, fast transfer', icon: 'route' },
+        ...(quote?.fees ?? []).map((f) => ({ label: f.label, value: f.value, icon: 'fee' as const })),
+      ],
+    }),
+  )
+
   if (!isConnected) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[40dvh] gap-4 px-6">
@@ -274,9 +294,30 @@ export function CctpBridge() {
     void review()
   }
 
+  if (flow.phase !== 'closed' && flow.frozen) {
+    const nextStep = STEPS.find((n) => !done.has(n) && result?.steps.find((x) => x.name === n)?.state !== 'success')
+    return (
+      <SwapFlowScreen
+        {...flow.frozen.data} copy={flow.frozen.copy} phase={flow.phase}
+        status={done.size === 0 && busy === 'bridge' ? 'Confirm in your wallet...' : nextStep ? `${STEP_LABEL[nextStep]}...` : undefined}
+        receipt={(
+          <div className="space-y-2">
+            {(['burn', 'mint'] as const).map((name) => {
+              const st = result?.steps.find((x) => x.name === name)
+              const def = name === 'burn' ? fromDef : toDef
+              return st?.txHash ? <TxReceipt key={name} hash={st.txHash} chainId={def?.chainId} label={name === 'burn' ? `Burn on ${from}` : `Mint on ${to}`} explorerUrl={st.explorerUrl} /> : null
+            })}
+          </div>
+        )}
+        canConfirm onBack={flow.close} onConfirm={flow.close} onDone={flow.close} onHide={flow.close}
+      />
+    )
+  }
+
+
   return (
     <div className="space-y-3">
-      <div className="rounded-[32px] p-3 space-y-3" data-tc="" style={{ boxShadow: '0 30px 60px -36px var(--tone-glow)' }}>
+      <div className="swap-card rounded-[32px] p-3 space-y-3" data-tc="" style={{ boxShadow: '0 30px 60px -36px var(--tone-glow)' }}>
         <div>
           <AmountCard
             label="From"

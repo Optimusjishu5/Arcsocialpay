@@ -1,7 +1,7 @@
 'use client'
 
 import type { ReactNode } from 'react'
-import { AlertCircle, Check, Layers, Route, Sparkles, Zap } from 'lucide-react'
+import { AlertCircle, BadgePercent, Check, Fuel, Gauge, Info, Layers, Route, ShieldCheck, Sparkles, TrendingUp, Zap } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { ARC_CHAIN_ID } from '../../chains'
 import { LogoTile } from '../ui/LogoTile'
@@ -29,6 +29,27 @@ export function Row({ label, value, tone }: { label: string; value: string; tone
   )
 }
 
+const detailIcon = (label: string): LucideIcon =>
+  /^route/i.test(label) ? Route
+  : /^rate/i.test(label) ? Gauge
+  : /market|impact/i.test(label) ? TrendingUp
+  : /minimum/i.test(label) ? ShieldCheck
+  : /network|gas/i.test(label) ? Fuel
+  : /fee/i.test(label) ? BadgePercent
+  : Info
+
+/** One detail line: a small icon, a gray label, the value on the right. */
+export function DetailRow({ label, value, tone }: { label: string; value: string; tone?: 'bad' }) {
+  const Icon = detailIcon(label)
+  return (
+    <div className="flex items-center gap-3 text-[15px]">
+      <Icon size={18} strokeWidth={1.8} className="flex-shrink-0" style={{ color: 'var(--subtle)' }} aria-hidden />
+      <span className="min-w-0 flex-1 truncate" style={{ color: 'var(--muted)' }}>{label}</span>
+      <span className="tabnum text-right font-medium" style={{ color: tone === 'bad' ? 'var(--danger)' : 'var(--ink)' }}>{value}</span>
+    </div>
+  )
+}
+
 /** Rate and value-check rows shared by both swap screens. */
 export function QuoteDetails({ quote, tokenIn, tokenOut, usdIn, usdOut, routeName }: {
   quote: SwapQuote
@@ -44,15 +65,15 @@ export function QuoteDetails({ quote, tokenIn, tokenOut, usdIn, usdOut, routeNam
   // How far the received value is from the market value of what you sell.
   const diff = usdIn && usdOut ? (usdOut / usdIn - 1) * 100 : undefined
   return (
-    <div className="rounded-2xl p-3 space-y-1.5 text-xs" data-tp="">
-      <Row label="Route" value={routeName} />
-      <Row label="Rate" value={`1 ${tokenIn.symbol} ≈ ${rate >= 1000 ? rate.toFixed(2) : rate.toPrecision(5).replace(/\.?0+$/, '')} ${tokenOut.symbol}`} />
+    <div className="space-y-3 px-2 pt-1" style={{ borderTop: '1px solid var(--border)', paddingTop: 14 }}>
+      <DetailRow label="Route" value={routeName} />
+      <DetailRow label="Rate" value={`1 ${tokenIn.symbol} ≈ ${rate >= 1000 ? rate.toFixed(2) : rate.toPrecision(5).replace(/\.?0+$/, '')} ${tokenOut.symbol}`} />
       {diff !== undefined && (
-        <Row label="Value vs market" value={`${diff >= 0 ? '+' : ''}${diff.toFixed(2)}%`} tone={diff < -2 ? 'bad' : undefined} />
+        <DetailRow label="Value vs market" value={`${diff >= 0 ? '+' : ''}${diff.toFixed(2)}%`} tone={diff < -2 ? 'bad' : undefined} />
       )}
-      <Row label="Minimum received" value={`${formatTokenAmount(quote.minOut, tokenOut.decimals, 8)} ${tokenOut.symbol}`} />
-      {quote.details.filter((d) => d.label !== 'Route').map((d) => <Row key={d.label} label={d.label} value={d.value} />)}
-      <p style={{ color: 'var(--subtle)' }}>Rates can move before the swap runs.</p>
+      <DetailRow label="Minimum received" value={`${formatTokenAmount(quote.minOut, tokenOut.decimals, 8)} ${tokenOut.symbol}`} />
+      {quote.details.filter((d) => d.label !== 'Route').map((d) => <DetailRow key={d.label} label={d.label} value={d.value} />)}
+      <p className="text-xs" style={{ color: 'var(--subtle)' }}>Rates can move before the swap runs.</p>
     </div>
   )
 }

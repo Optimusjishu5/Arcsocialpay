@@ -1,5 +1,7 @@
 'use client'
 
+import '../swap/swap.css'
+
 import { fetchCached } from '../../lib/dataCache'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
@@ -24,6 +26,9 @@ import { RecipientRow } from './BridgeParts'
 import { AmountCard, FlipButton } from '../swap/SwapPanel'
 import { GradientIcon, type Tone } from '../dashboard/ui'
 import { TxReceipt } from '../ui/TxReceipt'
+import { SwapFlowScreen } from '../swap/coin/SwapFlowScreen'
+import { useBridgeFlow } from '../swap/coin/useBridgeFlow'
+import { bridgeFlowData } from '../swap/coin/flowRows'
 import { LogoTile } from '../ui/LogoTile'
 
 const PROVIDER_STYLE: Record<string, { icon: LucideIcon; tone: Tone; logo: string }> = {
@@ -246,6 +251,21 @@ export function RouteBridge() {
     }
   }
 
+  // Coin screens around the transfer. They follow the real phases below: signing, sending, then waiting for delivery.
+  const flow = useBridgeFlow(
+    phase === 'sending' || phase === 'tracking',
+    delivery === 'done' ? (sent[sent.length - 1]?.hash ?? '') : '',
+    () => bridgeFlowData({
+      from: fromChain?.name ?? 'the source network', to: toChain?.name ?? 'the destination network', amountIn: amount.trim(),
+      amountOut: picked ? formatTokenAmount(picked.amountOut, outDec, 8) : amount.trim(),
+      rows: [
+        ...(picked ? [{ label: 'Route', value: picked.provider, icon: 'route' as const }] : []),
+        ...(picked?.etaSeconds !== undefined ? [{ label: 'Estimated time', value: fmtEta(picked.etaSeconds), icon: 'rate' as const }] : []),
+        ...(picked?.minOut !== undefined ? [{ label: 'Minimum received', value: `${formatTokenAmount(picked.minOut, outDec, 8)} USDC`, icon: 'min' as const }] : []),
+      ],
+    }),
+  )
+
   if (!isConnected) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[40dvh] gap-4 px-6">
@@ -271,10 +291,21 @@ export function RouteBridge() {
   const mainDisabled = busy || phase === 'tracking' || (picked ? !!problem : !canQuote)
   const receiveText = picked ? formatTokenAmount(picked.amountOut, outDec, 8) : ''
   const fmtBal = (b: bigint, dec: number) => `${formatTokenAmount(b, dec, 4)} USDC`
+  if (flow.phase !== 'closed' && flow.frozen) {
+    return (
+      <SwapFlowScreen
+        {...flow.frozen.data} copy={flow.frozen.copy} phase={flow.phase}
+        status={phase === 'sending' ? stepLabel || 'Confirm in your wallet...' : `Waiting for ${toChain?.name ?? 'the destination network'} to receive the funds.`}
+        receipt={<div className="space-y-2">{sent.map((h) => <TxReceipt key={h.hash} hash={h.hash} chainId={fromChain?.id} label={`${h.label} (${fromChain?.name ?? 'source chain'})`} explorerUrl={h.url} />)}</div>}
+        canConfirm onBack={flow.close} onConfirm={flow.close} onDone={flow.close} onHide={flow.close}
+      />
+    )
+  }
+
 
   return (
     <div className="space-y-3">
-      <div className="rounded-[32px] p-3 space-y-3" data-tc="" style={{ boxShadow: '0 30px 60px -36px var(--tone-glow)' }}>
+      <div className="swap-card rounded-[32px] p-3 space-y-3" data-tc="" style={{ boxShadow: '0 30px 60px -36px var(--tone-glow)' }}>
         <div>
           <AmountCard
             label="From"

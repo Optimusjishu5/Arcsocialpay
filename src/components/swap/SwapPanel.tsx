@@ -2,8 +2,9 @@
 
 import { useId, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowDown, ArrowUpDown, ChevronDown } from 'lucide-react'
+import { ArrowUpDown, ChevronDown, Wallet } from 'lucide-react'
 import { TokenLogo } from './TokenLogo'
+import './swap.css'
 
 // Shared pieces of the swap screens: big amount cards, token pills, a flip
 // button that spins, a slippage picker and an animated details panel.
@@ -31,7 +32,7 @@ function TokenPill({ value, tokens, onChange, token, onOpenPicker }: {
   token?: { symbol: string; logoURI?: string; address?: string }
   onOpenPicker?: () => void
 }) {
-  const pillStyle = { background: 'var(--surface-strong)', border: '1px solid var(--border-strong)', color: 'var(--ink)' }
+  const pillStyle = { color: 'var(--ink)' }
   // Picker mode: opens the searchable token list with logos and balances.
   if (onOpenPicker) {
     return (
@@ -40,7 +41,7 @@ function TokenPill({ value, tokens, onChange, token, onOpenPicker }: {
         onClick={(e) => { e.stopPropagation(); onOpenPicker() }}
         aria-label={`Choose token, ${value} selected`}
         aria-haspopup="dialog"
-        className="flex items-center gap-2 h-12 pl-2 pr-3 rounded-full font-semibold text-base transition-transform active:scale-95 flex-shrink-0 max-w-[48%] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)]"
+        className="sw-pill flex items-center gap-2 h-12 pl-2 pr-3 rounded-full font-semibold text-[17px] transition-transform active:scale-95 flex-shrink-0 max-w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)]"
         style={pillStyle}
       >
         <TokenLogo symbol={value} logoURI={token?.logoURI} address={token?.address} />
@@ -51,7 +52,7 @@ function TokenPill({ value, tokens, onChange, token, onOpenPicker }: {
   }
   return (
     <div className="relative flex-shrink-0">
-      <div className="flex items-center gap-2 h-12 pl-2 pr-9 rounded-full font-semibold text-base transition-transform active:scale-95" style={pillStyle}>
+      <div className="sw-pill flex items-center gap-2 h-12 pl-2 pr-9 rounded-full font-semibold text-[17px] transition-transform active:scale-95" style={pillStyle}>
         <TokenLogo symbol={value} />
         {value}
       </div>
@@ -103,71 +104,68 @@ export function AmountCard({
   const inputRef = useRef<HTMLInputElement>(null)
   const [focused, setFocused] = useState(false)
   const editable = !!onChange
-  const size = value.length > 14 ? 'text-2xl' : value.length > 9 ? 'text-3xl' : 'text-4xl'
+  const size = value.length > 14 ? 'text-2xl' : value.length > 9 ? 'text-3xl' : 'text-[40px] leading-none'
 
   return (
     <div
       onClick={() => inputRef.current?.focus()}
-      className="rounded-[28px] p-4 transition-all duration-200"
-      style={{
-        background: 'var(--field-bg, color-mix(in srgb, var(--tone-from, #7cc4f2) 7%, var(--surface-muted)))',
-        border: `1.5px solid ${invalid ? 'var(--danger)' : focused ? 'var(--tone-to)' : 'color-mix(in srgb, var(--tone-to, #2e84c8) 14%, var(--border))'}`,
-        boxShadow: focused ? '0 0 0 4px color-mix(in srgb, var(--tone-from, #7cc4f2) 28%, transparent)' : 'none',
-      }}
+      className="sw-field rounded-[26px] px-5 pb-4 pt-4"
+      data-focus={focused ? 'true' : 'false'}
+      data-invalid={invalid ? 'true' : 'false'}
     >
-      <div className="flex items-center justify-between gap-2 mb-2 min-h-[28px]">
-        <label htmlFor={id} className="text-sm font-semibold" style={{ color: 'var(--ink-2)' }}>{label}</label>
-        <div className="flex items-center gap-1.5 min-w-0" onClick={(e) => e.stopPropagation()}>
-          {balanceText && <span className="text-sm tabnum mr-1 truncate" style={{ color: 'var(--muted)' }}>{balanceText}</span>}
-          {editable && onPct && pcts.map((p) => (
-            <button
-              key={p}
-              type="button"
-              onClick={() => onPct(p)}
-              data-chip=""
-              className="h-7 px-2.5 rounded-full text-[11px] font-semibold"
-            >
-              {p === 100 ? 'MAX' : `${p}%`}
-            </button>
-          ))}
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
+          <div className="flex min-h-[28px] flex-wrap items-center gap-x-1" onClick={(e) => e.stopPropagation()}>
+            <label htmlFor={id} className="text-[17px]" style={{ color: 'var(--muted)' }}>{label}</label>
+            {editable && onPct && pcts.map((p) => (
+              <button key={p} type="button" onClick={() => onPct(p)} className="sw-chip">{p === 100 ? 'MAX' : `${p}%`}</button>
+            ))}
+          </div>
+          <div className="mt-1 flex h-14 items-center">
+            {editable ? (
+              <input
+                id={id}
+                ref={inputRef}
+                value={value}
+                onChange={(e) => {
+                  const next = cleanAmountInput(e.target.value, decimals)
+                  if (next !== null) onChange(next)
+                }}
+                onFocus={() => setFocused(true)}
+                onBlur={() => setFocused(false)}
+                inputMode="decimal"
+                autoComplete="off"
+                spellCheck={false}
+                placeholder="0"
+                aria-label={label}
+                className={`sw-amount w-full min-w-0 bg-transparent text-left font-medium tabnum outline-none placeholder:text-[var(--subtle)] ${size}`}
+                style={{ color: 'var(--ink)' }}
+              />
+            ) : loading && !value ? (
+              <span className="block h-9 w-36 rounded-xl animate-pulse" style={{ background: 'color-mix(in srgb, var(--ink) 9%, transparent)' }} />
+            ) : (
+              <output
+                id={id}
+                className={`sw-amount block w-full truncate text-left font-medium tabnum transition-opacity duration-200 ${size}`}
+                style={{ color: value ? 'var(--ink)' : 'var(--subtle)', opacity: dim || loading ? 0.45 : 1 }}
+              >
+                {value || '0'}
+              </output>
+            )}
+          </div>
+        </div>
+        <div className="flex flex-shrink-0 flex-col items-end gap-2" style={pill ? undefined : { maxWidth: '52%' }}>
+          {pill ?? <TokenPill value={symbol} tokens={tokens} onChange={onToken} token={token} onOpenPicker={onOpenPicker} />}
         </div>
       </div>
-
-      <div className="flex items-center gap-3">
-        {pill ?? <TokenPill value={symbol} tokens={tokens} onChange={onToken} token={token} onOpenPicker={onOpenPicker} />}
-        <div className="flex-1 min-w-0 h-14 flex flex-col items-end justify-center">
-          {editable ? (
-            <input
-              id={id}
-              ref={inputRef}
-              value={value}
-              onChange={(e) => {
-                const next = cleanAmountInput(e.target.value, decimals)
-                if (next !== null) onChange(next)
-              }}
-              onFocus={() => setFocused(true)}
-              onBlur={() => setFocused(false)}
-              inputMode="decimal"
-              autoComplete="off"
-              spellCheck={false}
-              placeholder="0.00"
-              aria-label={label}
-              className={`w-full bg-transparent outline-none font-semibold tabnum text-right placeholder:text-[var(--subtle)] ${size}`}
-              style={{ color: 'var(--ink)', letterSpacing: '-0.02em' }}
-            />
-          ) : loading && !value ? (
-            <span className="block h-9 w-32 rounded-xl animate-pulse" style={{ background: 'color-mix(in srgb, var(--tone-from) 22%, var(--surface-strong))' }} />
-          ) : (
-            <output
-              id={id}
-              className={`block w-full truncate text-right font-semibold tabnum transition-opacity duration-200 ${size}`}
-              style={{ color: value ? 'var(--ink)' : 'var(--subtle)', opacity: dim || loading ? 0.45 : 1, letterSpacing: '-0.02em' }}
-            >
-              {value || '0.00'}
-            </output>
-          )}
-          {subText && <span className="text-[11px] tabnum" style={{ color: 'var(--muted)' }}>{subText}</span>}
-        </div>
+      <div className="mt-1 flex min-h-[22px] items-center justify-between gap-3 text-[15px]" style={{ color: 'var(--muted)' }}>
+        <span className="tabnum truncate">{subText ?? ''}</span>
+        {balanceText && (
+          <span className="tabnum inline-flex min-w-0 items-center gap-1.5" style={{ color: 'var(--subtle)' }}>
+            <Wallet size={15} className="flex-shrink-0" aria-hidden />
+            <span className="truncate">{balanceText}</span>
+          </span>
+        )}
       </div>
     </div>
   )
@@ -177,7 +175,7 @@ export function AmountCard({
 export function FlipButton({ onFlip, updown = false, disabled = false }: { onFlip: () => void; updown?: boolean; disabled?: boolean }) {
   const [turns, setTurns] = useState(0)
   return (
-    <div className="relative z-10 flex justify-center -my-4">
+    <div className="relative z-10 h-2">
       <motion.button
         type="button"
         aria-label="Swap direction"
@@ -185,17 +183,11 @@ export function FlipButton({ onFlip, updown = false, disabled = false }: { onFli
         onClick={() => { setTurns((n) => n + 1); onFlip() }}
         animate={{ rotate: updown ? 0 : turns * 180 }}
         transition={{ type: 'spring', stiffness: 260, damping: 18 }}
-        whileHover={{ scale: 1.08 }}
-        whileTap={{ scale: 0.9 }}
-        className="w-10 h-10 rounded-full flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)]"
-        style={{
-          background: 'color-mix(in srgb, var(--tone-from, #7cc4f2) 22%, var(--surface-strong))',
-          color: 'var(--tone-to)',
-          border: '4px solid var(--surface-strong)',
-          boxShadow: '0 8px 18px -10px var(--tone-glow)',
-        }}
+        whileHover={{ scale: 1.06 }}
+        whileTap={{ scale: 0.92 }}
+        className="sw-flip absolute left-1/2 top-1/2 -ml-[27px] -mt-[27px] flex h-[54px] w-[54px] items-center justify-center rounded-[18px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)]"
       >
-        {updown ? <ArrowUpDown size={17} strokeWidth={2.4} /> : <ArrowDown size={16} strokeWidth={2.6} />}
+        <ArrowUpDown size={20} strokeWidth={2.2} />
       </motion.button>
     </div>
   )
@@ -206,8 +198,8 @@ const SLIPPAGE_OPTIONS = [10, 50, 100, 300, 500] as const // basis points: 0.1% 
 export function SlippagePicker({ value, onChange }: { value: number; onChange: (bps: number) => void }) {
   return (
     <div>
-      <label className="text-xs font-semibold uppercase tracking-wider mb-1.5 block">Max slippage</label>
-      <div className="relative grid grid-cols-5 gap-1 p-1 rounded-full" style={{ background: 'var(--inner-soft, var(--surface-muted))', border: '1px solid var(--border)' }}>
+      <label className="mb-1.5 block text-[15px]">Max slippage</label>
+      <div className="sw-seg relative grid grid-cols-5 gap-1 rounded-[18px] p-1">
         {SLIPPAGE_OPTIONS.map((bps) => {
           const active = value === bps
           return (
@@ -215,14 +207,13 @@ export function SlippagePicker({ value, onChange }: { value: number; onChange: (
               key={bps}
               type="button"
               onClick={() => onChange(bps)}
-              className="relative h-10 rounded-xl text-xs font-semibold transition-colors"
-              style={{ color: active ? '#fff' : 'var(--muted)' }}
+              className="relative h-10 rounded-[14px] text-[13px] font-semibold transition-colors"
+              style={{ color: active ? 'var(--ink)' : 'var(--muted)' }}
             >
               {active && (
                 <motion.span
                   layoutId="slippage-active"
-                  className="absolute inset-0 rounded-xl"
-                  style={{ background: 'linear-gradient(135deg, var(--tone-from), var(--tone-to))', boxShadow: '0 8px 16px -10px var(--tone-glow)' }}
+                  className="sw-seg-on absolute inset-0 rounded-[14px]"
                   transition={{ type: 'spring', stiffness: 400, damping: 32 }}
                 />
               )}

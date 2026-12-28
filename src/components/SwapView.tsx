@@ -30,7 +30,7 @@ export function SwapView() {
         role="tablist"
         aria-label="Swap mode"
         className="grid grid-cols-3 gap-1 p-1.5 rounded-full"
-        style={{ background: 'var(--surface-strong)', border: '1px solid var(--border)' }}
+        style={{ background: 'color-mix(in srgb, var(--ink, #111) 4.6%, var(--surface-strong))', border: '1px solid var(--border)' }}
       >
         {MODES.map((m) => {
           const active = mode === m.id
@@ -41,13 +41,13 @@ export function SwapView() {
               aria-selected={active}
               onClick={() => setMode(m.id)}
               className="relative h-14 min-w-0 px-1 rounded-full flex flex-col items-center justify-center leading-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)]"
-              style={{ color: active ? '#fff' : 'var(--ink)' }}
+              style={{ color: active ? 'var(--ink)' : 'var(--muted)' }}
             >
               {active && (
                 <motion.span
                   layoutId="swap-mode-pill"
                   className="absolute inset-0 rounded-full"
-                  style={{ background: 'var(--pill-active, linear-gradient(135deg, #1f3260, #14213d))', boxShadow: '0 10px 22px -10px rgba(20,33,61,0.6)' }}
+                  style={{ background: 'var(--surface-strong, #fff)', border: '1px solid var(--border)', boxShadow: '0 1px 2px rgba(20,24,40,0.08), 0 8px 18px -10px rgba(20,24,40,0.3)' }}
                   transition={{ type: 'spring', stiffness: 420, damping: 34 }}
                 />
               )}
