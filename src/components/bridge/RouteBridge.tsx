@@ -229,6 +229,7 @@ export function RouteBridge() {
         txHash: lastHash, chainId: fromChain.id, direction: 'sent', amount: amount.trim(),
         fromAddress: reqUsed.user, toAddress: reqUsed.recipient, kind: 'bridge', symbol: 'USDC',
         summary: `${amount.trim()} USDC from ${fromChain.name} to ${toChain.name} via ${picked.provider}`,
+        statusPath: picked.status.relayEndpoint,
       })
       // The source leg is confirmed; the transfer is "Processing" until the destination leg is delivered.
       appStore.updateTxRecord(lastHash, { status: 'processing' })
@@ -308,7 +309,7 @@ export function RouteBridge() {
       <div className="swap-card rounded-[32px] p-3 space-y-3" data-tc="" style={{ boxShadow: '0 30px 60px -36px var(--tone-glow)' }}>
         <div>
           <AmountCard
-            label="From"
+            label="From" flipBelow
             value={amount}
             symbol="USDC"
             tokens={[]}
@@ -323,7 +324,7 @@ export function RouteBridge() {
           />
           <FlipButton onFlip={flip} updown disabled={busy} />
           <AmountCard
-            label="To"
+            label="To" clearFlip
             value={receiveText}
             symbol="USDC"
             tokens={[]}

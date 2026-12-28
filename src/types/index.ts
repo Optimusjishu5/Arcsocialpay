@@ -133,6 +133,8 @@ export interface TxRecord {
   summary?: string
   /** Token the amount is in. Missing means USDC. */
   symbol?: string
+  /** Bridges: where the provider reports delivery, for routers that need more than the transaction hash (Relay). */
+  statusPath?: string
 }
 
 // ── Notification ───────────────────────────────────────────────────────────

@@ -267,7 +267,7 @@ export function CircleSwap() {
       <div className="swap-card rounded-3xl p-4 space-y-4" data-tc="">
         <div>
           <AmountCard
-            label="You pay"
+            label="You pay" flipBelow
             value={amount}
             symbol={tokenIn}
             tokens={TOKENS}
@@ -280,7 +280,7 @@ export function CircleSwap() {
           />
           <FlipButton onFlip={flip} />
           <AmountCard
-            label="You receive (estimated)"
+            label="You receive (estimated)" clearFlip
             value={outAmount}
             symbol={tokenOut}
             tokens={TOKENS}
