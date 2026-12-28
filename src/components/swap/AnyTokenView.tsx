@@ -12,6 +12,11 @@ import { cleanAmountInput, Reveal, SlippagePicker } from './SwapPanel'
 import { TokenLogo } from './TokenLogo'
 import { TokenPicker } from './TokenPicker'
 import { Notices, QuoteDetails, RouteIcon, TokenWithChain } from './SwapParts'
+import { ARC_CHAIN_ID } from '../../chains'
+import { TxReceipt } from '../ui/TxReceipt'
+import { SwapFlowScreen, type FlowData } from './coin/SwapFlowScreen'
+import { useSwapFlow } from './coin/useSwapFlow'
+import { quoteFlowData } from './coin/flowRows'
 
 const LIFI_ONLY: readonly SwapProviderId[] = ['lifi']
 const onLifi = (t: ArcToken) => t.sources.includes('lifi')
@@ -21,6 +26,10 @@ const usd = (n?: number) => (n === undefined ? '$0.00' : `$${n < 0.01 && n > 0 ?
 /** "Any token": every token LI.FI can route on Arc, in an exchange form. */
 export function AnyTokenView() {
   const e = useSwapEngine({ routes: LIFI_ONLY, tokenFilter: onLifi })
+  const flowData = (): FlowData | null => (e.selected
+    ? quoteFlowData({ quote: e.selected, tokenIn: e.tokenIn, tokenOut: e.tokenOut, amountIn: e.amount, routeName: 'LI.FI', slippageBps: e.slippage })
+    : null)
+  const flow = useSwapFlow<FlowData | null>(() => e.swap(), e.doneHash, flowData)
   const [picker, setPicker] = useState<'in' | 'out' | null>(null)
   const [settings, setSettings] = useState(false)
 
@@ -45,6 +54,16 @@ export function AnyTokenView() {
     : e.noRoute ? 'No route found'
     : ready ? 'Exchange'
     : 'Finding a route...'
+  const shown = flow.frozen ?? flowData()
+  if (flow.phase !== 'closed' && shown) {
+    return (
+      <SwapFlowScreen
+        {...shown} phase={flow.phase} status={working ? label : undefined} canConfirm={ready && !working}
+        receipt={e.doneHash ? <TxReceipt hash={e.doneHash} chainId={ARC_CHAIN_ID} label="Swap" /> : undefined}
+        onBack={flow.close} onConfirm={flow.confirm} onDone={flow.close}
+      />
+    )
+  }
 
   return (
     <div className="space-y-3">
@@ -193,7 +212,7 @@ export function AnyTokenView() {
           insufficient={e.insufficient} noGas={e.noGas}
         />
 
-        <Button className="w-full !h-14 !rounded-2xl" size="lg" loading={working || (e.quoting && e.amountIn !== null)} disabled={!ready || working} onClick={() => void e.swap()}>
+        <Button className="w-full !h-14 !rounded-2xl" size="lg" loading={working || (e.quoting && e.amountIn !== null)} disabled={!ready || working} onClick={flow.open}>
           {label}
         </Button>
         <p className="flex items-center justify-end gap-1.5 text-xs text-right" style={{ color: 'var(--subtle)' }}>

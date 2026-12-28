@@ -14,6 +14,8 @@ import { UNI_TOKENS } from '../../lib/uniswapArc'
 import { appStore } from '../../store/appStore'
 import { AmountCard, FlipButton, SlippagePicker } from './SwapPanel'
 import { TxReceipt } from '../ui/TxReceipt'
+import { SwapFlowScreen, type FlowData, type FlowRow } from './coin/SwapFlowScreen'
+import { useSwapFlow } from './coin/useSwapFlow'
 
 // On Arc, Swap accepts only these tokens. USDC and the native gas token are the
 // same asset on Arc, so a USDC <-> NATIVE pair is never offered.
@@ -22,6 +24,8 @@ type Token = (typeof TOKENS)[number]
 // SDK token symbols are upper-case aliases.
 const sdkToken = (t: Token): 'USDC' | 'EURC' | 'CIRBTC' => (t === 'cirBTC' ? 'CIRBTC' : t)
 const META = Object.fromEntries(UNI_TOKENS.map((t) => [t.symbol, t])) as Record<Token, (typeof UNI_TOKENS)[number]>
+
+const CIRCLE_LOGO: Record<Token, string> = { USDC: '/tokens/usdc.png', EURC: '/tokens/eurc.png', cirBTC: '/tokens/cirbtc.png' }
 
 const REFRESH_MS = 15_000 // the price is asked for again this often while you look at it
 const STALE_MS = 45_000 // a price older than this cannot be swapped on
@@ -194,6 +198,31 @@ export function CircleSwap() {
     }
   }
 
+  // Review, swapping and complete screens around the swap above. They only show real figures from the quote.
+  const flowData = (): FlowData | null => {
+    const q = live?.est
+    if (!q) return null
+    const r = Number(amount) > 0 ? Number(q.estimatedOutput.amount) / Number(amount) : null
+    const gas = q.fees?.find((f) => f.type === 'gas')
+    const rows: FlowRow[] = [
+      ...(q.route?.provider ? [{ label: 'Route', value: String(q.route.provider), icon: 'route' as const }] : []),
+      ...(r !== null ? [{ label: 'Rate', value: `1 ${tokenIn} ≈ ${r.toPrecision(6)} ${tokenOut}`, icon: 'rate' as const }] : []),
+      { label: 'Minimum received', value: `${q.stopLimit.amount} ${q.stopLimit.token}`, icon: 'min' },
+      { label: 'Max slippage', value: `${slippage / 100}%`, icon: 'slip' },
+      ...(q.fees ?? []).filter((f) => f.type !== 'gas').map((f) => ({ label: `Fee (${f.type})`, value: `${f.amount} ${f.token}`, icon: 'fee' as const })),
+      ...(gas ? [{ label: 'Network fee (est.)', value: `${gas.amount} ${gas.token}`, icon: 'gas' as const }] : []),
+    ]
+    return {
+      tokenIn: { symbol: tokenIn, logoURI: CIRCLE_LOGO[tokenIn] }, tokenOut: { symbol: tokenOut, logoURI: CIRCLE_LOGO[tokenOut] },
+      amountIn: amount.trim(), amountOut: q.estimatedOutput.amount, rows,
+    }
+  }
+  const flow = useSwapFlow<FlowData | null>(
+    () => swap(),
+    stage === 'done' && done ? `${done.txHash ?? ''}|${String(done.block ?? '')}|${done.amountOut ?? ''}` : '',
+    flowData,
+  )
+
   if (!isConnected) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[40dvh] gap-4 px-6">
@@ -215,6 +244,17 @@ export function CircleSwap() {
   const otherFees = (est?.fees ?? []).filter((f) => f.type !== 'gas')
   const showSteps = stage !== 'idle'
   const ready = !!live && !stale && !insufficient && !busy
+  const shown = flow.frozen ?? flowData()
+  if (flow.phase !== 'closed' && shown) {
+    return (
+      <SwapFlowScreen
+        {...shown} phase={flow.phase} canConfirm={ready}
+        status={stage === 'switch' ? 'Switching to Arc...' : stage === 'wallet' ? 'Confirm the swap in your wallet...' : stage === 'confirming' ? 'Confirming on Arc...' : undefined}
+        receipt={done ? <TxReceipt hash={done.txHash} label="Swap" explorerUrl={done.explorerUrl} /> : undefined}
+        onBack={flow.close} onConfirm={flow.confirm} onDone={flow.close}
+      />
+    )
+  }
 
   return (
     <div className="space-y-4">
@@ -305,7 +345,7 @@ export function CircleSwap() {
           </div>
         )}
 
-        <Button className="w-full" size="lg" loading={busy} disabled={!ready} onClick={() => void swap()}>
+        <Button className="w-full" size="lg" loading={busy} disabled={!ready} onClick={flow.open}>
           {stage === 'switch' ? 'Switching to Arc...'
             : stage === 'wallet' ? 'Confirm the swap in your wallet...'
             : stage === 'confirming' ? 'Confirming on Arc...'

@@ -12,6 +12,11 @@ import { useAchswapAvailable } from '../../hooks/useAchswapAvailable'
 import { AmountCard, FlipButton, Reveal, SlippagePicker } from './SwapPanel'
 import { TokenPicker } from './TokenPicker'
 import { Notices, QuoteDetails, ROUTE_META, RouteIcon } from './SwapParts'
+import { ARC_CHAIN_ID } from '../../chains'
+import { TxReceipt } from '../ui/TxReceipt'
+import { SwapFlowScreen, type FlowData } from './coin/SwapFlowScreen'
+import { useSwapFlow } from './coin/useSwapFlow'
+import { quoteFlowData } from './coin/flowRows'
 
 const ALL_ROUTES: readonly SwapProviderId[] = ['kyber', 'uniswap']
 const usd = (n?: number) => (n === undefined ? undefined : `≈ $${n < 0.01 && n > 0 ? '<0.01' : n.toFixed(2)}`)
@@ -28,6 +33,10 @@ export function BestPriceView({ routes: fixedRoutes }: { routes?: readonly SwapP
     [fixedRoutes, achswap],
   )
   const e = useSwapEngine({ routes })
+  const flowData = (): FlowData | null => (e.selected && e.selectedId
+    ? quoteFlowData({ quote: e.selected, tokenIn: e.tokenIn, tokenOut: e.tokenOut, amountIn: e.amount, routeName: ROUTE_META[e.selectedId].name, slippageBps: e.slippage })
+    : null)
+  const flow = useSwapFlow<FlowData | null>(() => e.swap(), e.doneHash, flowData)
   const [picker, setPicker] = useState<'in' | 'out' | null>(null)
   const [showSlippage, setShowSlippage] = useState(false)
   const names = routes.map((r) => ROUTE_META[r].name)
@@ -52,6 +61,16 @@ export function BestPriceView({ routes: fixedRoutes }: { routes?: readonly SwapP
     : e.fresh && e.selected ? `Swap ${e.tokenIn.symbol} for ${e.tokenOut.symbol}`
     : 'Finding the best price...'
   const ready = e.fresh && !!e.selected && !e.insufficient && !e.noGas
+  const shown = flow.frozen ?? flowData()
+  if (flow.phase !== 'closed' && shown) {
+    return (
+      <SwapFlowScreen
+        {...shown} phase={flow.phase} status={working ? label : undefined} canConfirm={ready && !working}
+        receipt={e.doneHash ? <TxReceipt hash={e.doneHash} chainId={ARC_CHAIN_ID} label="Swap" /> : undefined}
+        onBack={flow.close} onConfirm={flow.confirm} onDone={flow.close}
+      />
+    )
+  }
 
   return (
     <div className="space-y-3">
@@ -182,7 +201,7 @@ export function BestPriceView({ routes: fixedRoutes }: { routes?: readonly SwapP
           size="lg"
           loading={working || (e.quoting && !e.selected)}
           disabled={!ready || working}
-          onClick={() => void e.swap()}
+          onClick={flow.open}
         >
           {label}
         </Button>
