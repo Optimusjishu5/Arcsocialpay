@@ -115,7 +115,7 @@ export function AmountCard({
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <div className="flex min-h-[28px] items-center gap-1" onClick={(e) => e.stopPropagation()}>
+          <div className="flex min-h-[28px] flex-wrap items-center gap-x-1" onClick={(e) => e.stopPropagation()}>
             <label htmlFor={id} className="text-[17px]" style={{ color: 'var(--muted)' }}>{label}</label>
             {editable && onPct && pcts.map((p) => (
               <button key={p} type="button" onClick={() => onPct(p)} className="sw-chip">{p === 100 ? 'MAX' : `${p}%`}</button>
@@ -154,7 +154,7 @@ export function AmountCard({
             )}
           </div>
         </div>
-        <div className="flex flex-shrink-0 flex-col items-end gap-2" style={{ maxWidth: '52%' }}>
+        <div className="flex flex-shrink-0 flex-col items-end gap-2" style={pill ? undefined : { maxWidth: '52%' }}>
           {pill ?? <TokenPill value={symbol} tokens={tokens} onChange={onToken} token={token} onOpenPicker={onOpenPicker} />}
         </div>
       </div>
